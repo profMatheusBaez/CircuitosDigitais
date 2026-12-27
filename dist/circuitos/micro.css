@@ -378,4 +378,4 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .mpainel{touch-action:none}@media (max-width:760px){.mpainel{touch-action:pan-y}}
 .pntrilho{outline:none}.pntrilho.clicavel{cursor:grab}.pntrilho.puxa{cursor:grabbing}.pntrilho.clicavel:hover .pnbola>circle:first-child,.pntrilho.puxa .pnbola>circle:first-child{stroke:#ffb020}.pntrilho:focus-visible .pnbola>circle:first-child{stroke:#0097a7;stroke-width:7}
 .pnlamp{outline:none}.pnlamp.clicavel{cursor:pointer}.pnlamp.clicavel:hover>rect{stroke:#ffb020}.pnlamp:focus-visible>rect{stroke:#0097a7;stroke-width:5}
-.mpacote{width:min(92vw,1100px);height:auto}.figgrupo.clicavel,.pklamp.clicavel{cursor:pointer}.figgrupo.clicavel:hover>rect:first-child,.pklamp.clicavel:hover>rect:first-child{stroke:#ffb020}.mpacote .mao-fantasma{pointer-events:none}
+.mpacote{width:min(92vw,1100px);height:auto}.figgrupo.clicavel,.pkcol.clicavel{cursor:pointer}.figgrupo.clicavel:hover>rect:first-child,.pkcol.clicavel:hover>rect:first-child{stroke:#ffb020}.mpacote .mao-fantasma{pointer-events:none}
