@@ -101,8 +101,10 @@ export const MODULO_HEXBYTE = {
   fases: [
     { nome: 'Conheça', micro: 'Uma cor = 3 bytes', ganho: 'Você leu uma cor em hexa', telas: [
       { tipo: 'historia', cena: 'cores', texto: 'Cada cor da tela é uma mistura de vermelho, verde e azul.', destaque: 'Cada um é um byte, escrito com 2 símbolos de hexa.' },
+      { tipo: 'painel', instr: 'Arraste as 3 luzes e veja a cor e o código mudarem.' },
       { tipo: 'conceito', nome: 'COR = 3 BYTES (vermelho, verde, azul)', frase: '<b>FF</b> é a luz no máximo, <b>00</b> é apagada. FF0000: vermelho no máximo, verde e azul apagados.', figura: 'cor-FF0000' },
       E('Qual é a cor 00FF00?', [['vermelho', 'cor-FF0000'], ['verde', 'cor-00FF00'], ['azul', 'cor-0000FF']], 1, 'Isso! O FF está no meio: verde no máximo.', 'O FF está em qual dos 3 pares? 1º vermelho, 2º verde, 3º azul.'),
+      { tipo: 'painel', alvo: '00FFFF', instr: 'Monte a cor 00FFFF.', ok: 'Isso! Verde + azul no máximo = ciano, um azul bem claro.' },
       H(8, 0x80, 'Vermelho pela metade é o hexa 80. Mostre o hexa 80.'),
       E('Vermelho + verde no máximo, azul apagado:', [['amarelo', 'cor-FFFF00'], ['magenta', 'cor-FF00FF']], 0, 'Isso! FFFF00: vermelho + verde = amarelo.', 'Vermelho FF, verde FF, azul 00.'),
     ] },

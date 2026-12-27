@@ -21,6 +21,7 @@ import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from '
 import { novaViva, mexerViva, venceuViva, responderViva, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
 import { cenaCasa } from './cenas.js';
 import { cenaCarro, cenaCarroCel, ligarCarro, moldura3D, iconePorta, iconeLuz } from './cena-carro.js';
+import { novoPainel, desenharPainel, ligarPainel, errada, erroPainel } from './painel.js';
 import { novaFalta, testar, certaFalta, responderFalta } from './falta.js';
 import { MODULO_NOT } from './licoes-not.js';
 import { MODULO_BIT } from './licoes-bit.js';
@@ -1113,7 +1114,7 @@ function figura(nome) {
   const ls = /^([sm])-([01]+)-([01]+)(v?)(d?)(r?)(x?)$/.exec(nome);
   if (ls) { const men = ls[1] === 'm', n = ls[2].length, a = parseInt(ls[2], 2), b = parseInt(ls[3], 2), r = ls[6] ? (men ? a - b : a + b) : -1; return desenharConta(a, b, n, r < 0 ? null : Array.from({ length: men ? n : n + 1 }, (_, j) => (r >> ((men ? n - 1 : n) - j)) & 1), { sinal: men ? '-' : '+', vaium: !!ls[4], dec: !!ls[5], mini: true, pesos: !ls[7] }); }
   const lc = /^cor-([0-9A-F]{6})$/.exec(nome);
-  if (lc) return `<svg viewBox="0 0 220 170"><rect x="10" y="10" width="200" height="110" rx="18" fill="#${lc[1]}" stroke="#c9d6e3" stroke-width="3"/><text x="110" y="156" text-anchor="middle" style="font:900 26px var(--ui);fill:#103765">${lc[1]}</text></svg>`;
+  if (lc) return `<svg viewBox="0 0 220 170"><rect class="corviva" x="10" y="10" width="200" height="110" rx="18" fill="#${lc[1]}" stroke="#c9d6e3" stroke-width="3"/><text x="110" y="156" text-anchor="middle" style="font:900 26px var(--ui);fill:#103765">${lc[1]}</text></svg>`;
   const lseg = /^seg-([0-9A-F]+)$/.exec(nome);
   if (lseg) return segFig(lseg[1]);
   const lcomp = /^comp-([01]{4})-([01]{4})$/.exec(nome);
@@ -1550,6 +1551,7 @@ function tela() {
   estado.t = t; estado.resp = null; estado.mexeu = 0; estado.sel = null; estado.dica = false; estado.primeira = true; estado.exp = new Set();
   estado.circ = t.circ ? JSON.parse(JSON.stringify(t.circ)) : null; estado.hist = []; if (estado.circ && t.cenario) anotar();
   clearInterval(relogio); relogio = null;
+  if (t.tipo === 'painel') estado.pn = novoPainel();
   estado.lamp = t.bits ? Array(t.bits).fill(0) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, hist: [], ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
   if (t.tipo === 'chat') [[600, 'tecla'], [1300, 'tecla'], [1900, 'brilho']].forEach(([ms, som]) => setTimeout(() => { if (estado && estado.t === t && !estado.enviado) tocar(som); }, ms));
   estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); estado.ku = t.tipo === 'mapa' ? (t.modo === 'agrupar' ? t.grupo[0] : [...Array(2 ** t.n).keys()].find(i => !(t.dadas || []).includes(i))) : undefined; if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], fotos: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'traduz') estado.td = { k: 0, erro: false }; if (t.tipo === 'viva') estado.vv = novaViva(t); if (t.tipo === 'falta') estado.fa = novaFalta(t.a, t.b, t.n); if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'cpu') { estado.prog = null; reiniciarCpu(); } if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0, k: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
@@ -1602,6 +1604,10 @@ function render() {
   } else if (t.tipo === 'lampadas') {
     corpo = instr(t.instr) + `<div class="ppalco">${desenharLamp(estado.lamp, { pesos: t.pesos, soma: t.soma, grupo: t.grupo, cor: t.grupo === 3 ? '#148a32' : undefined, clicavel: !estado.resp })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas lâmpadas' : 'Clique nas lâmpadas'}</span>` + botaoP('VERIFICAR'));
+  } else if (t.tipo === 'painel') { // sem alvo, o aluno brinca à vontade e continua depois de mexer nas 3 luzes
+    const faltam = !t.alvo && estado.pn.mexidos.size < 3;
+    corpo = instr(t.instr) + `<div class="ppalco">${desenharPainel(estado.pn, opPainel())}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${dicaPainel()}</span>` + botaoP(t.alvo ? 'VERIFICAR' : 'CONTINUAR', faltam ? 'cinza' : '', faltam));
   } else if (t.tipo === 'traduz') {
     const st = estado.td, atual = t.frase[st.k];
     corpo = instr(st.erro ? `Quase! ${atual[2] || DICA_SIMB[atual[1]] || 'Leia de novo o pedaço amarelo.'}` : t.instr) + `<div class="ppalco pcolwrap ptraduz">${estado.circ ? `<div class="pmini">${desenharCirc(estado.circ, {})}</div>` : ''}<div class="tdfrase">${t.frase.map(([p, s], i) => `<div class="tdpeca${i === st.k ? ' agora' : i < st.k ? ' pronta' : ''}"><span>${p}</span><b>${i < st.k ? barraHtml(s) : i === st.k ? '?' : ''}</b></div>`).join('')}</div>${estado.resp ? '' : `<div class="tdops">${t.ops.map((o, i) => `<button class="tdbt" data-i="${i}" ${estado.bloqueio ? 'disabled' : ''}>${barraHtml(o)}</button>`).join('')}</div>`}</div>`;
@@ -1677,7 +1683,7 @@ function render() {
   }
   if (estado.resp) {
     const ok = estado.resp === 'ok';
-    rod = rodape(`<div class="pmsg"><span class="pselo">${icone(ok ? 'check' : 'pergunta')}</span><div><b>${ok ? ['Isso!', 'Muito bem!', 'Mandou bem!'][estado.i % 3] : 'Quase!'}</b><span>${ok ? t.ok.replace(/^Isso! /, '') : t.erro}</span></div></div>` + botaoP(ok ? 'CONTINUAR' : 'TENTAR DE NOVO', ok ? 'verde' : 'vermelho'), ok ? 'ok' : 'erro');
+    rod = rodape(`<div class="pmsg"><span class="pselo">${icone(ok ? 'check' : 'pergunta')}</span><div><b>${ok ? ['Isso!', 'Muito bem!', 'Mandou bem!'][estado.i % 3] : 'Quase!'}</b><span>${ok ? t.ok.replace(/^Isso! /, '') : t.tipo === 'painel' ? erroPainel(estado.pn, t.alvo) : t.erro}</span></div></div>` + botaoP(ok ? 'CONTINUAR' : 'TENTAR DE NOVO', ok ? 'verde' : 'vermelho'), ok ? 'ok' : 'erro');
   }
   if (t.cenario) { // a cena do dia a dia ao lado do circuito ou da pergunta
     const [nome, ents, sai, op] = t.cenario({ val: estado.circ ? avaliar(estado.circ) : {}, visto: estado.resp === 'ok', fez: !!estado.resp, e: estado, digito: segs => desenharSeg(new Set(segs)), numero: n => desenharSeg(new Set(SEG[DIG(n)])), toca: tocaCena(t), guia: guiaCena(t) });
@@ -1710,6 +1716,13 @@ const guiaCena = t => {
   const id = typeof t.mao === 'function' ? t.mao(estado) : t.mao && (estado.mexeu === 0 || estado.dica) ? t.mao : null;
   return { d: 'dado', clk: 'pulso', en: 'pode', rst: 'zera', s: 's', r: 'r' }[id] || null;
 };
+const opPainel = () => ({ pe: emPe(), clicavel: !estado.resp, alvo: estado.t.alvo, dica: estado.dica });
+const dicaPainel = () => (estado.t.alvo ? 'Arraste as luzes até formar o código' : estado.pn.mexidos.size < 3 ? `Arraste as luzes: ${estado.pn.mexidos.size} de 3` : 'Crie outras cores ou continue');
+function mudouPainel(trocouSimbolo) { // o 1º símbolo mudou: um tique, como um botão giratório
+  if (trocouSimbolo) tocar('tecla');
+  $('.prod .pdica').textContent = dicaPainel();
+  const b = $('#pbt'); if (!estado.t.alvo && b.disabled && estado.pn.mexidos.size === 3) { b.disabled = false; b.classList.remove('cinza'); }
+}
 function responder(ok) {
   estado.resp = ok ? 'ok' : 'erro';
   if (ok) { if (estado.primeira) { estado.combo++; estado.acertos++; } tocar('acerto', estado.combo - 1); estado.tentativas++; }
@@ -1725,6 +1738,7 @@ function verificar() {
   else if (t.tipo === 'cpu' && t.modo === 'achar' && estado.sel !== null) responder(estado.sel === t.certo);
   else if (t.tipo === 'codigo' && estado.sel !== null) responder([].concat(t.certo).includes(estado.sel));
   else if (t.tipo === 'lampadas' || t.tipo === 'conta') responder(estado.lamp.reduce((s, v, i) => s + v * 2 ** (estado.lamp.length - 1 - i), 0) === t.alvo);
+  else if (t.tipo === 'painel') responder(errada(estado.pn, t.alvo) < 0);
   else if (t.tipo === 'freq') responder(estado.hz === t.alvo);
   else if (t.tipo === 'seg') { const certo = SEG[t.d]; responder(estado.seg.size === certo.length && [...certo].every(k => estado.seg.has(k))); }
   else if (t.tipo === 'mapa') { if (t.modo === 'agrupar') responder(estado.ksel.size === t.grupo.length && t.grupo.every(i => estado.ksel.has(i))); else responder(estado.kv.every((v, i) => v === valK(t, i))); }
@@ -1741,7 +1755,7 @@ function principal() {
     if (g && foco && !matchMedia('(prefers-reduced-motion: reduce)').matches) { estado.zanim = true; g.classList.add('zsai'); setTimeout(vai, 650); } else vai();
     return;
   }
-  if (estado.resp === 'ok' || t.tipo === 'historia' || t.tipo === 'conceito' || t.tipo === 'zoom') { tocar('clique'); estado.i++; return tela(); }
+  if (estado.resp === 'ok' || t.tipo === 'historia' || t.tipo === 'conceito' || t.tipo === 'zoom' || (t.tipo === 'painel' && !t.alvo)) { tocar('clique'); estado.i++; return tela(); }
   if (estado.resp === 'erro') { estado.resp = null; estado.sel = null; if (t.tipo === 'tabela') estado.tab = linhasDe(t).map(() => null); if (t.tipo === 'montar' || t.tipo === 'toque') estado.circ = JSON.parse(JSON.stringify(t.circ)); if (t.tipo === 'cpu') reiniciarCpu(); return render(); }
   verificar();
 }
@@ -1908,6 +1922,7 @@ function clicarPino(id, lado, k = 0) {
 function ligarTela() {
   $('#pbt')?.addEventListener('click', principal);
   ligarCarro(app, tocar);
+  const pn = app.querySelector('.mpainel'); if (pn && !estado.resp) ligarPainel(pn, estado.pn, opPainel(), mudouPainel);
   const c3 = app.querySelector('.c3d');
   if (c3) import('./carro3d.js').then(m => { if (c3.isConnected) m.montarCarro3D(c3, tocar); }).catch(() => {
     if (!c3.isConnected) return; // aparelho sem 3D: entra a cena desenhada
