@@ -1,4 +1,5 @@
 // Módulo 10: flip-flops e registradores (4 blocos de 5 fases), cada bloco com a sua cena.
+import { acende } from './lampadas.js';
 const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...extra });
 // tela de registrador: sol = passos que resolvem (usado pelos testes): 'p' pulso, 'dK' muda o dado K, 'e' muda a entrada, 'l' muda a carga
 const R = (instr, n, modo, alvo, sol, ok, extra = {}) => ({ tipo: 'reg', instr, n, modo, alvo, sol, ok, erro: '', ...extra });
@@ -95,11 +96,11 @@ export const MODULO_DESLOCA = {
     ] },
     { nome: 'Faça igual', micro: 'Até o fim', ganho: 'Você levou a luz até o fim', telas: [
       Lt('Leve a luz até a casa 4.', r => r.q === '0001', ['p', 'p', 'p'], 'Três pulsos, três passos.', { inicio: { q: '1000' }, mao: 'p' }),
-      E('A luz está na casa 4 e vai entrar 0. O que aparece depois do pulso?', ['1000', '0001', '0000'], 2, 'Isso! Ela saiu pela ponta.', 'Todas andam uma casa. Para onde vai a última?', { emLinha: true, cenario: aberta('letreiro', [], { q: '0001', ent: 0 }) }),
+      acende(4, 0, 'Vai entrar 0. Mude as lâmpadas para depois do pulso.', 'Isso! A luz saiu pela ponta.', 'Todas andam uma casa. Para onde vai a última?', { acesas: 1, pesos: false, soma: false, cenario: ({ visto }) => ['letreiro', [], 1, { q: visto ? '0000' : '0001', ent: 0 }] }),
     ] },
     { nome: 'Varie', micro: 'Duas luzes juntas', ganho: 'Você montou 1100', telas: [
       Lt('Faça duas luzes seguidas: 1100.', r => r.q === '1100', ['e', 'p', 'p'], 'Entrou um 1 em cada pulso.'),
-      E('Está 1100 e vai entrar 0. Depois do pulso fica...', ['0110', '1110', '1100'], 0, 'Isso! As duas andaram juntas.', 'Ande com cada luz uma casa para a direita.', { emLinha: true, cenario: ({ visto }) => ['letreiro', [], 1, visto ? { q: '0110', ent: 0 } : { q: '1100', ent: 0 }] }),
+      acende(4, 6, 'Vai entrar 0. Ande com as luzes, como no pulso.', 'Isso! As duas andaram juntas.', 'Ande com cada luz uma casa para a direita.', { acesas: 12, pesos: false, soma: false, cenario: ({ visto }) => ['letreiro', [], 1, visto ? { q: '0110', ent: 0 } : { q: '1100', ent: 0 }] }),
     ] },
     { nome: 'Sem ajuda', micro: 'Uma sim, uma não', ganho: 'Você montou 1010', telas: [
       Lt('Faça uma sim, uma não: 1010.', r => r.q === '1010', ['e', 'p', 'e', 'p', 'e', 'p'], 'Entrou 1, depois 0, depois 1.'),

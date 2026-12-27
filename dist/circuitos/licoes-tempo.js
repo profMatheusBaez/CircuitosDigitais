@@ -1,4 +1,5 @@
 // Módulo 2 (números binários) e Módulo 3 (tempo e memória) no molde das microlições.
+import { acende } from './lampadas.js';
 const L = (bits, alvo, pesos = true, soma = true, instr) => ({ tipo: 'lampadas', bits, alvo, pesos, soma, instr: instr || `Mostre o número ${alvo}.`,
   ok: `Isso! ${alvo} aceso nas lâmpadas.`, erro: pesos ? 'Some os valores das lâmpadas acesas. Falta ou sobra alguma?' : 'Lembre os valores: cada lâmpada vale o dobro da vizinha da direita.' });
 
@@ -12,33 +13,27 @@ export const MODULO_BIN = {
       { tipo: 'historia', cena: 'placar', texto: 'Vamos treinar num placar de videogame que só tem lâmpadas.', destaque: 'Bora mostrar os pontos só com luzes?' },
       { tipo: 'conceito', nome: 'LÂMPADA COM VALOR', frase: 'Cada lâmpada <b>acesa</b> vale o número de cima. Apagada vale 0.', figura: 'b-10ps' },
       L(2, 1), L(2, 2), L(2, 3, true, true, 'Mostre o 3. Dica: some as duas.'),
-      { tipo: 'escolha', instr: 'Que número está aceso?', figura: 'b-11p', ops: [['1', 'txt'], ['2', 'txt'], ['3', 'txt']], certa: 2,
-        ok: 'Isso! 2 + 1 = 3.', erro: 'Some os valores das lâmpadas acesas.' },
     ] },
     { nome: 'Faça igual', micro: 'Cada lâmpada vale o dobro', ganho: 'Você contou até 15', telas: [
       { tipo: 'conceito', nome: 'O DOBRO DA VIZINHA', frase: 'Cada lâmpada vale o <b>dobro</b> da vizinha da direita: 8, 4, 2, 1.', figura: 'b-0000p' },
       L(4, 5), L(4, 9), L(4, 13),
-      { tipo: 'escolha', instr: 'Qual mostra o número 6?', ops: [['4 + 2', 'b-0110p'], ['4 + 1', 'b-0101p'], ['8 + 2', 'b-1010p']], certa: 0,
-        ok: 'Isso! 4 + 2 = 6.', erro: 'Procure duas lâmpadas que somam 6.' },
+      L(4, 6),
     ] },
     { nome: 'Varie', micro: 'Sem a soma pronta', ganho: 'Você soma de cabeça', telas: [
       { tipo: 'conceito', nome: 'NÚMERO BINÁRIO (escrito só com 0 e 1)', frase: 'Lendo os bits: <b class="c1">1</b>0<b class="c1">1</b> é o número <b>5</b> em binário.', figura: 'b-101ps' },
       L(4, 10, true, false), L(4, 7, true, false), L(4, 14, true, false),
-      { tipo: 'escolha', instr: 'Quanto vale 1011?', figura: 'b-1011p', ops: [['9', 'txt'], ['11', 'txt'], ['13', 'txt']], certa: 1,
-        ok: 'Isso! 8 + 2 + 1 = 11.', erro: 'Some só as acesas: 8, 2 e 1.' },
+      acende(4, 11, 'Acenda 1011 e veja quanto vale.', 'Isso! 8 + 2 + 1 = 11.', '1 é acesa e 0 é apagada: só a do 4 fica apagada.'),
     ] },
     { nome: 'Sem ajuda', micro: 'Sem soma e sem pesos', ganho: 'Placar de 4 lâmpadas pronto', telas: [
       { tipo: 'historia', cena: 'placar', texto: 'Os números de cima sumiram do placar.', destaque: 'Você lembra quanto vale cada lâmpada?' },
-      { tipo: 'escolha', instr: 'Quanto vale a lâmpada da ESQUERDA?', figura: 'b-1000', ops: [['1', 'txt'], ['4', 'txt'], ['8', 'txt']], certa: 2,
-        ok: 'Isso! Da direita para a esquerda: 1, 2, 4, 8.', erro: 'Comece da direita: 1, depois o dobro...' },
+      acende(4, 8, 'Qual lâmpada vale 8? Acenda uma por vez e descubra.', 'Isso! Da direita para a esquerda: 1, 2, 4, 8.', 'Deixe acesa só uma lâmpada: a que mostra 8 embaixo.', { pesos: false }),
       L(4, 3, false, false), L(4, 12, false, false), L(4, 15, false, false, 'Mostre o maior número que cabe: 15.'),
     ] },
     { nome: 'Desafio', micro: 'Um byte inteiro', ganho: 'Medalha do binário', telas: [
       { tipo: 'conceito', nome: 'BYTE (8 bits juntos)', frase: '<b>8 lâmpadas</b> formam um <b>byte</b> (8 bits juntos): dá para contar de 0 até 255.', figura: 'b-10000000p' },
       L(8, 57, true, true, 'Mostre o 57. Dica: comece pela maior que cabe.'),
       L(8, 152, true, true),
-      { tipo: 'escolha', instr: 'Todas as 8 acesas. Que número é?', figura: 'b-11111111p', ops: [['128', 'txt'], ['200', 'txt'], ['255', 'txt']], certa: 2,
-        ok: 'Isso! 255 é o maior número de um byte.', erro: '128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = ?' },
+      acende(8, 255, 'Acenda todas e veja o maior número de um byte.', 'Isso! 255 é o maior número de um byte.', 'Ainda tem lâmpada apagada.'),
       L(8, 65, true, false, 'A letra A é guardada como 65. Mostre o 65.'),
     ] },
   ],
