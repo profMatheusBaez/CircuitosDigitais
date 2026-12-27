@@ -1,4 +1,5 @@
 // Módulo 5: tabela verdade e expressões (4 blocos de 5 fases).
+import { acende } from './lampadas.js';
 const b = v => `<span class="nbar">${v}</span>`; // barra em cima = NOT
 const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...extra });
 const maioria = e => (e[0] + e[1] + e[2] >= 2 ? 1 : 0);
@@ -51,7 +52,7 @@ export const MODULO_TAB3 = {
     { nome: 'Faça igual', micro: 'Uma linha de cada vez', ganho: 'Você completou a tabela da maioria', telas: [
       cine({ modo: 'linha', dadas: [0, 2, 5, 7], ok: 'Tabela pronta! 4 jeitos dão "vão".' }),
       { tipo: 'conceito', titulo: 'Como não esquecer nenhum jeito?', nome: 'CONTE EM BINÁRIO', frase: 'As linhas contam: <b>0, 1, 2... até 7</b>. Assim nenhum jeito fica de fora.', figura: 'tabconta' },
-      { tipo: 'escolha', instr: 'Contando em binário: que linha vem depois desta?', figura: 'peso-011', emLinha: true, ops: [['110', 'txt'], ['100', 'txt'], ['101', 'txt']], certa: 1, ok: 'Isso! 011 é o 3. Depois vem o 4, que é 100.', erro: '011 é 2 + 1 = 3. Qual delas é o 4?' },
+      acende(3, 4, 'Esta é a linha do 3. Mude as lâmpadas para a próxima linha.', 'Isso! Depois do 3 vem o 4, que é 100.', 'Depois do 3 vem o 4. Quais lâmpadas somam 4?', { acesas: 3 }),
       { tipo: 'escolha', instr: 'Entrou mais um amigo na votação. Quantas linhas agora?', figura: 'dobra', emLinha: true, ops: [['9', 'txt'], ['12', 'txt'], ['16', 'txt']], certa: 2, ok: 'Isso! Cada entrada nova dobra as linhas: 8 × 2 = 16.', erro: 'Siga as setas: 2, 4, 8... sempre dobra.' },
     ] },
     { nome: 'Varie', micro: 'Os mesmos amigos, outras regras', ganho: 'Você fez as tabelas do "todos" e do "alguém"', telas: [
