@@ -1,4 +1,4 @@
-// Módulo 4: NAND e NOR, as portas do contrário. Reaproveita as histórias do micro-ondas (AND) e do carro (OR).
+// Módulo 4: NAND e NOR, as portas do contrário. A NAND nasce do aviso do cinto no carro; a NOR reaproveita as portas do carro (OR).
 const A = (v = 0, rotulo = 'A', y = 110) => ({ id: 'a', tipo: 'chave', x: 150, y, v, rotulo });
 const B = (v = 0, rotulo = 'B', y = 270) => ({ id: 'b', tipo: 'chave', x: 150, y, v, rotulo });
 const G = (porta, id = 'g', x = 450, y = 190) => ({ id, tipo: 'porta', porta, x, y });
@@ -7,21 +7,30 @@ const ligado = [['a', 'g', 0], ['b', 'g', 1], ['g', 'l']];
 const circ = (porta, a, b, ra, rb, rl, luz = true) => ({ nos: [A(a, ra), B(b, rb), G(porta), ...(luz ? [L(rl)] : [])], fios: luz ? ligado : ligado.slice(0, 2) });
 const N1 = (v = 1) => ({ id: 'a', tipo: 'chave', x: 150, y: 190, v, rotulo: 'A' });
 
+// o aviso do cinto: 1 = com cinto; o aviso só apaga com os dois
+const cinto = extra => ({ tipo: 'viva', cena: 'cinto', n: 2, f: e => 1 - (e[0] & e[1]), rot: ['Ana', 'Caio', 'aviso'], regra: 'falta cinto?', ondeClicar: 'na Ana e no Caio', ...extra });
+const andNot = (a, b) => ({ nos: [A(a, 'Ana'), B(b, 'Caio'), G('and', 'g', 370), { id: 'n', tipo: 'not', x: 545, y: 190 }, L('aviso')], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'n'], ['n', 'l']] });
+
 export const MODULO_NAND = {
   id: 'nand', titulo: 'NAND e NOR', historia: 'As portas do contrário', capa: 'nandnor',
   fases: [
-    { nome: 'Conheça', micro: 'NAND: o contrário do AND', ganho: 'Você conheceu a porta NAND', telas: [
+    { nome: 'Conheça', micro: 'NAND: o contrário da AND', ganho: 'Você conheceu a porta NAND', telas: [
+      cinto({ modo: 'mexer', instr: 'Pim, pim! O carro está avisando. Apague o aviso.', alvo: (e, s) => s === 0, mao: true, ok: 'Isso! Com os DOIS de cinto, o aviso apaga.' }),
+      cinto({ modo: 'descobrir', instr: 'Ache os 4 jeitos de sentar. Olhe o aviso em cada um.', inicio: [1, 1], mao: true, ok: 'Só UM jeito apaga o aviso: os dois com cinto.' }),
+      { tipo: 'escolha', instr: 'Só o Caio esqueceu o cinto. E o aviso?', figura: 'cinto-10', ops: [['Acende', 'txt'], ['Apaga', 'txt']], certa: 0,
+        ok: 'Isso! Basta faltar UM cinto para acender.', erro: 'Falta o cinto do Caio. O aviso só apaga com os DOIS.' },
       { tipo: 'zoom', camadas: [
-        { titulo: 'Lembra do micro-ondas?', cena: 'microAndT', legenda: 'Tampa fechada E botão pressionado: ele liga. Isso é uma AND.' },
-        { titulo: 'A luz "pode abrir" fica acesa...', cena: 'microNand0', legenda: 'Com a tampa aberta, o micro-ondas não liga. Então pode abrir: a luz fica acesa.' },
-        { titulo: '...e apaga quando ele liga.', cena: 'microNand', legenda: 'Ela só apaga com as DUAS em 1. É o contrário da AND.' },
+        { titulo: 'Lembra da AND? Ela confere os dois.', cena: 'cintoAnd', legenda: 'Cada cinto vira uma chave. Falta o do Caio, então a AND dá 0.' },
+        { titulo: 'Mas o aviso é o contrário!', cena: 'cintoNot', legenda: 'A NOT vira o 0 em 1. Faltou cinto: o aviso acende.' },
       ] },
-      { tipo: 'conceito', nome: 'PORTA NAND (AND + NOT: o contrário do AND)', frase: 'A NAND <b>apaga</b> só quando as <b>duas</b> entradas são 1. No resto, fica acesa. A bolinha na ponta quer dizer "contrário".', figura: 'p-nand-11' },
-      { tipo: 'toque', instr: 'Apague a luz "pode abrir".', circ: circ('nand', 0, 1, 'tampa', 'botão', 'pode abrir'), alvo: e => e.val.l === 0, mao: 'a',
-        ok: 'Isso! Tampa fechada E botão pressionado: a luz apaga.' },
-      { tipo: 'escolha', instr: 'Uma entrada em 1 e a outra em 0. A NAND acende?', figura: 'p-nand-10q', ops: [['Acende', 'luz1'], ['Apaga', 'luz0']], certa: 0,
-        ok: 'Isso! Só apaga com as DUAS em 1.', erro: 'A NAND é o contrário da AND. A AND daria 0, então a NAND dá...' },
-      { tipo: 'tabela', porta: 'nand', instr: 'Complete: quando a NAND acende?', dadas: [0, 1], ok: 'Isso! Só a última linha apaga.', erro: 'Pense na AND e inverta a resposta.' },
+      { tipo: 'toque', instr: 'Agora é você: coloque o cinto do Caio.', circ: andNot(1, 0), alvo: e => e.val.l === 0, mao: 'b',
+        ok: 'A AND deu 1, a NOT virou para 0: o aviso apagou.' },
+      { tipo: 'zoom', camadas: [
+        { titulo: 'AND e NOT viram uma peça só.', cena: 'cintoNand', legenda: 'Ela se chama NAND. A bolinha é a NOT.' },
+      ] },
+      { tipo: 'toque', instr: 'Teste a NAND: faça o aviso acender.', circ: circ('nand', 1, 1, 'Ana', 'Caio', 'aviso'), alvo: e => e.val.l === 1, mao: 'a',
+        ok: 'Igual ao carro! Faltou um cinto, o aviso acende.' },
+      { tipo: 'tabela', porta: 'nand', instr: 'Complete: quando a NAND acende?', figura: 'nand-cinto', rot: ['Ana', 'Caio', 'aviso'], dadas: [0, 1], ok: 'Isso! Só apaga na última linha: 1 e 1.', erro: 'Pense no carro: 1 é com cinto. O aviso só apaga com os DOIS.' },
     ] },
     { nome: 'Faça igual', micro: 'NOR: o contrário do OR', ganho: 'Você conheceu a porta NOR', telas: [
       { tipo: 'zoom', camadas: [

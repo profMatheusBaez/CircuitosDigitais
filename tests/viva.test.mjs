@@ -66,3 +66,15 @@ test('telas da calculadora: a solução usada pelo jogador automático vence a t
     assert.ok(!t.alvo({ a: a0, b: b0, r: a0 + b0, op: t.op ?? 0, mexeu: 0 }), `já começa pronta: ${t.instr}`);
   }
 });
+
+test('NAND, fase 1: o aviso do cinto segue a NAND e as telas chegam ao fim', async () => {
+  const { MODULO_NAND } = await import('../dist/circuitos/licoes-nand.js');
+  const cintos = MODULO_NAND.fases[0].telas.filter(t => t.cena === 'cinto');
+  assert.equal(cintos.length, 2);
+  for (const t of cintos) {
+    assert.deepEqual([0, 1, 2, 3].map(r => t.f(entsDe(r, 2))), [1, 1, 1, 0]);
+    const st = novaViva(t); let k = 0;
+    assert.equal(venceuViva(t, st), false);
+    while (!venceuViva(t, st)) { assert.ok(k++ < 10); assert.match(desenharViva(t, st, { clicavel: true }), /aviso/); mexerViva(t, st, dicaViva(t, st)); }
+  }
+});
