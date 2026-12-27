@@ -58,3 +58,6 @@ html[data-tema=noturno]{color-scheme:dark;
 /* as ilustrações continuam coloridas, só um pouco menos brilhantes */
 [data-tema=noturno] :is(.mviva,.mcenario){filter:brightness(.9)}
 [data-tema=noturno] :is(.tcel,.ptab th:last-child){color:color-mix(in srgb,var(--c) 60%,#fff)}[data-tema=noturno] .tcel{border-color:color-mix(in srgb,var(--c) 75%,#fff)}
+
+/* subtração: a conta de cada botão */
+:root[data-tema=noturno] .pfalta .pfconta{color:#c9a8ff}

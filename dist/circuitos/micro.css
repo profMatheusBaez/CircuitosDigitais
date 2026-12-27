@@ -228,13 +228,17 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 .cpal.proxima{border-color:#ff8a00;box-shadow:0 5px 0 #ff8a00;background:#fff4e4}
 .cpulsobt{background:#ff8a00;box-shadow:0 5px 0 #c96a00;display:none}
 @media (max-width:760px){.cpulsobt{display:inline-block}}
-/* subtração trocando moedas */
-.mchega{animation:mchega .8s ease-out both}@keyframes mchega{from{transform:translate(-120px,0) scale(1.15)}to{transform:none}}
-.mnovo{animation:vaipula .4s ease-out .6s both}.mtira{animation:vaipula .3s ease-out both}
-.mtrocafig{width:min(30vw,420px)}@media (max-width:760px){.mtrocafig{width:70vw}.mzoom.mzoomcel{width:100%;max-height:60vh}.pops.ptroca{flex-wrap:nowrap;width:100%}.ptroca .pop.pcolbt{flex:1 1 0;min-width:0;padding:10px 6px}.pmini>svg.mconta.mini[aria-label*=" menos "]{width:62vw;max-height:none}}
-.pmini>svg.mmoedafig{width:clamp(120px,14vw,240px)}
-@media (max-width:760px){.pcolrow .mconta.ctroca{max-height:38vh}.pcolwrap .ctroca+.pcbalao{padding:20px 12px 10px;gap:2px}}
-@media (prefers-reduced-motion:reduce){.mchega,.mnovo,.mtira{animation:none}}
+/* subtração como adição: a lâmpada que falta */
+.mnovo{animation:vaipula .4s ease-out both}.mvai1{animation:mvai1 .7s ease-out both}@keyframes mvai1{from{transform:translate(110px,40px);opacity:0}to{transform:none;opacity:1}}
+.pfalta .mfluz{width:clamp(40px,3.4vw,62px);height:auto}.pop.pcolbt[data-x]{min-width:clamp(200px,17vw,320px)}.pfalta .pfconta{color:#6d35b5}
+@media (max-width:760px){.mzoom.mzoomcel{width:100%;max-height:60vh}.pops.pfalta{flex-wrap:nowrap;width:100%}.pfalta .pop.pcolbt[data-x]{flex:1 1 0;min-width:0;padding:8px 4px}.pmini>svg.mconta.mini[aria-label*=" menos "]{width:62vw;max-height:none}
+.pcolrow .mconta.cfalta{max-height:40vh}.pcolwrap .cfalta+.pcbalao{padding:18px 12px 8px;gap:1px;font-size:13px}}
+@media (max-width:760px){.pmini:has(.cfalta){width:100%;max-width:none}.pmini svg.cfalta{width:100%;max-width:none;height:auto;max-height:38vh}.pmini:has(.cfalta)+.pops{flex-wrap:nowrap;width:100%}.pmini:has(.cfalta)+.pops .pop{min-width:0;min-height:76px;flex:1}}
+@media (max-height:760px){.mcena.mcompra{max-height:48vh}}
+svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,520px);height:auto;max-height:26vh}
+@media (min-width:761px){.pcolrow .mconta.cfalta{max-height:48vh}}
+@media (min-width:761px) and (max-height:760px){svg.mumfig{max-height:15vh}.pcartao:has(.mumfig){padding-top:12px;padding-bottom:12px;gap:8px}.pcolrow .mconta.cfalta{max-height:47vh}.ppalco.pcolwrap:has(.cfalta){gap:8px}.pfalta .pop.pcolbt[data-x]{min-height:52px;flex-direction:row;gap:14px;padding:4px 16px}.pfalta .mfluz{width:36px}}
+@media (prefers-reduced-motion:reduce){.mnovo,.mvai1{animation:none}}
 
 /* tabela viva: cena + tabela andando juntas */
 .ppalco.pviva{align-items:center;gap:clamp(18px,3vw,64px)}.vcena{display:flex;flex-direction:column;align-items:center;gap:14px;flex:0 1 auto}
