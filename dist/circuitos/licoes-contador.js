@@ -1,4 +1,5 @@
 // Módulo 11: contadores e divisor de clock (4 blocos de 5 fases).
+import { acende } from './lampadas.js';
 const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...extra });
 const F = (instr, ini, alvo, ok, erro, extra = {}) => ({ tipo: 'freq', instr, ini, alvo, ok, erro, led: true, ...extra });
 // contador de 4 bits: sol = passos que resolvem (usado pelos testes): 'p' pulso, 'r' zerar
@@ -30,7 +31,7 @@ export const MODULO_CONT = {
     ] },
     { nome: 'Faça igual', micro: 'As luzes viram', ganho: 'Você viu os bits virarem', telas: [
       C('No circuito, conte até 5.', r => r.n === 5, P(5), '0101 é o 5.', { mao: 'p' }),
-      E('Já entraram 7. Passou mais uma pessoa. Como ficam as luzes?', ['0110', '1111', '1000'], 2, 'Isso! 7 + 1 = 8, e 8 é 1000.', 'Que número vem depois do 7?', { emLinha: true, cenario: pergC(7, 8) }),
+      acende(4, 8, 'Já entraram 7. Passou mais uma pessoa: mude as luzes.', 'Isso! 7 + 1 = 8, e 8 é 1000.', 'Que número vem depois do 7?', { acesas: 7, soma: false, cenario: pergC(7, 8) }),
       C('Confira: dê um pulso e veja as 4 luzes trocarem juntas.', r => r.n === 8, P(1), 'Três apagaram e uma acendeu: é o vai-um!', { inicio: { q: '0111' } }),
     ] },
     { nome: 'Varie', micro: 'Depois do 15', ganho: 'Você viu o contador dar a volta', telas: [
@@ -121,7 +122,7 @@ export const MODULO_DECADA = {
       { tipo: 'conceito', nome: 'CONTADOR ATÉ 9', frase: 'Quando chega no 10, ele <b>zera sozinho</b>.', figura: 'c9-1001' },
     ] },
     { nome: 'Faça igual', micro: 'Quem avisa o 10?', ganho: 'Você achou o detector do 10', telas: [
-      E('O 10 é 1010. Quais luzes vão acender?', ['vale 4 e vale 1', 'vale 8 e vale 2', 'vale 8 e vale 1'], 1, 'Isso! 8 + 2 = 10.', 'Quais valores somam 10?', { figura: 'c4-0000', emLinha: true }),
+      acende(4, 10, 'Acenda as luzes que mostram o 10.', 'Isso! 8 + 2 = 10. São essas duas luzes que avisam.', 'Quais valores somam 10?'),
       E('Qual porta avisa só quando as duas luzes estão em 1?', [['AND', 'p-and'], ['OR', 'p-or']], 0, 'Isso! A AND só dá 1 quando os dois são 1.', 'O aviso precisa dos dois juntos.', { figura: 'c4-1010', emLinha: true }),
     ] },
     { nome: 'Varie', micro: 'Dar a volta', ganho: 'Você deu a volta', telas: [
