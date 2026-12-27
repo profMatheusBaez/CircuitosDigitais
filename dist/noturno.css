@@ -1,0 +1,60 @@
+/* Modo noturno (html[data-tema=noturno]). Só cores: as medidas são as do modo claro.
+   Fundo da página < cartão < peça. Laranja = 1, azul = 0 e as cores das portas ficam iguais ao modo claro. */
+.btema .ui-icon{width:18px;height:18px}
+/* no celular cabem Voltar, XP, tema e som na mesma linha */
+@media (max-width:700px){.mtopo{gap:10px}.mplacar{gap:8px}.mvoltar+.mmarca b{display:none}}
+html[data-tema=noturno]{color-scheme:dark;
+  --bg:#0e1828;--painel:#18263c;--painel2:#1d2e48;--borda:#2c4160;--borda2:#3a5378;--txt:#e6eef8;--txt2:#a9bdd6;--txt3:#8ea5c2;
+  --teal:#2cc0cf;--teal-claro:#4fd3df;--teal-escuro:#1aa3b2;--hover:#22344f;--ok-bg:#143a2a;--erro-bg:#43222a;--info-bg:#1b3050;
+  --cartao:#18263c;--linha:#33496a}
+[data-tema=noturno] body.micro{background:linear-gradient(160deg,#101c2f,#0c1522);background-color:#0e1828;color:var(--txt)}
+/* textos */
+[data-tema=noturno] :is(.mmarca,.mvoltar,.mplacar>span b,.phist b,.pop,.ptab,.pcop,.cpal,.vbt,.tdpeca span,.qm>b,.pcodsimb span){color:var(--txt)}
+[data-tema=noturno] :is(.msom,.mhero p,.mmod p,.mmeta,.mcab p,.munid.outras p,.noinfo small,.phist p,.pdica,.ptab th,.pcodleg,.pqm h3){color:var(--txt2)}
+[data-tema=noturno] :is(.mmarca em,.mhero small,.munid h2 span,.munid.outras a,.pfase,.vconta){color:var(--teal)}
+[data-tema=noturno] .pfechar{color:#8ea5c2}
+[data-tema=noturno] .mrot{fill:var(--txt2)}[data-tema=noturno] .mpergunta{fill:#4cc870}
+[data-tema=noturno] .c0{color:#7ea6ff}[data-tema=noturno] .c1{color:#ff9d2e}[data-tema=noturno] .cnot{color:#f07aa6}
+/* cartões e botões */
+[data-tema=noturno] :is(.mvoltar,.msom,.mplacar>span,.mmod,.munid,.pcartao,.pop,.tcel,.vtab,.vbt,.tdpeca,.pqm,.pcop,.cpal,.pcodsimb div,.pstats div){background:var(--cartao)}
+[data-tema=noturno] :is(.mvoltar,.msom,.mplacar>span,.mmod,.munid){border-color:var(--borda)}
+[data-tema=noturno] :is(.mvoltar,.msom):hover{background:var(--hover)}
+[data-tema=noturno] :is(.mmod,.munid){box-shadow:0 10px 30px #0006}[data-tema=noturno] .mmod:hover{box-shadow:0 16px 36px #0008}
+[data-tema=noturno] :is(.pcartao,.pop,.vbt){border-color:var(--linha);box-shadow:0 7px 0 #0a1220}
+[data-tema=noturno] :is(.vtab,.tdpeca,.pqm){border-color:var(--linha)}
+[data-tema=noturno] :is(.mviva,.mcenario){box-shadow:0 7px 0 #0a1220}
+[data-tema=noturno] :is(.pop,.vbt,.pcop,.tcel):not(:disabled):hover{background:#1f3150}[data-tema=noturno] .pop:hover{border-color:#3d8f9b}
+[data-tema=noturno] .pop.sel{border-color:#2cc0cf;box-shadow:0 7px 0 #0f7f8c;background:#143a48}
+[data-tema=noturno] .pcop{border-color:var(--linha);box-shadow:0 5px 0 #0a1220}[data-tema=noturno] .pcop.sel{border-color:#5b9df5;background:#1c3557;box-shadow:0 5px 0 #2f80ed}
+[data-tema=noturno] .tcel{box-shadow:0 4px 0 #0a1220}
+[data-tema=noturno] .tdbt{background:#241d3d;color:#cdb2f7;box-shadow:0 6px 0 #120e20}[data-tema=noturno] .tdbt:not(:disabled):hover{background:#2e2550}
+[data-tema=noturno] .cpal.limpa{color:#f07aa6}[data-tema=noturno] .cpal.proxima{background:#3b2a17}
+[data-tema=noturno] .k{background:#22344f;border-color:#4a6489;box-shadow:0 3px 0 #4a6489;color:var(--txt)}
+/* trilha */
+[data-tema=noturno] .mpb{background:#26384f}
+[data-tema=noturno] .no{background:#173d49;color:#4fd3df;box-shadow:0 8px 0 #0e2831}
+[data-tema=noturno] .no.feita{background:#1fa463;color:#fff;box-shadow:0 8px 0 #137a46}
+[data-tema=noturno] .no.atual{background:#0097a7;color:#fff;box-shadow:0 8px 0 #00707c,0 0 0 8px #2cc0cf33}
+/* fase: barra, rodapé, respostas */
+[data-tema=noturno] .pbarra{background:#26384f}
+[data-tema=noturno] .prod{background:#131f33;border-color:#26384f}
+[data-tema=noturno] .prod.ok{background:#123626;border-color:#1f6a45}[data-tema=noturno] .ok .pmsg{color:#7fe0a6}
+[data-tema=noturno] .prod.erro{background:#40212a;border-color:#7a3540}[data-tema=noturno] .erro .pmsg{color:#ffa9ad}
+[data-tema=noturno] .pbt.cinza,[data-tema=noturno] .pbt.cinza:hover{background:#26384f;color:#8ea5c2;box-shadow:0 6px 0 #182538}
+[data-tema=noturno] .petq{background:#33265a;color:#cdb2f7}
+[data-tema=noturno] .mleg.tem{background:#22395c}[data-tema=noturno] .c3leg{background:#22395c}
+[data-tema=noturno] .pganho{background:#22395c}
+/* conta, tabela viva, símbolos, mapa */
+[data-tema=noturno] .pcbalao{background:#2a2147}
+[data-tema=noturno] .pcolbt .pcvai{color:#ff9d2e}[data-tema=noturno] .pcolbt i.bd{background:#3a5a8c}
+[data-tema=noturno] :is(.vl.agora,.tdpeca.agora){background:#453a17;border-color:#ffcc13}
+[data-tema=noturno] .vl .bmini.vaz,[data-tema=noturno] .tdpeca b{background:#13203a;border-color:#4a6489;color:#4cc870}
+[data-tema=noturno] .tdpeca.pronta b{background:#33265a;color:#cdb2f7}
+[data-tema=noturno] .vcab span{color:#7db4ff}[data-tema=noturno] :is(.vcab .vsai,.qm strong,.qm.fica>b){color:#4cc870}[data-tema=noturno] .vl i{color:#ff9d2e}
+/* código */
+[data-tema=noturno] .pcod{background:#0a121e;box-shadow:0 0 0 1px #2c4160}[data-tema=noturno] .cl.falta code{background:#1f2f47}
+[data-tema=noturno] .pcodsimb div{border-color:#4b3a78}[data-tema=noturno] .pcodsimb code{color:#cdb2f7}
+[data-tema=noturno] .pcodnota{color:#a9bdd6;border-color:#3a5378}[data-tema=noturno] .pcodnota.tem{background:#453a17;border-color:#ff8a00;color:var(--txt)}
+/* as ilustrações continuam coloridas, só um pouco menos brilhantes */
+[data-tema=noturno] :is(.mviva,.mcenario){filter:brightness(.9)}
+[data-tema=noturno] :is(.tcel,.ptab th:last-child){color:color-mix(in srgb,var(--c) 60%,#fff)}[data-tema=noturno] .tcel{border-color:color-mix(in srgb,var(--c) 75%,#fff)}
