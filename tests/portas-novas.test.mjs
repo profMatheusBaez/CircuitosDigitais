@@ -37,3 +37,10 @@ test('as cenas do rádio chegam ao fim', () => {
 });
 
 test('o Módulo 5 ensina o símbolo ⊕ da XOR', () => { assert.match(JSON.stringify(telas(MODULO_C2E)), /⊕/); });
+
+test('o fio que cresce: a força cai, só falha no fim, e a peça no meio ainda recebe um 1', async () => {
+  const { VOLTS_FIO, cenaFio } = await import('../dist/circuitos/cena-sinal.js');
+  assert.ok(VOLTS_FIO.every((v, i) => !i || v < VOLTS_FIO[i - 1]));
+  assert.ok(VOLTS_FIO.slice(0, -1).every(v => v > 2)); assert.ok(VOLTS_FIO.at(-1) < 2 && VOLTS_FIO.at(-1) > 0.8);
+  assert.match(cenaFio(0, 0, { n: 3 }), /1,4 volts/); assert.match(cenaFio(0, 0, { n: 3, rep: 1 }), /2,4 volts/);
+});

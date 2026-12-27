@@ -36,6 +36,66 @@ const peca3 = (v, W, cel) => {
 };
 export const CAMADAS_SINAL = { recado1: () => peca3(1), recado1Cel: () => peca3(1, 0, true), recado0: () => peca3(0), recado0Cel: () => peca3(0, 0, true) };
 
+// ---------- o fio que cresce: o que é um 1 fraco ----------
+// volts que chegam (exemplo de um fio fino que alimenta uma luz); acima de 2 a entrada lê 1, abaixo de 0,8 lê 0
+export const VOLTS_FIO = [3.3, 2.8, 2.2, 1.4];
+const VOLTS_COM_PECA = 2.4; // a peça no meio recebe 2,4 V (ainda lê 1), manda 3,3 V de novo e a outra metade perde o mesmo tanto
+const virgula = v => v.toFixed(1).replace('.', ',');
+// régua da força: três faixas e o marcador do que chegou
+const regua = v => { const X = x => 60 + x * 157.5; return `<rect x="30" y="196" width="580" height="134" rx="18" fill="#fff"/>${tx(320, 220, 'força que chega na luz', 19)}<rect x="60" y="262" width="126" height="34" fill="${COR.zero}"/><rect x="186" y="262" width="189" height="34" fill="#9fb0c2"/><rect x="375" y="262" width="205" height="34" fill="${COR.um}"/>${tx(123, 286, 'lê 0', 19, '#fff')}${tx(280, 286, 'não dá para saber', 18, '#263445')}${tx(477, 286, 'lê 1', 19, '#fff')}<g class="marcafio" style="transform:translateX(${X(v)}px)"><path d="M0,266 l-16,-26 h32z" fill="#103765" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>${tx(Math.min(X(v), 552), 322, `${virgula(v)} volts`, 18)}`; };
+// op.n: pedaços de fio a mais (0 a 3); op.rep: a peça está no meio do fio; op.lugar: mostra o lugar da peça
+export function cenaFio(_, __, op = {}) {
+  const n = op.n, v = op.rep ? VOLTS_COM_PECA : VOLTS_FIO[n], voltas = n * 2, y = 86, x0 = 118, x1 = 508, passo = voltas ? 246 / voltas : 0;
+  // o fio faz mais voltas quando ganha um pedaço; no meio fica um trecho reto para a peça
+  const onda = (a, k) => Array.from({ length: k }, () => `c${passo * 0.1},-56 ${passo * 0.4},-56 ${passo * 0.5},0 s${passo * 0.4},56 ${passo * 0.5},0`).join('');
+  const meio = op.lugar || op.rep, cor = f => `stroke="${COR.um}" stroke-width="${4 + f * 7}" stroke-opacity="${0.35 + f * 0.65}"`;
+  const f0 = 1 - n * 0.12, f1 = op.rep ? f0 : v > 2 ? (v - 1.4) / 1.9 : 0;
+  const metade = voltas ? voltas / 2 : 0, larg = passo * metade;
+  const fundo = `<rect x="-140" y="-140" width="940" height="800" fill="#dff1fb"/>`, fio = `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M${x0},${y} H${261 - larg} ${onda(0, metade)} H313" ${cor(f0)}/><path d="M313,${y} H365 ${onda(0, metade)} H${x1}" ${cor(f1)}/></g>`, brilho = v >= 2 ? (v - 1.4) / 1.9 : 0;
+  if (op.cel) return fundo + fioCel(op, n, v, fio, brilho, meio);
+  let c = fundo + fio;
+  c += `<rect x="36" y="46" width="84" height="80" rx="16" fill="#fff" stroke="#b9c7d5" stroke-width="4"/><circle cx="78" cy="86" r="26" fill="${COR.um}"/>${tx(78, 96, 1, 27, '#fff')}${etiqueta(78, 150, 'botão', null, 17)}`;
+  c += `${brilho ? `<circle cx="556" cy="78" r="${36 + brilho * 28}" fill="#ffd83d" opacity="${0.15 + brilho * 0.35}"/>` : ''}<circle cx="556" cy="78" r="32" fill="#c9c2b6"/><circle cx="556" cy="78" r="32" fill="#ffd83d" opacity="${brilho}"/><circle cx="556" cy="78" r="32" fill="none" stroke="#fff" stroke-width="4"/><rect x="541" y="108" width="30" height="16" rx="4" fill="#8d99a6"/>${v < 2 ? tx(556, 89, '?', 32, '#263445') : ''}${etiqueta(556, 150, 'luz', null, 17)}`;
+  if (meio) c += tocavel(op, 'rep', 254, 30, 118, 138, op.rep ? `<rect x="268" y="48" width="90" height="76" rx="16" fill="#fff" stroke="${COR.buffer}" stroke-width="5"/><path d="M294,62 L336,86 L294,110z" fill="#fff" stroke="${COR.buffer}" stroke-width="5" stroke-linejoin="round"/>${etiqueta(313, 150, 'peça', null, 17)}` : `<rect x="268" y="48" width="90" height="76" rx="16" fill="#fff" stroke="#52749b" stroke-width="4" stroke-dasharray="10 8"/>${etiqueta(313, 150, 'espaço livre', null, 15)}`);
+  else c += tocavel(op, 'rep', 226, 128, 174, 56, n < 3 ? `<rect x="236" y="136" width="154" height="42" rx="21" fill="#0097a7" stroke="#fff" stroke-width="4"/>${tx(313, 164, '+ fio', 24, '#fff')}` : '');
+  return c + regua(v);
+}
+
+// no celular a cena fica em pé: o fio desce e a régua fica ao lado
+function fioCel(op, n, v, fio, brilho, meio) {
+  const Y = x => 480 - x * 105, B = (a, b, cor) => `<rect x="272" y="${Y(b)}" width="132" height="${Y(a) - Y(b)}" fill="${cor}"/>`, t = (x, y, s, tam, cor) => tx(x, y, s, tam, cor);
+  let c = `<g transform="translate(196,-34) rotate(90)">${fio}</g>`;
+  c += `<rect x="70" y="8" width="80" height="78" rx="16" fill="#fff" stroke="#b9c7d5" stroke-width="4"/><circle cx="110" cy="47" r="26" fill="${COR.um}"/>${t(110, 57, 1, 28, '#fff')}${etiqueta(196, 47, 'botão', null, 20)}`;
+  c += `${brilho ? `<circle cx="110" cy="498" r="${36 + brilho * 24}" fill="#ffd83d" opacity="${0.15 + brilho * 0.35}"/>` : ''}<circle cx="110" cy="498" r="34" fill="#c9c2b6"/><circle cx="110" cy="498" r="34" fill="#ffd83d" opacity="${brilho}"/><circle cx="110" cy="498" r="34" fill="none" stroke="#fff" stroke-width="4"/>${v < 2 ? t(110, 510, '?', 34, '#263445') : ''}${etiqueta(192, 510, 'luz', null, 20)}`;
+  if (meio) c += tocavel(op, 'rep', 34, 212, 152, 142, op.rep ? `<rect x="62" y="226" width="96" height="80" rx="16" fill="#fff" stroke="${COR.buffer}" stroke-width="5"/><path d="M90,242 L134,266 L90,290z" fill="#fff" stroke="${COR.buffer}" stroke-width="5" stroke-linejoin="round"/>${etiqueta(110, 328, 'peça', null, 20)}` : `<rect x="62" y="226" width="96" height="80" rx="16" fill="#fff" stroke="#52749b" stroke-width="4" stroke-dasharray="10 8"/>${etiqueta(110, 332, 'livre', null, 20)}`);
+  else c += tocavel(op, 'rep', 30, 240, 160, 76, n < 3 ? `<rect x="42" y="252" width="136" height="52" rx="26" fill="#0097a7" stroke="#fff" stroke-width="4"/>${t(110, 287, '+ fio', 28, '#fff')}` : '');
+  c += `<rect x="226" y="72" width="188" height="424" rx="18" fill="#fff"/>${t(320, 96, 'força que chega', 20)}${B(0, 0.8, COR.zero)}${B(0.8, 2, '#9fb0c2')}${B(2, 3.4, COR.um)}${t(338, 446, 'lê 0', 23, '#fff')}${t(338, 330, 'não dá', 21, '#263445')}${t(338, 356, 'para saber', 21, '#263445')}${t(338, 192, 'lê 1', 23, '#fff')}`;
+  return c + `<g class="marcafio" style="transform:translateY(${Y(v)}px)"><path d="M272,0 l-28,-17 v34z" fill="#103765" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>${etiqueta(320, 526, `${virgula(v)} volts`, null, 22)}`;
+}
+
+// ---------- onde isso acontece de verdade ----------
+const seta2 = (a, b, y, t) => `<path d="M${a + 8},${y} H${b - 8}" stroke="#103765" stroke-width="5"/><path d="M${a},${y} l16,-11 v22z M${b},${y} l-16,-11 v22z" fill="#103765"/>${tx((a + b) / 2, y - 16, t, 30)}`;
+const pc = (x, y) => em(x, y, 1, '<rect x="-70" y="-60" width="140" height="92" rx="10" fill="#263445"/><rect x="-60" y="-50" width="120" height="72" rx="4" fill="#8fd3ff"/><path d="M-90,34 H90 L78,50 H-78z" fill="#8d99a6"/>');
+const placaTang = (x, y) => em(x, y, 1, '<rect x="-64" y="-46" width="128" height="92" rx="10" fill="#1d6b45"/><rect x="-24" y="-24" width="48" height="48" rx="5" fill="#263445"/><circle cx="-48" cy="-30" r="6" fill="#7dffb0"/><path d="M-50,38 H50" stroke="#ffd76b" stroke-width="8" stroke-dasharray="6 6"/>');
+const aparelho = (x, y) => em(x, y, 1, `<rect x="-84" y="-26" width="168" height="56" rx="10" fill="#3c4a59"/>${[-60, -30, 0, 30, 60].map(i => `<rect x="${i - 10}" y="-6" width="20" height="20" rx="3" fill="#8fd3ff"/><circle cx="${i}" cy="-16" r="4" fill="#7dffb0"/>`).join('')}`);
+const triang = (x, y, s = 1) => em(x, y, s, `<path d="M-20,-24 L24,0 L-20,24z" fill="#fff" stroke="${COR.buffer}" stroke-width="6" stroke-linejoin="round"/>`);
+const chipFio = (x, y) => em(x, y, 1, `<rect x="-190" y="-90" width="380" height="180" rx="20" fill="#263445"/>${[-60, 0, 60].map(k => `<path d="M-190,${k} H190" stroke="${COR.um}" stroke-width="5"/>`).join('')}${[[-60, -70], [60, -70], [-60, 60], [60, 60], [0, 0]].map(([a, b]) => triang(a, Math.sign(b) * 60, 0.75)).join('')}${[...Array(6)].map((_, i) => `<path d="M${-160 + i * 64},-90 V-110 M${-160 + i * 64},90 V110" stroke="#b9c7d5" stroke-width="12"/>`).join('')}`);
+const depende = (x, y, d, t, cel) => em(x, y, cel ? 0.85 : 1.5, d) + tx(x, y + (cel ? 74 : 142), t, cel ? 22 : 23);
+const D_FIO = `<path d="M-60,0 c20,-70 40,-70 60,0 s40,70 60,0" fill="none" stroke="${COR.um}" stroke-width="10" stroke-linecap="round"/>`;
+const D_VEL = '<path d="M-54,28 a54,54 0 1 1 108,0" fill="none" stroke="#8b4fd8" stroke-width="12" stroke-linecap="round"/><path d="M0,28 L30,-12" stroke="#263445" stroke-width="9" stroke-linecap="round"/><circle cy="28" r="9" fill="#263445"/>';
+const D_MUITAS = `<path d="M-56,0 H-10 M-10,-46 V46 M-10,-46 H26 M-10,0 H26 M-10,46 H26" fill="none" stroke="${COR.um}" stroke-width="8" stroke-linecap="round"/>${[-46, 0, 46].map(k => `<circle cx="42" cy="${k}" r="18" fill="#ffd83d" stroke="#d99a1a" stroke-width="4"/>`).join('')}`;
+const fioReto = (a, b, y) => `<path d="M${a},${y} H${b}" stroke="#5d6b79" stroke-width="10"/>`;
+Object.assign(CAMADAS_SINAL, {
+  fioUsb: () => `${fioReto(210, 690, 200)}${pc(140, 196)}${placaTang(750, 200)}${tx(140, 292, 'computador', 22)}${tx(750, 292, 'placa', 22)}${seta2(230, 670, 130, 'até uns 5 metros')}`,
+  fioUsbCel: () => `<path d="M230,150 V300" stroke="#5d6b79" stroke-width="10"/>${pc(230, 96)}${placaTang(230, 340)}${tx(78, 100, 'computador', 18)}${tx(306, 346, 'placa', 20, COR.texto, 'start')}${tx(252, 218, 'até uns', 26, COR.texto, 'start')}${tx(252, 250, '5 metros', 30, COR.texto, 'start')}`,
+  fioRede: () => `${fioReto(180, 720, 200)}${pc(110, 196)}${aparelho(450, 200)}${pc(790, 196)}${tx(450, 264, 'aparelho de rede', 22)}${tx(450, 294, 'refaz o sinal', 20, '#007d8b')}${seta2(205, 360, 140, '100 m')}${seta2(540, 695, 140, '+ 100 m')}`,
+  fioRedeCel: () => `<path d="M230,120 V350" stroke="#5d6b79" stroke-width="10"/>${em(230, 76, 0.8, pc(0, 0))}${aparelho(230, 230)}${em(230, 372, 0.8, pc(0, 0))}${tx(252, 162, 'até 100 metros', 24, COR.texto, 'start')}${tx(252, 306, '+ 100 metros', 24, COR.texto, 'start')}${tx(22, 192, 'aparelho de rede', 18, COR.texto, 'start')}${tx(22, 282, 'refaz o sinal', 18, '#007d8b', 'start')}`,
+  fioChip: () => `${chipFio(450, 176)}${tx(450, 326, 'fio de poucos milímetros, mais fino que um cabelo', 24)}`,
+  fioChipCel: () => `${chipFio(230, 190)}${tx(230, 350, 'fio de poucos milímetros,', 24)}${tx(230, 382, 'mais fino que um cabelo', 24)}`,
+  fioDepende: () => `${depende(135, 130, D_FIO, 'da grossura do fio', 0)}${depende(410, 130, D_VEL, 'da velocidade dos bits', 0)}${depende(728, 130, D_MUITAS, 'de quantas peças ele liga', 0)}`,
+  fioDependeCel: () => `${depende(230, 64, D_FIO, 'da grossura do fio', 1)}${depende(230, 190, D_VEL, 'da velocidade dos bits', 1)}${depende(230, 324, D_MUITAS, 'de quantas peças ele liga', 1)}`,
+});
+
 // ---------- a festa: um botão para três luzes ----------
 const globo = (x, y, v, forte, cor) => `<path d="M${x},58 V${y - 34}" stroke="#7583a6" stroke-width="5"/>${v ? `<circle cx="${x}" cy="${y}" r="${forte ? 48 : 42}" fill="${cor}" opacity="${forte ? 0.4 : 0.28}"/>` : ''}<circle cx="${x}" cy="${y}" r="33" fill="${v && forte ? cor : v ? '#5a5f7c' : '#5a6480'}" stroke="#fff" stroke-width="4"/>${v && !forte ? `<circle cx="${x}" cy="${y}" r="31" fill="${cor}" opacity=".42"/>` : ''}<path d="M${x - 16},${y - 10} a20,20 0 0 1 14,-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>`;
 // op.rep: 1 = BUFFER no fio
@@ -46,7 +106,7 @@ export function cenaFesta(_, __, op = {}) {
   c += [380, 484, 588].map((x, i) => globo(x, 168, 1, b, cor[i])).join('');
   c += `<rect x="38" y="152" width="84" height="88" rx="16" fill="#fff" stroke="#b9c7d5" stroke-width="4"/><circle cx="80" cy="196" r="26" fill="${COR.um}"/>${tx(80, 206, 1, 27, '#fff')}${etiqueta(80, 266, 'botão', null, 16)}`;
   c += tocavel(op, 'rep', 166, 118, 128, 170, b ? `<rect x="176" y="150" width="108" height="92" rx="16" fill="#fff" stroke="${COR.buffer}" stroke-width="5"/><path d="M208,166 L254,190 L208,214z" fill="#fff" stroke="${COR.buffer}" stroke-width="5" stroke-linejoin="round"/>${tx(230, 235, 'BUFFER', 17, COR.buffer)}` : `<rect x="176" y="150" width="108" height="92" rx="16" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>${tx(230, 260, 'espaço livre', 16, '#fff')}`);
-  return c + etiqueta(484, 312, b ? 'luzes fortes' : 'luzes fracas', b ? 1 : 0, 18);
+  return c + etiqueta(484, 312, b ? 'luzes fortes' : 'luzes fracas', b ? 1 : null, 18);
 }
 
 // ---------- rádio de conversa: um canal, uma voz por vez ----------
