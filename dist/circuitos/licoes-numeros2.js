@@ -1,5 +1,6 @@
 // Blocos 3 e 4 do Módulo 2 (converter, subtrair) e blocos 2 a 4 do Módulo 3 (hexa em bytes, octal, hexa → decimal).
 import { acende, pacotes } from './lampadas.js';
+import { figurinhas } from './pacote.js';
 const L = (bits, alvo, instr, op = {}) => ({ tipo: 'lampadas', bits, alvo, pesos: op.pesos !== false, soma: op.soma !== false, acesas: op.acesas || 0, instr,
   ok: op.ok || `Isso! ${alvo} em binário é ${alvo.toString(2).padStart(bits, '0')}.`, erro: op.erro || 'Comece pela maior lâmpada que cabe. Depois veja quanto falta.' });
 const E = (instr, ops, certa, ok, erro, figura) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...(figura ? { figura } : {}) });
@@ -194,20 +195,20 @@ export const MODULO_HEXDEC = {
     ] },
     { nome: 'Varie', micro: 'Do decimal para o hexa', ganho: 'Você converte decimal em hexa', telas: [
       { tipo: 'conceito', nome: 'QUANTOS PACOTES CABEM?', frase: 'Para o 50: cabem <b>3</b> pacotes de 16 (48) e sobram <b>2</b>. Então 50 = <b>32</b> em hexa.', figura: 'n-50 → 32' },
-      pacotes(20, 'Junte 20 figurinhas. Que hexa aparece?', 'Isso! 1 pacote de 16 + 4 soltas: 20 é o hexa 14.'),
-      pacotes(100, 'Junte 100 figurinhas. Que hexa aparece?', 'Isso! 6 pacotes (96) + 4 soltas: 100 é o hexa 64.', { erro: 'Cabem 6 pacotes de 16, que são 96. Quantas faltam?' }),
-      pacotes(26, 'Junte 26 figurinhas. Que hexa aparece?', 'Isso! 1 pacote + 10 soltas, e 10 é o A: hexa 1A.', { erro: 'Cabe 1 pacote de 16. Quantas soltas faltam?' }),
+      figurinhas(20),
+      figurinhas(35),
+      figurinhas(26),
     ] },
     { nome: 'Sem ajuda', micro: 'Ida e volta', ganho: 'Você vai e volta entre as bases', telas: [
       pacotes(0x2A, 'Forme o hexa 2A e veja quanto vale.', 'Isso! 2 × 16 + 10 = 42.', { soma: false, erro: '2 pacotes na esquerda. Na direita, o A: 8 + 2.' }),
-      pacotes(37, 'Agora o caminho de volta: junte 37 figurinhas.', 'Isso! 2 × 16 + 5 = 37: é o hexa 25.', { soma: false, erro: 'Cabem 2 pacotes de 16, que são 32. Quantas faltam?' }),
-      pacotes(255, 'Junte 255 figurinhas, o máximo que cabe. Que hexa aparece?', 'Isso! Tudo aceso: 255 é o hexa FF.', { soma: false, erro: 'É o máximo: ainda tem lâmpada apagada.' }),
+      figurinhas(44),
+      pacotes(255, 'Acenda todas e veja o maior número com 2 símbolos.', 'Isso! 15 pacotes e 15 soltas: 255 é o hexa FF.', { soma: false, erro: 'Ainda tem lâmpada apagada.' }),
     ] },
     { nome: 'Desafio', micro: 'Três bases, um número', ganho: 'Medalha do hexadecimal', telas: [
-      pacotes(65, 'A letra A é guardada como 65. Junte 65. Que hexa aparece?', 'Isso! 4 × 16 + 1 = 65: a letra A é o hexa 41.', { erro: 'Cabem 4 pacotes de 16, que são 64. Quantas faltam?' }),
+      figurinhas(65, { abre: 'A letra A é o número 65.', ok: 'Isso! 4 pacotes e 1 solta: a letra A é o hexa 41.' }),
       { tipo: 'conceito', nome: 'UM NÚMERO, 4 JEITOS', frase: 'O <b>65</b> (decimal) é <b>01000001</b> (binário), <b>101</b> (octal) e <b>41</b> (hexa). É o mesmo número!', figura: 'g4-01000001ps' },
       pacotes(66, 'Aqui está a letra A (65). A letra B é o número seguinte: forme o 66.', 'Isso! 66 é o hexa 42: a letra B.', { acesas: 65, erro: '64 já está aceso nos pacotes. Agora são 2 soltas.' }),
-      pacotes(200, 'Última: junte 200. Que hexa aparece?', 'Isso! 12 × 16 = 192, mais 8: 200 é o hexa C8.', { erro: 'Cabem 12 pacotes de 16, que são 192. Quantas faltam?' }),
+      pacotes(0xC8, 'Última: forme o hexa C8 e veja quanto vale.', 'Isso! 12 × 16 + 8 = 200.', { erro: 'Na esquerda, o C: 8 + 4. Na direita, só a do 8.' }),
     ] },
   ],
 };

@@ -21,6 +21,7 @@ import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from '
 import { novaViva, mexerViva, venceuViva, responderViva, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
 import { cenaCasa } from './cenas.js';
 import { cenaCarro, cenaCarroCel, ligarCarro, moldura3D, iconePorta, iconeLuz } from './cena-carro.js';
+import { novoPacote, fechar, mexer, passoPronto, avancar, pergunta, proximo, acesoEm } from './pacote.js';
 import { inicioLamp, contaPacotes } from './lampadas.js';
 import { novoPainel, desenharPainel, desenharMistura, ligarPainel, errada, erroPainel } from './painel.js';
 import { novaFalta, testar, certaFalta, responderFalta } from './falta.js';
@@ -279,6 +280,62 @@ function lampEmPe(arr, op) {
   }
   return `<svg viewBox="0 0 ${W} ${H}" class="mlamp${op.mini ? ' mini' : ''}" role="img" aria-label="Lâmpadas${op.grupo ? ' em grupos' : ' binárias'}">${c}</svg>`;
 }
+// figurinhas em grupos de 16: fechar pacotes, acender quantos pacotes, acender quantas soltas
+const FIGU = ['#ff8a00', '#2f80ed', '#1fa463', '#e2467f'];
+const figurinha = (x, y, i, k = 1) => `<g transform="translate(${x},${y}) scale(${k})"><rect x="-14" y="-18" width="28" height="36" rx="5" fill="#ffffff" stroke="${FIGU[i % 4]}" stroke-width="3"/><path d="M0,-9 l2.8,5.7 6.2,.9 -4.5,4.4 1.1,6.2 -5.6,-2.9 -5.6,2.9 1.1,-6.2 -4.5,-4.4 6.2,-.9z" fill="${FIGU[i % 4]}"/></g>`;
+const pacotinho = (x, y, k = 1) => `<g transform="translate(${x},${y}) scale(${k})"><rect x="-32" y="-40" width="64" height="80" rx="10" fill="#8b4fd8"/><path d="M-32,-24 H32" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 5"/><text y="16" text-anchor="middle" style="font:900 28px var(--ui);fill:#fff">16</text></g>`;
+function desenharPacote(st, op = {}) {
+  const pe = emPe(), W = pe ? 480 : 1000, H = pe ? 560 : 400, vivo = !op.parado;
+  const T = (x, y, txt, tam, cor = '', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" class="mrot" style="font-size:${tam}px${cor ? `;fill:${cor}` : ''}">${txt}</text>`;
+  let c = '';
+  if (st.passo === 'fechar') {
+    const n = st.pac + (st.sol ? 1 : 0), col = pe ? 1 : n > 4 ? 3 : Math.min(n, 2), lin = Math.ceil(n / col), k = Math.min(1.75, (W - 20) / col / 326, H / lin / 136), bw = 326 * k, bh = 136 * k, prox = proximo(st);
+    const x0 = (W - col * bw) / 2, y0 = (H - lin * bh) / 2;
+    for (let b = 0; b < n; b++) {
+      const cheio = b < st.pac, q = cheio ? 16 : st.sol, x = x0 + (b % col) * bw, y = y0 + Math.floor(b / col) * bh, feito = st.fechados[b];
+      c += `<g class="figgrupo${vivo && !feito ? ' clicavel' : ''}" data-b="${b}" ${vivo && !feito ? `role="button" tabindex="0" aria-label="Grupo com ${q} figurinhas"` : ''} transform="translate(${x},${y}) scale(${k})">`;
+      if (feito) c += `<rect x="6" y="6" width="314" height="122" rx="16" fill="transparent"/>${pacotinho(130, 67, 1.15)}<text x="182" y="78" class="mrot" style="font-size:32px;fill:#8b4fd8">pacote</text>`;
+      else c += `<rect x="6" y="6" width="314" height="122" rx="16" fill="#ffffff" stroke="${cheio ? '#8b4fd8' : '#b9c8d8'}" stroke-width="4" stroke-dasharray="10 7"/>` + Array.from({ length: q }, (_, i) => figurinha(34 + (i % 8) * 37, 44 + Math.floor(i / 8) * 46, i)).join('');
+      c += '</g>' + (vivo && b === prox && !st.fechados.some(Boolean) ? maoEm(x + bw * 0.62, y + bh * 0.6) : '');
+    }
+  } else {
+    const grupos = [['pac', 'PACOTES'], ['sol', 'SOLTAS']], ordem = { pac: 0, sol: 1, fim: 2 }[st.passo];
+    grupos.forEach(([g, nome], k) => {
+      const ativo = k === ordem, feito = k < ordem, q = st[g], soma = acesoEm(st, g);
+      const itens = (cx, y, larg) => { // o que o aluno está contando, em cima das lâmpadas
+        if (!q) return T(cx, y + 12, 'nenhuma', 26);
+        if (g === 'pac') { const p = Math.min(80, larg / q); return Array.from({ length: q }, (_, i) => pacotinho(cx + (i - (q - 1) / 2) * p, y, 0.85)).join(''); }
+        const l1 = q > 8 ? 8 : q; return Array.from({ length: q }, (_, i) => { const l = Math.floor(i / 8), nl = l ? q - 8 : l1; return figurinha(cx + ((i % 8) - (nl - 1) / 2) * 40, y + (q > 8 ? (l ? 21 : -21) : 0), i, q > 8 ? 1 : 1.3); }).join('');
+      };
+      const simbolo = (x, y) => `<rect x="${x - 34}" y="${y - 28}" width="68" height="56" rx="14" fill="#8b4fd8"/><text x="${x}" y="${y + 14}" text-anchor="middle" style="font:900 40px var(--ui);fill:#fff">${DIG(soma)}</text>`;
+      if (pe && !ativo && st.passo !== 'fim') { // celular: só o grupo da vez fica aberto
+        const y = k ? 500 : 50; c += `<g opacity="${feito ? 1 : 0.45}">${T(20, y + 9, nome, 24, '', 'start')}${itens(k && q > 8 ? 300 : 260, y, 240)}${feito ? simbolo(430, y) : ''}</g>`; return;
+      }
+      const fimPe = pe && st.passo === 'fim', cx = pe ? 240 : 250 + k * 500, y0 = fimPe ? k * 280 : pe ? (k ? 100 : 0) : 0;
+      c += `<g opacity="${ativo || feito || st.passo === 'fim' ? 1 : 0.35}">${pe ? '' : T(cx, 28, nome, 26)}`;
+      if (fimPe) { c += T(cx, y0 + 40, nome, 28) + itens(cx, y0 + 110, 420) + simbolo(cx, y0 + 210) + '</g>'; return; }
+      const yi = y0 + (pe ? 50 : 82), yl = y0 + (pe ? 104 : 134);
+      c += itens(cx, yi, 420);
+      st.lamp[g].forEach((v, i) => {
+        const x = cx + (i - 1.5) * 110, clic = vivo && ativo;
+        c += `<g class="pklamp${clic ? ' clicavel' : ''}" data-i="${i}" ${clic ? `role="button" tabindex="0" aria-label="Lâmpada que vale ${2 ** (3 - i)}"` : ''}><rect x="${x - 52}" y="${yl}" width="104" height="186" rx="18" fill="${clic ? '#ffffff' : 'transparent'}" ${clic ? 'stroke="#d6e2ee" stroke-width="3"' : ''}/>${T(x, yl + 34, 2 ** (3 - i), 30, '#d97a00')}${lampada(x, yl + 108, v, 1.1)}</g>`;
+      });
+      const ys = yl + 226, passou = ativo && soma > q;
+      c += ativo ? T(cx - 40, ys + 11, passou ? `${soma}: passou! Apague` : `soma: ${soma} de ${q}`, 30, passou ? '#c0392b' : '') + simbolo(cx + 160, ys) : feito || st.passo === 'fim' ? simbolo(cx, ys) : '';
+      c += '</g>';
+    });
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" class="mpacote" role="img" aria-label="${st.total} figurinhas em pacotes de 16">${c}</svg>`;
+}
+function mudouPacote(ok, som) {
+  const st = estado.pk; tocar(som); if (!ok) { estado.primeira = false; estado.combo = 0; }
+  if (!passoPronto(st)) return render();
+  estado.bloqueio = true; render();
+  setTimeout(() => { if (!estado || estado.pk !== st) return; estado.bloqueio = false; avancar(st); st.passo === 'fim' ? responder(true) : render(); }, 1000);
+}
+function clicarGrupo(b) { if (estado.resp || estado.bloqueio) return; const ok = fechar(estado.pk, b); mudouPacote(ok, ok ? 'liga' : 'erro'); }
+function clicarLampPk(i) { const st = estado.pk; if (estado.resp || estado.bloqueio || !mexer(st, i)) return; mudouPacote(true, st.lamp[st.passo][i] ? 'liga' : 'desliga'); }
+window.__pacote = () => [estado.pk.passo, proximo(estado.pk)];
 function desenharLamp(arr, op = {}) {
   if (emPe() && (op.grupo ? arr.length > op.grupo : arr.length > 6)) return lampEmPe(arr, op);
   const n = arr.length, g = op.grupo || n, GAP = op.grupo ? 50 : 0, ng = Math.ceil(n / g);
@@ -1595,6 +1652,7 @@ function tela() {
   estado.circ = t.circ ? JSON.parse(JSON.stringify(t.circ)) : null; estado.hist = []; if (estado.circ && t.cenario) anotar();
   clearInterval(relogio); relogio = null;
   if (t.tipo === 'painel') estado.pn = novoPainel();
+  if (t.tipo === 'pacote') { estado.pk = novoPacote(t.total); estado.bloqueio = false; }
   estado.lamp = t.bits ? inicioLamp(t) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, hist: [], ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
   if (t.tipo === 'chat') [[600, 'tecla'], [1300, 'tecla'], [1900, 'brilho']].forEach(([ms, som]) => setTimeout(() => { if (estado && estado.t === t && !estado.enviado) tocar(som); }, ms));
   estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); estado.ku = t.tipo === 'mapa' ? (t.modo === 'agrupar' ? t.grupo[0] : [...Array(2 ** t.n).keys()].find(i => !(t.dadas || []).includes(i))) : undefined; if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], fotos: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'traduz') estado.td = { k: 0, erro: false }; if (t.tipo === 'viva') estado.vv = novaViva(t); if (t.tipo === 'falta') estado.fa = novaFalta(t.a, t.b, t.n); if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'cpu') { estado.prog = null; reiniciarCpu(); } if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0, k: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
@@ -1651,6 +1709,10 @@ function render() {
     const faltam = !t.alvo && estado.pn.mexidos.size < 3;
     corpo = instr(t.instr) + `<div class="ppalco">${desenharPainel(estado.pn, opPainel())}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${dicaPainel()}</span>` + botaoP(t.alvo ? 'VERIFICAR' : 'CONTINUAR', faltam ? 'cinza' : '', faltam));
+  } else if (t.tipo === 'pacote') {
+    const st = estado.pk;
+    corpo = instr(t.abre && st.passo === 'fechar' && !st.aviso ? `${t.abre} Feche os pacotes de 16.` : pergunta(st)) + `<div class="ppalco">${desenharPacote(st, { parado: !!estado.resp || estado.bloqueio })}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} ${st.passo === 'fechar' ? 'no grupo cheio' : 'nas lâmpadas'}</span><span class="pdica">passo ${{ fechar: 1, pac: 2, sol: 3 }[st.passo]} de ${st.sol ? 3 : 2}</span>`);
   } else if (t.tipo === 'traduz') {
     const st = estado.td, atual = t.frase[st.k];
     corpo = instr(st.erro ? `Quase! ${atual[2] || DICA_SIMB[atual[1]] || 'Leia de novo o pedaço amarelo.'}` : t.instr) + `<div class="ppalco pcolwrap ptraduz">${estado.circ ? `<div class="pmini">${desenharCirc(estado.circ, {})}</div>` : ''}<div class="tdfrase">${t.frase.map(([p, s], i) => `<div class="tdpeca${i === st.k ? ' agora' : i < st.k ? ' pronta' : ''}"><span>${p}</span><b>${i < st.k ? barraHtml(s) : i === st.k ? '?' : ''}</b></div>`).join('')}</div>${estado.resp ? '' : `<div class="tdops">${t.ops.map((o, i) => `<button class="tdbt" data-i="${i}" ${estado.bloqueio ? 'disabled' : ''}>${barraHtml(o)}</button>`).join('')}</div>`}</div>`;
@@ -1990,6 +2052,8 @@ function ligarTela() {
   app.querySelectorAll('.pino').forEach(c => c.addEventListener('click', () => clicarPino(c.dataset.id, c.dataset.lado, Number(c.dataset.k || 0))));
   app.querySelectorAll('.enviar.clicavel').forEach(g => g.addEventListener('click', enviarChat));
   app.querySelectorAll('.pcolbt').forEach(b => b.addEventListener('click', () => (b.dataset.x !== undefined ? escolherFalta(Number(b.dataset.x)) : escolherColuna(Number(b.dataset.f), Number(b.dataset.v)))));
+  app.querySelectorAll('.figgrupo.clicavel').forEach(g => g.addEventListener('click', () => clicarGrupo(Number(g.dataset.b))));
+  app.querySelectorAll('.pklamp.clicavel').forEach(g => g.addEventListener('click', () => clicarLampPk(Number(g.dataset.i))));
   app.querySelectorAll('.lamp.clicavel').forEach(g => g.addEventListener('click', () => mexerLamp(Number(g.dataset.i))));
   app.querySelectorAll('.memo-dado.clicavel').forEach(g => g.addEventListener('click', () => acaoMemo('dado')));
   app.querySelectorAll('.memo-pulso.clicavel').forEach(g => g.addEventListener('click', () => acaoMemo(estado.t.clock ? 'clock' : 'pulso')));
@@ -2064,6 +2128,7 @@ document.addEventListener('keydown', e => {
   if (t.tipo === 'seg' && t.letras && /^[a-g]$/.test(e.key)) mexerSeg(e.key);
   if (t.tipo === 'calc') { if (/^[1-9]$/.test(e.key)) { const k = Number(e.key) - 1; k < t.n ? mexerCalc('a', k) : mexerCalc('b', k - t.n); } else if (t.modo === 'ula' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); mexerCalc('op'); } }
   if (t.tipo === 'mapa' && /^[1-8]$/.test(e.key) && Number(e.key) <= 2 ** t.n) mexerK(Number(e.key) - 1);
+  if (t.tipo === 'pacote') { if (estado.pk.passo === 'fechar') { if (e.code === 'Space') { e.preventDefault(); clicarGrupo(proximo(estado.pk)); } } else if (/^[1-4]$/.test(e.key)) clicarLampPk(Number(e.key) - 1); }
   if ((t.tipo === 'lampadas' || t.tipo === 'conta') && /^[1-9]$/.test(e.key)) mexerLamp(Number(e.key) - 1);
   if (t.tipo === 'memo') { if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); acaoMemo(t.clock ? 'clock' : 'pulso'); } else if (e.key === '1') acaoMemo('dado'); }
   if (t.tipo === 'escolha' && /^[1-9]$/.test(e.key) && Number(e.key) <= t.ops.length) { estado.sel = Number(e.key) - 1; tocar('clique'); render(); }
