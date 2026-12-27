@@ -101,6 +101,7 @@ export const MODULO_HEX = {
     ] },
     { nome: 'Desafio', micro: 'Onde o hexa aparece', ganho: 'Medalha do hexadecimal', telas: [
       { tipo: 'historia', cena: 'cores', texto: 'No Canva e nos jogos, as cores são escritas em hexadecimal.', destaque: 'FF0000 é vermelho no máximo, sem verde e sem azul!' },
+      { tipo: 'painel', instr: 'Arraste as 3 luzes e veja a cor e o código mudarem.' },
       H(8, 0xB4, 'O rosa FF69B4 termina em B4. Mostre o B4.', { ok: 'Isso! B = 1011 e 4 = 0100.' }),
       { tipo: 'escolha', instr: 'Quantos bits cabem em 2 símbolos de hexa?', figura: 'g4-11111111s', ops: [['4', 'txt'], ['8', 'txt'], ['16', 'txt']], certa: 1,
         ok: 'Isso! Cada símbolo guarda 4 bits: 2 símbolos = 8 bits = 1 byte.', erro: 'Cada símbolo de hexa é um grupo de 4 bits.' },
