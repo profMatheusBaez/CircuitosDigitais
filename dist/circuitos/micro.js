@@ -20,6 +20,7 @@ import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mu
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
 import { novaViva, mexerViva, venceuViva, responderViva, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
 import { cenaCasa } from './cenas.js';
+import { CAMADAS_CINTO } from './cena-cinto.js';
 import { cenaCarro, cenaCarroCel, ligarCarro, moldura3D, iconePorta, iconeLuz } from './cena-carro.js';
 import { novoPacote, fechar, contar, passoPronto, avancar, pergunta, proximo, divide, simbolo as simboloHex } from './pacote.js';
 import { inicioLamp, contaPacotes } from './lampadas.js';
@@ -1120,9 +1121,6 @@ Object.assign(CAMADA, {
     aparece(0.6, `<path d="M560,180 H620" stroke="#9fb6cc" stroke-width="6"/><path d="M628,180 l-14,-9 v18z" fill="#9fb6cc"/><text x="740" y="200" text-anchor="middle" style="font:900 64px var(--ui);fill:${COR.and}">A · B</text><text x="740" y="260" text-anchor="middle" class="mrot" style="font-size:20px">"A e B"</text>`),
   bolo: () => `<text x="450" y="50" text-anchor="middle" class="mrot" style="font-size:22px">na matemática</text><g transform="translate(220,190)"><rect x="-150" y="-90" width="300" height="180" rx="16" fill="#fff" stroke="#c9d6e3" stroke-width="4"/><text x="-120" y="-30" style="font:800 24px var(--ui);fill:#52749b">"duas vezes três,</text><text x="-120" y="10" style="font:800 24px var(--ui);fill:#52749b">mais um"</text></g>` +
     aparece(0.5, `<path d="M390,190 H500" stroke="#9fb6cc" stroke-width="6"/><path d="M508,190 l-14,-9 v18z" fill="#9fb6cc"/><text x="680" y="210" text-anchor="middle" style="font:900 64px var(--ui);fill:#d97a00">2 × 3 + 1</text><text x="680" y="265" text-anchor="middle" class="mrot" style="font-size:20px">o mesmo, em poucos símbolos</text>`),
-  microAndT: () => cadeia([['tampa fechada', 1], ['botão pressionado', 1]], ['AND', COR.and, 'and'], ['liga!', 1]),
-  microNand: () => cadeia([['tampa fechada', 1], ['botão pressionado', 1]], ['NAND', COR.nand, 'nand'], ['luz "pode abrir"', 0]),
-  microNand0: () => cadeia([['tampa aberta', 0], ['botão pressionado', 1]], ['NAND', COR.nand, 'nand'], ['luz "pode abrir"', 1]),
   letrasHex: () => [10, 11, 12, 13, 14, 15].map((v, i) => aparece(0.2 + i * 0.35, `<g transform="translate(${110 + i * 136},0)"><text y="110" text-anchor="middle" style="font:900 44px var(--ui);fill:#d97a00">${v}</text><path d="M0,130 v40" stroke="#9fb6cc" stroke-width="5"/><path d="M-9,162 l9,12 l9,-12" fill="none" stroke="#9fb6cc" stroke-width="5"/><rect x="-46" y="190" width="92" height="92" rx="18" fill="#8b4fd8"/><text y="258" text-anchor="middle" style="font:900 60px var(--ui);fill:#fff">${DIG(v)}</text></g>`)).join(''),
   carroNor: () => cadeia([['porta do motorista', 0], ['porta do passageiro', 0]], ['NOR', COR.nor, 'nor'], ['luz "pode andar"', 1]),
   nandNot: () => `<text x="450" y="50" text-anchor="middle" class="mrot" style="font-size:22px">um fio só, dividido em dois</text>` + em(150, 190, 1.1, chaveArte(1)) + fioArte('M215,190 H290 C330,190 330,165 380,165', 1, 8) + fioArte('M290,190 C330,190 330,215 380,215', 1, 8) + `<circle cx="290" cy="190" r="9" fill="${COR.um}"/>` + em(450, 190, 1.2, portaBox('nand')) + `<text x="450" y="270" text-anchor="middle" class="mrot" style="fill:${COR.nand}">NAND</text>` + fioArte('M510,190 H680', 0, 8) + em(740, 180, 1.4, ledArte(0)) + aparece(0.8, `<text x="450" y="340" text-anchor="middle" style="font:900 30px var(--ui);fill:${COR.not}">entra 1, sai 0: virou um NOT!</text>`),
@@ -1168,6 +1166,8 @@ function figPorta(tipo, a, b, oculta) {
 function figura(nome) {
   if (typeof nome === 'object') return desenharCirc(nome, {});
   const fv = figViva(nome); if (fv) return fv;
+  const ci = /^cinto-([01])([01])$/.exec(nome); // a resposta só aparece na cena depois do acerto
+  if (ci) { const e = [Number(ci[1]), Number(ci[2])]; return soCena('cinto', e, estado && estado.resp === 'ok' ? 1 - (e[0] & e[1]) : null); }
   if (nome === 'placa') return desenharPlaca({ rotulos: true, pe: emPe() });
   if (nome === 'placa-zonas') return desenharPlaca({ zonas: true, led: true, pe: emPe() });
   const lz = /^luz-([01])$/.exec(nome); if (lz) return `<svg viewBox="-60 -62 120 104" class="mluzfig">${lampada(0, 0, Number(lz[1]), 1)}</svg>`;
@@ -1231,6 +1231,7 @@ function figura(nome) {
 }
 const FIG = {
   notand: () => `<svg viewBox="0 0 560 200">${em(45, 55, 0.8, bitQ(0))}${fioArte('M72,55 H120', 0, 7)}${em(165, 55, 0.85, notBox)}${fioArte('M205,55 C260,55 260,80 300,80', 1, 7)}${em(45, 145, 0.8, bitQ(1))}${fioArte('M72,145 C200,145 200,120 300,120', 1, 7)}${em(345, 100, 1, portaBox('and'))}${fioArte('M395,100 H450', 1, 7)}${em(495, 96, 1.1, ledArte(1))}</svg>`,
+  'nand-cinto': () => figPorta('nand').replace('>A</text>', '>Ana</text>').replace('>B</text>', '>Caio</text>'),
   'p-and': () => figPorta('and'), 'p-or': () => figPorta('or'),
   votos: () => `<svg viewBox="0 0 900 380">${CAMADA.votacao()}</svg>`,
   'tres-nand': () => tresFig('nand'), 'tres-nor': () => tresFig('nor'),
@@ -1325,6 +1326,8 @@ Object.assign(CAMADA, {
   cineConvite: () => cineLargo([null, null, null], null, { pergunta: 'CINEMA', falas: FALAS }), cineConviteCel: () => cineCel([null, null, null], null, { pergunta: 'CINEMA', falas: FALAS }),
   cineCombinado: () => cineLargo([1, 1, 0], 1), cineCombinadoCel: () => cineCel([1, 1, 0], 1),
 });
+
+Object.assign(CAMADA, CAMADAS_CINTO);
 
 // a casa das expressões: P (porta aberta), N (noite), B (botão)
 const casaLarga = (e, s, op, extra = '') => `<g transform="translate(130,6) scale(1.1)">${cenaCasa(e, s, { ...op, larga: true })}</g>${extra}`;
