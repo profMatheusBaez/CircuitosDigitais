@@ -97,17 +97,21 @@ export const MODULO_SUB = {
 const H = (bits, alvo, instr, op = {}) => ({ tipo: 'lampadas', bits, alvo, grupo: op.grupo || 4, pesos: op.pesos !== false, soma: op.soma !== false, acesas: op.acesas || 0, instr,
   ok: op.ok || 'Isso! Apelido certo.', erro: op.erro || 'Faça um grupo de cada vez: some as acesas de cada grupo.' });
 
+// cada par do código na cor da sua luz: vermelho, verde, azul
+const COD = c => ['#e02424', '#148a32', '#2f5bff'].map((cor, i) => `<span style="color:${cor}">${c.slice(i * 2, i * 2 + 2)}</span>`).join('');
+const META = 'Sua cor ainda não é igual à meta. Ligue ou desligue uma luz e compare.';
+
 export const MODULO_HEXBYTE = {
   id: 'hexbyte', titulo: 'As cores em hexa', historia: 'Pintando com bytes', capa: 'hexa',
   fases: [
     { nome: 'Conheça', micro: 'Uma cor = 3 bytes', ganho: 'Você leu uma cor em hexa', telas: [
       { tipo: 'historia', cena: 'cores', texto: 'Cada cor da tela é uma mistura de vermelho, verde e azul.', destaque: 'Cada um é um byte, escrito com 2 símbolos de hexa.' },
       { tipo: 'painel', instr: 'Arraste as 3 luzes e veja a cor e o código mudarem.' },
-      { tipo: 'conceito', nome: 'COR = 3 BYTES (vermelho, verde, azul)', frase: '<b>FF</b> é a luz no máximo, <b>00</b> é apagada. FF0000: vermelho no máximo, verde e azul apagados.', figura: 'mix-FF0000v' },
-      E('Que cor tem o código 00FF00?', [['vermelho', 'cor-FF0000'], ['verde', 'cor-00FF00'], ['azul', 'cor-0000FF']], 1, 'Isso! O FF está no meio: verde no máximo.', 'Só uma luz está acesa. Qual?', 'mix-00FF00'),
+      { tipo: 'conceito', nome: 'COR = 3 BYTES (vermelho, verde, azul)', frase: '<b>FF</b> é a luz no máximo, <b>00</b> é apagada. FF0000: vermelho no máximo, verde e azul apagados.', figura: 'mix-FF0000' },
+      { tipo: 'painel', lamp: true, mao: true, alvo: '00FF00', instr: `Ligue as luzes do código ${COD('00FF00')}.`, ok: 'Isso! Só o verde está em FF: a cor é verde.' },
       { tipo: 'painel', alvo: '00FFFF', instr: 'Monte a cor 00FFFF.', ok: 'Isso! Verde + azul no máximo = ciano, um azul bem claro.' },
       H(8, 0x80, 'Vermelho pela metade é o hexa 80. Mostre o hexa 80.'),
-      E('Que cor tem o código FFFF00?', [['azul', 'cor-0000FF'], ['magenta', 'cor-FF00FF'], ['amarelo', 'cor-FFFF00']], 2, 'Isso! FFFF00: vermelho + verde = amarelo.', 'O azul está apagado. Quem se mistura é o vermelho e o verde.', 'mix-FFFF00'),
+      { tipo: 'painel', lamp: true, alvo: 'FFFF00', instr: `Ligue as luzes do código ${COD('FFFF00')}.`, ok: 'Isso! Vermelho + verde formaram o amarelo.' },
     ] },
     { nome: 'Faça igual', micro: 'Do hexa para os bits', ganho: 'Você transforma hexa em bits', telas: [
       H(4, 12, 'Acenda as lâmpadas até formar o C.', { ok: 'Isso! 8 + 4 = 12, e 12 é o C.', erro: 'O C vale 12. Quais lâmpadas somam 12?' }),
@@ -127,9 +131,9 @@ export const MODULO_HEXBYTE = {
     ] },
     { nome: 'Desafio', micro: 'Misture cores', ganho: 'Medalha das cores', telas: [
       { tipo: 'historia', cena: 'cores', texto: 'Você vai escolher a cor do LED de um jogo.', destaque: 'Cada byte da cor é um grupo de lâmpadas!' },
-      E('Que cor tem o código FF00FF?', [['ciano', 'cor-00FFFF'], ['magenta', 'cor-FF00FF'], ['amarelo', 'cor-FFFF00']], 1, 'Isso! FF00FF: vermelho + azul = magenta.', 'O verde está apagado. Quem se mistura é o vermelho e o azul.', 'mix-FF00FF'),
+      { tipo: 'painel', lamp: true, meta: true, alvo: 'FF00FF', instr: 'Ligue as luzes até sua cor ficar igual à meta.', ok: 'Isso! Vermelho + azul formaram o magenta: FF00FF.', erro: META },
       H(8, 0xA0, 'Um azul médio é o hexa A0. Mostre o A0.'),
-      E('Que cor tem o código FFFFFF?', [['branco', 'cor-FFFFFF'], ['preto', 'cor-000000']], 0, 'Isso! Tudo aceso no máximo = branco.', 'Preto é tudo apagado. Aqui as 3 luzes estão no máximo.', 'mix-FFFFFF'),
+      { tipo: 'painel', lamp: true, meta: true, alvo: 'FFFFFF', instr: 'Agora a meta é o branco. Que luzes você liga?', ok: 'Isso! As 3 luzes juntas formaram o branco: FFFFFF.', erro: META },
       H(8, 0xE0, 'Um vermelho bem forte é o hexa E0. Mostre o E0.', { ok: 'Isso! E = 8 + 4 + 2 = 14, e o 0 é tudo apagado.', erro: 'O E vale 14: 8 + 4 + 2. O grupo da direita fica apagado.' }),
     ] },
   ],
