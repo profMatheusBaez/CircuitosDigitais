@@ -56,6 +56,19 @@ export function desenharPainel(st, op = {}) {
   return `<svg viewBox="0 0 ${m.W} ${m.H}" class="mpainel" role="group" aria-label="Painel de cores em hexadecimal">${c}<g class="pnmao">${maoDe(m, st, op)}</g></svg>`;
 }
 
+// a pergunta em desenho: vermelho + verde + azul = ? (depois do acerto, a cor aparece no lugar do ?)
+export function desenharMistura(codigo, mostra) {
+  const pares = paresDe(codigo), sinal = (x, s) => `<text x="${x}" y="130" text-anchor="middle" style="font:900 52px var(--ui);fill:#52749b">${s}</text>`;
+  let c = pares.map((p, i) => {
+    const x = 90 + i * 210, v = parseInt(p, 16), l = LUZES[i];
+    return `<text x="${x}" y="28" text-anchor="middle" class="pnnome" style="font-size:24px;fill:${l.tinta}">${l.nome}</text><g class="corviva"><rect x="${x - 72}" y="44" width="144" height="136" rx="20" fill="#05080f"/>${v ? `<circle cx="${x}" cy="112" r="58" style="fill:${luzDe(i, v)}" fill-opacity=".35"/>` : ''}<circle cx="${x}" cy="112" r="44" stroke="#fff" stroke-opacity=".45" stroke-width="3" style="fill:${luzDe(i, v)}"/></g><text x="${x}" y="242" text-anchor="middle" class="pnhex" style="font-size:66px;fill:${l.tinta}">${p}</text>`;
+  }).join('') + sinal(195, '+') + sinal(405, '+') + sinal(615, '=');
+  c += `<text x="732" y="28" text-anchor="middle" class="pnnome" style="font-size:24px;fill:#103765">COR</text>` + (mostra
+    ? `<rect class="corviva" x="660" y="44" width="144" height="136" rx="20" stroke="#9fb0c2" stroke-width="4" style="fill:#${codigo}"/>`
+    : `<rect x="660" y="44" width="144" height="136" rx="20" fill="#fff" stroke="#9fb0c2" stroke-width="4" stroke-dasharray="12 9"/><text x="732" y="142" text-anchor="middle" style="font:900 84px var(--ui);fill:#148a32">?</text>`);
+  return `<svg viewBox="0 0 822 256" class="mmistura" role="img" aria-label="Vermelho ${pares[0]} mais verde ${pares[1]} mais azul ${pares[2]}">${c}</svg>`;
+}
+
 // ---------- arrastar ----------
 // A tela não é redesenhada enquanto o aluno arrasta: só mudam os pedaços que dependem da luz.
 export function ligarPainel(svg, st, op, mudou) {
