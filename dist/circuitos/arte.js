@@ -3,10 +3,10 @@
 
 export const COR = {
   um: '#ff8a00', zero: '#3d7bff', teal: '#0097a7', tealEsc: '#007d8b',
-  not: '#e2467f', and: '#2f80ed', or: '#1fa463', xor: '#8b4fd8', nand: '#d9822b', nor: '#5a6b7d', xnor: '#c2185b',
+  not: '#e2467f', and: '#2f80ed', or: '#1fa463', xor: '#8b4fd8', nand: '#d9822b', nor: '#5a6b7d', xnor: '#c2185b', buffer: '#0097a7', tri: '#a8452f',
   mem: '#263445', texto: '#103765', suave: '#52749b',
 };
-export const NOME_PORTA = { not: 'NOT', and: 'AND', or: 'OR', xor: 'XOR', nand: 'NAND', nor: 'NOR', xnor: 'XNOR' };
+export const NOME_PORTA = { not: 'NOT', and: 'AND', or: 'OR', xor: 'XOR', nand: 'NAND', nor: 'NOR', xnor: 'XNOR', buffer: 'BUFFER', tri: 'TRI-STATE' };
 export const APELIDO = { not: 'inverte', and: 'os dois', or: 'basta um', xor: 'diferentes', nand: 'não-E', nor: 'não-OU' };
 
 // ---------------- ícones de interface (traço, no estilo do MIDE EDU) ----------------
@@ -74,6 +74,8 @@ export function simbolo(tipo, cor, preenchimento = '#fff') {
   const or = `<path d="M-26,-19 Q2,-19 22,0 Q2,19 -26,19 Q-15,0 -26,-19 Z" ${s}/>`;
   switch (tipo) {
     case 'not': return `<path d="M-20,-17 L14,0 L-20,17 Z" ${s}/>` + bolinha(19);
+    case 'buffer': return `<path d="M-20,-18 L18,0 L-20,18 Z" ${s}/>`;
+    case 'tri': return `<path d="M0,9 V24" stroke="${cor}" stroke-width="3.5"/><path d="M-20,-18 L18,0 L-20,18 Z" ${s}/>`;
     case 'and': return and;
     case 'nand': return `<g transform="translate(-4,0)">${and}${bolinha(26)}</g>`;
     case 'or': return or;
@@ -127,7 +129,10 @@ const T = (x, y, txt, cls = 'ft', extra = '') => `<text x="${x}" y="${y}" text-a
 const em = (x, y, s, corpo) => `<g transform="translate(${x},${y}) scale(${s})">${corpo}</g>`;
 // Fio com o valor: laranja com "corrente andando" quando vale 1, azul parado quando vale 0.
 const atraso = () => `style="animation-delay:-${(performance.now() % 900) / 1000}s"`;
+// Z = ninguém usando o fio (cinza, tracejado); X = duas peças mandando bits diferentes (vermelho).
 export function fioArte(d, v, largura = 6) {
+  if (v === 'Z') return `<path d="${d}" fill="none" stroke="#8a96a3" stroke-width="${largura}" stroke-linecap="round" stroke-dasharray="1 ${largura * 2}"/>`;
+  if (v === 'X') return `<path d="${d}" fill="none" stroke="#e23b3b" stroke-width="${largura}" stroke-linecap="round"/>`;
   return `<path d="${d}" fill="none" stroke="${v ? COR.um : COR.zero}" stroke-width="${largura}" stroke-linecap="round"/>` +
     (v ? `<path d="${d}" fill="none" class="fluxo" stroke-width="${largura}" ${atraso()}/>` : '');
 }

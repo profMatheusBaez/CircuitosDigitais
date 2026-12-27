@@ -148,6 +148,7 @@ export const MODULO_C2E = {
     { nome: 'Sem ajuda', micro: 'Ler e calcular', ganho: 'Você lê e calcula sozinho', telas: [
       lerCirc(nomear(notAoB(1, 0), PN), [['', '~P', 'O P passa pelo NOT.'], ['', '+', 'Olhe a peça do meio: é uma OR.'], ['', 'N', 'O N vai direto.']], ['N', 'P', '·', '~P', '+', '~N'], `${b('P')} + N, sem ajuda!`),
       { tipo: 'simnao', instr: 'Porta aberta e é noite. A luz acende?', circ: nomear(notAoB(1, 1), PN), esconde: 'l', zona: 'saida', cenario: ligaQ('luz'), certa: true, ok: 'O N em 1 já basta na OR.', erro: 'Na OR basta uma entrada em 1. Olhe o N.' },
+      traduz('Escreva a expressão da XOR. O símbolo dela é ⊕.', [['interruptor A', 'A'], ['peça XOR', '⊕', 'A XOR é o mais dentro do círculo.'], ['interruptor B', 'B']], ['+', 'B', '·', '⊕', 'A'], 'A ⊕ B: dá 1 quando A e B são diferentes.', { circ: { nos: [{ id: 'a', tipo: 'chave', x: 150, y: 110, v: 1, rotulo: 'A' }, { id: 'b', tipo: 'chave', x: 150, y: 270, v: 0, rotulo: 'B' }, { id: 'g', tipo: 'porta', porta: 'xor', x: 450, y: 190 }, { id: 'l', tipo: 'luz', x: 750, y: 190, rotulo: 'escada' }], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'l']] } }),
       { tipo: 'simnao', instr: 'Porta fechada e é dia. O cão sai?', circ: nomear(aNotB(0, 0), CAO), esconde: 'l', zona: 'saida', cenario: ligaQ('cao'), certa: false, ok: 'P = 0 zera a AND.', erro: 'A AND precisa das duas. E o P?' },
     ] },
     { nome: 'Desafio', micro: 'Circuito, expressão e tabela', ganho: 'Medalha da leitura', telas: [
