@@ -102,11 +102,11 @@ export const MODULO_HEXBYTE = {
     { nome: 'Conheça', micro: 'Uma cor = 3 bytes', ganho: 'Você leu uma cor em hexa', telas: [
       { tipo: 'historia', cena: 'cores', texto: 'Cada cor da tela é uma mistura de vermelho, verde e azul.', destaque: 'Cada um é um byte, escrito com 2 símbolos de hexa.' },
       { tipo: 'painel', instr: 'Arraste as 3 luzes e veja a cor e o código mudarem.' },
-      { tipo: 'conceito', nome: 'COR = 3 BYTES (vermelho, verde, azul)', frase: '<b>FF</b> é a luz no máximo, <b>00</b> é apagada. FF0000: vermelho no máximo, verde e azul apagados.', figura: 'cor-FF0000' },
-      E('Qual é a cor 00FF00?', [['vermelho', 'cor-FF0000'], ['verde', 'cor-00FF00'], ['azul', 'cor-0000FF']], 1, 'Isso! O FF está no meio: verde no máximo.', 'O FF está em qual dos 3 pares? 1º vermelho, 2º verde, 3º azul.'),
+      { tipo: 'conceito', nome: 'COR = 3 BYTES (vermelho, verde, azul)', frase: '<b>FF</b> é a luz no máximo, <b>00</b> é apagada. FF0000: vermelho no máximo, verde e azul apagados.', figura: 'mix-FF0000v' },
+      E('Que cor tem o código 00FF00?', [['vermelho', 'cor-FF0000'], ['verde', 'cor-00FF00'], ['azul', 'cor-0000FF']], 1, 'Isso! O FF está no meio: verde no máximo.', 'Só uma luz está acesa. Qual?', 'mix-00FF00'),
       { tipo: 'painel', alvo: '00FFFF', instr: 'Monte a cor 00FFFF.', ok: 'Isso! Verde + azul no máximo = ciano, um azul bem claro.' },
       H(8, 0x80, 'Vermelho pela metade é o hexa 80. Mostre o hexa 80.'),
-      E('Vermelho + verde no máximo, azul apagado:', [['amarelo', 'cor-FFFF00'], ['magenta', 'cor-FF00FF']], 0, 'Isso! FFFF00: vermelho + verde = amarelo.', 'Vermelho FF, verde FF, azul 00.'),
+      E('Que cor tem o código FFFF00?', [['azul', 'cor-0000FF'], ['magenta', 'cor-FF00FF'], ['amarelo', 'cor-FFFF00']], 2, 'Isso! FFFF00: vermelho + verde = amarelo.', 'O azul está apagado. Quem se mistura é o vermelho e o verde.', 'mix-FFFF00'),
     ] },
     { nome: 'Faça igual', micro: 'Do hexa para os bits', ganho: 'Você transforma hexa em bits', telas: [
       E('Que bits formam o C?', ['1100', '1010', '1110'], 0, 'Isso! C = 12 = 8 + 4.', 'C vale 12. Quais lâmpadas somam 12?'),
@@ -126,9 +126,9 @@ export const MODULO_HEXBYTE = {
     ] },
     { nome: 'Desafio', micro: 'Misture cores', ganho: 'Medalha das cores', telas: [
       { tipo: 'historia', cena: 'cores', texto: 'Você vai escolher a cor do LED de um jogo.', destaque: 'Cada byte da cor é um grupo de lâmpadas!' },
-      E('Vermelho e azul no máximo, verde apagado:', [['magenta', 'cor-FF00FF'], ['ciano', 'cor-00FFFF'], ['amarelo', 'cor-FFFF00']], 0, 'Isso! FF00FF: vermelho + azul = magenta.', 'Vermelho é o 1º par, verde o 2º, azul o 3º.'),
+      E('Que cor tem o código FF00FF?', [['ciano', 'cor-00FFFF'], ['magenta', 'cor-FF00FF'], ['amarelo', 'cor-FFFF00']], 1, 'Isso! FF00FF: vermelho + azul = magenta.', 'O verde está apagado. Quem se mistura é o vermelho e o azul.', 'mix-FF00FF'),
       H(8, 0xA0, 'Um azul médio é o hexa A0. Mostre o A0.'),
-      E('Qual cor é FFFFFF?', [['preto', 'cor-000000'], ['branco', 'cor-FFFFFF']], 1, 'Isso! Tudo aceso no máximo = branco.', 'FF em tudo: todas as luzes no máximo.'),
+      E('Que cor tem o código FFFFFF?', [['branco', 'cor-FFFFFF'], ['preto', 'cor-000000']], 0, 'Isso! Tudo aceso no máximo = branco.', 'Preto é tudo apagado. Aqui as 3 luzes estão no máximo.', 'mix-FFFFFF'),
       E('Quantos bits tem uma cor inteira (3 bytes)?', ['8', '16', '24'], 2, 'Isso! 3 × 8 = 24 bits.', 'Cada byte tem 8 bits. São 3 bytes.'),
     ] },
   ],
