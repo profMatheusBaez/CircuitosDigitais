@@ -73,7 +73,7 @@ export const MODULO_MEM = {
         P('Agora dê o PULSO.', 'A memória copiou: guarda 1!'),
       ], 'Professora = dado. Tambor = pulso. Bia = memória.'),
       { tipo: 'zoom', camadas: [
-        { titulo: 'E se o tambor tocar sozinho?', cena: 'dancaSozinho', legenda: 'Tum, tum, tum... sempre no mesmo ritmo. Ninguém precisa bater.' },
+        { titulo: 'E se o tambor tocar sozinho?', cena: 'dancaSozinho', legenda: 'Tum, tum, tum... sempre no mesmo ritmo. Ele funciona sozinho.' },
       ] },
       { tipo: 'conceito', nome: 'CLOCK (o tambor do computador)', frase: 'O <b>clock</b> dá pulsos sozinho, sem parar.', figura: 'onda' },
       memo('dado', [
@@ -100,14 +100,14 @@ export const MODULO_MEM = {
         P('Veja: 4 batidas.', 'Esse é o blink, o primeiro projeto de toda placa!', st => st.pulsos >= 4),
       ], 'Clock + NOT + memória = luz que pisca.', { clock: true, semMao: true }),
       E('Para piscar, o que a memória precisa receber?', ['O contrário do que guarda', 'Sempre 1', 'Sempre 0'], 0, 'Isso! É o trabalho do NOT.', 'Se recebesse sempre o mesmo, a luz não trocaria.', { cenario: () => ['danca', [0, 1], 1, { modo: 'contrario', semBalao: true }] }),
-      E('A Bia está em 0. Depois de 2 batidas, ela fica em...', ['0', '1'], 0, 'Isso! 0 vira 1, e 1 vira 0.', 'Faça uma batida de cada vez.', { emLinha: true, cenario: () => ['danca', [0, 0], null, { modo: 'contrario' }] }),
+      E('A Bia está em 0. Depois de 2 batidas, ela fica em...', ['0', '1'], 0, 'Isso! 0 vira 1, e 1 vira 0.', 'Conte batida por batida.', { emLinha: true, cenario: () => ['danca', [0, 0], null, { modo: 'contrario' }] }),
     ] },
     { nome: 'Desafio', micro: 'Duas dançarinas contam', ganho: 'Medalha do tempo', telas: [
       { tipo: 'zoom', camadas: [
         { titulo: 'Duas dançarinas formam um número.', cena: 'dancaConta', legenda: 'A Ana vale 2 e a Bia vale 1. Ana levantada, Bia abaixada: 2.' },
       ] },
       memo('conta', [
-        P('Bata o tambor.', 'Ana 0, Bia 1: número 1.'), P('De novo.', 'Ana 1, Bia 0: número 2.'), P('De novo.', 'As duas em 1: número 3.'), P('Mais uma batida.', 'Depois do 3, volta para o 0!'),
+        P('Bata o tambor.', 'Ana 0, Bia 1: número 1.'), P('De novo.', 'Ana 1, Bia 0: número 2.'), P('De novo.', 'As duas em 1: número 3.'), P('Agora o próximo pulso.', 'Depois do 3, volta para o 0!'),
       ], 'Elas contaram as batidas em binário!'),
       { tipo: 'conceito', nome: 'CONTADOR (conta os pulsos)', frase: 'Duas memórias juntas <b>contam</b>: 0, 1, 2, 3 e de volta ao 0.', figura: 'm-conta-2' },
       E('Está no 3. Uma batida depois, mostra...', ['4', '0', '2'], 1, 'Isso! Com 2 memórias, depois do 3 volta ao 0.', 'Duas dançarinas só chegam até 3. E depois?', { emLinha: true, cenario: ({ visto }) => ['danca', [0, visto ? 0 : 3], 1, { modo: 'conta', bate: visto }] }),

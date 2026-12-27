@@ -8,7 +8,7 @@ const circ = (porta, a, b, ra, rb, rl, luz = true) => ({ nos: [A(a, ra), B(b, rb
 const N1 = (v = 1) => ({ id: 'a', tipo: 'chave', x: 150, y: 190, v, rotulo: 'A' });
 
 // o aviso do cinto: 1 = com cinto; o aviso só apaga com os dois
-const cinto = extra => ({ tipo: 'viva', cena: 'cinto', n: 2, f: e => 1 - (e[0] & e[1]), rot: ['Ana', 'Caio', 'aviso'], regra: 'falta cinto?', ondeClicar: 'na Ana e no Caio', ...extra });
+const cinto = extra => ({ tipo: 'viva', cena: 'cinto', n: 2, f: e => 1 - (e[0] & e[1]), rot: ['Ana', 'Caio', 'aviso'], regra: 'falta cinto?', ondeClicar: 'nos cintos', unidade: 'situações', ...extra });
 const andNot = (a, b) => ({ nos: [A(a, 'Ana'), B(b, 'Caio'), G('and', 'g', 370), { id: 'n', tipo: 'not', x: 545, y: 190 }, L('aviso')], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'n'], ['n', 'l']] });
 
 export const MODULO_NAND = {
@@ -16,7 +16,7 @@ export const MODULO_NAND = {
   fases: [
     { nome: 'Conheça', micro: 'NAND: o contrário da AND', ganho: 'Você conheceu a porta NAND', telas: [
       cinto({ modo: 'mexer', instr: 'Pim, pim! O carro está avisando. Apague o aviso.', alvo: (e, s) => s === 0, mao: true, ok: 'Isso! Com os DOIS de cinto, o aviso apaga.' }),
-      cinto({ modo: 'descobrir', instr: 'Ache os 4 jeitos de sentar. Olhe o aviso em cada um.', inicio: [1, 1], mao: true, ok: 'Só UM jeito apaga o aviso: os dois com cinto.' }),
+      cinto({ modo: 'descobrir', instr: 'Monte as 4 situações. Veja quando o aviso acende.', inicio: [1, 1], mao: true, ok: 'Só UMA situação apaga o aviso: os dois com cinto.' }),
       { tipo: 'escolha', instr: 'Só o Caio esqueceu o cinto. E o aviso?', figura: 'cinto-10', ops: [['Acende', 'txt'], ['Apaga', 'txt']], certa: 0,
         ok: 'Isso! Basta faltar UM cinto para acender.', erro: 'Falta o cinto do Caio. O aviso só apaga com os DOIS.' },
       { tipo: 'zoom', camadas: [
@@ -45,7 +45,7 @@ export const MODULO_NAND = {
       { tipo: 'tabela', porta: 'nor', instr: 'Complete: quando a NOR acende?', dadas: [0], ok: 'Isso! Só a primeira linha acende.', erro: 'Basta UMA entrada em 1 para a NOR apagar.' },
     ] },
     { nome: 'Varie', micro: 'Monte uma NAND com AND e NOT', ganho: 'Você montou uma NAND com peças antigas', telas: [
-      { tipo: 'conceito', nome: 'NAND = AND, DEPOIS NOT', frase: 'Uma AND seguida de um NOT faz o mesmo que uma NAND. A bolinha da NAND é o NOT grudado.', figura: 'p-nand' },
+      { tipo: 'conceito', nome: 'NAND = AND, DEPOIS NOT', frase: 'Uma AND seguida de um NOT faz o mesmo que uma NAND. Na NAND, a bolinha faz o papel do NOT.', figura: 'p-nand' },
       { tipo: 'montar', instr: 'Ligue a AND no NOT.', circ: { nos: [A(1), B(1), G('and', 'g', 370, 190), { id: 'n', tipo: 'not', x: 545, y: 190 }, { id: 'l', tipo: 'luz', x: 750, y: 190 }], fios: [['a', 'g', 0], ['b', 'g', 1]] }, alvoFios: [['g', 'n']], mao: true,
         ok: 'Ligado! A resposta da AND entra no NOT.', erro: 'Saia do pino da DIREITA da AND e entre no NOT.' },
       { tipo: 'montar', instr: 'Agora ligue o NOT na luz.', circ: { nos: [A(1), B(1), G('and', 'g', 370, 190), { id: 'n', tipo: 'not', x: 545, y: 190 }, { id: 'l', tipo: 'luz', x: 750, y: 190 }], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'n']] }, alvoFios: [['n', 'l']], mao: true,

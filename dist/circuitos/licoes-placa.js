@@ -107,7 +107,7 @@ export const MODULO_SEGURA = {
       G('CURTO (energia no caminho errado)', 'Longe de <b>metal</b>, <b>água</b> e migalhas.', 'cena-cuidaRegua'),
     ] },
     { nome: 'Faça igual', micro: 'Tirar e pôr o cabo', ganho: 'Você cuida do cabo', telas: [
-      S('Posso tirar o cabo puxando pelo fio?', false, 'Segure sempre pelo plugue.', 'O que pode acontecer com o fio?', 'puxar'),
+      S('Para tirar o cabo USB, posso puxar pelo fio?', false, 'Segure sempre pelo plugue.', 'O que pode acontecer com o fio?', 'puxar'),
       S('Vou mexer nos fios da placa. Tiro o cabo USB antes?', true, 'Sem energia, não dá curto.', 'Com energia, um fio solto pode dar curto.', 'fios'),
     ] },
     { nome: 'Varie', micro: 'Ajuda e água', ganho: 'Você evita acidentes', telas: [

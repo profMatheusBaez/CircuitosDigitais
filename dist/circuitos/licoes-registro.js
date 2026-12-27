@@ -54,12 +54,12 @@ const Gv = (instr, alvo, sol, ok, extra = {}) => R4(instr, alvo, sol, ok, { cena
 export const MODULO_REG4 = {
   id: 'reg4', titulo: 'Registrador de 4 bits', historia: 'O armário de 4 gavetas', capa: 'flipflop',
   fases: [
-    { nome: 'Conheça', micro: 'Quatro de uma vez', ganho: 'Você guardou 4 bits', telas: [
+    { nome: 'Conheça', micro: '4 bits num pulso só', ganho: 'Você guardou 4 bits', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Quatro bolinhas, quatro gavetas vazias.', cena: 'gavAntes', legenda: 'Uma foto guarda 1 bit. E para guardar 4 de uma vez?' },
+        { titulo: 'Quatro bits, quatro gavetas vazias.', cena: 'gavAntes', legenda: 'Uma foto guarda 1 bit. E para guardar 4 bits juntos?' },
         { titulo: 'Um pulso só: clac!', cena: 'gavDepois', legenda: 'As 4 gavetas guardam juntas. 1010 é o número 10.' },
       ] },
-      Gv(r => (r.d.join('') === '0100' ? 'Agora guarde.' : 'Quero guardar o 4. Mude só a bolinha que vale 4.'), r => r.q === '0100', ['d1', 'p'], '0100 = 4. As 4 gavetas de uma vez.', { soCena: true, ondeClicar: 'nas bolinhas e em GUARDAR', mao: r => (r.d.join('') === '0100' ? 'p' : 'd1') }),
+      Gv(r => (r.d.join('') === '0100' ? 'Agora guarde.' : 'Quero guardar o 4. Mude só o bit que vale 4.'), r => r.q === '0100', ['d1', 'p'], '0100 = 4. As 4 gavetas guardaram juntas.', { soCena: true, ondeClicar: 'nos bits e em GUARDAR', mao: r => (r.d.join('') === '0100' ? 'p' : 'd1') }),
       { tipo: 'conceito', nome: 'REGISTRADOR (4 flip-flops juntos)', frase: 'Um <b>único pulso</b> guarda os 4 bits.', figura: 'r4-1010' },
     ] },
     { nome: 'Faça igual', micro: 'Guardar o 5', ganho: 'Você guardou o 5', telas: [
@@ -68,7 +68,7 @@ export const MODULO_REG4 = {
     ] },
     { nome: 'Varie', micro: 'O maior número', ganho: 'Você guardou o 15', telas: [
       Gv('Guarde o maior número que cabe.', r => r.n === 15, [...escreve('1111'), 'p'], '8 + 4 + 2 + 1 = 15.'),
-      E('Mudei as bolinhas de cima, sem guardar. Que número está guardado?', ['0', '9', '6'], 1, 'Isso! Sem pulso, as gavetas não mudam.', 'Olhe dentro das gavetas: 8 + 1.', { emLinha: true, cenario: ({ visto }) => ['gavetas', [], 1, { d: '0110', q: '1001', ...(visto ? {} : { semNum: true }) }] }),
+      E('Mudei os bits de cima, sem guardar. Que número está guardado?', ['0', '9', '6'], 1, 'Isso! Sem pulso, as gavetas não mudam.', 'Olhe dentro das gavetas: 8 + 1.', { emLinha: true, cenario: ({ visto }) => ['gavetas', [], 1, { d: '0110', q: '1001', ...(visto ? {} : { semNum: true }) }] }),
     ] },
     { nome: 'Sem ajuda', micro: 'Um número por vez', ganho: 'Você trocou o número guardado', telas: [
       Gv('Guarde o 6. Depois troque pelo 9.', r => r.hist.length >= 2 && r.hist.at(-2) === '0110' && r.q === '1001', [...escreve('0110'), 'p', ...escreve('1001', '0110'), 'p'], 'Um registrador guarda um número por vez.'),
@@ -131,7 +131,7 @@ export const MODULO_CARGA = {
     ] },
     { nome: 'Varie', micro: 'Carregar o 9', ganho: 'Você carregou o 9', telas: [
       Cd('Carregue o 9.', r => r.n === 9, [...escreve('1001'), 'l', 'p'], '8 + 1 = 9, com a carga em 1.'),
-      E('Quem decide se o pulso vai guardar?', ['A carga', 'As bolinhas', 'O número guardado'], 0, 'Isso! A carga é a permissão, como o enable.', 'O que muda quando você abre o cadeado?', { cenario: aberta('gavetas', [], { d: '1001', q: '1001', cad: 1 }) }),
+      E('Quem decide se o pulso vai guardar?', ['A carga', 'Os bits de cima', 'O número guardado'], 0, 'Isso! A carga é a permissão, como o enable.', 'O que muda quando você abre o cadeado?', { cenario: aberta('gavetas', [], { d: '1001', q: '1001', cad: 1 }) }),
     ] },
     { nome: 'Sem ajuda', micro: 'Guardar e proteger', ganho: 'Você protegeu o número', telas: [
       Cd('Carregue o 12. Depois tranque.', r => r.n === 12 && r.load === 0, [...escreve('1100'), 'l', 'p', 'l'], 'O 12 está protegido.'),

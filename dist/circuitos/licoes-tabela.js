@@ -24,14 +24,14 @@ const nAB = (a = 1, c = 1, fios = 4) => ({ nos: [ch('a', a, 110, 'A'), ch('b', c
 // os três amigos: a mesma cena do começo ao fim; o que muda é a regra
 const AMIGOS = ['Ana', 'Bia', 'Caio'];
 const junta = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l.at(-1));
-const quem = e => { const q = AMIGOS.filter((_, k) => e[k]); return q.length === 3 ? 'Os três querem.' : q.length === 0 ? 'Ninguém quer.' : q.length === 1 ? `Só ${q[0]} quer.` : `${junta(q)} querem.`; };
+const quem = e => { const q = AMIGOS.filter((_, k) => e[k]); return q.length === 3 ? 'Os três votaram "quero".' : q.length === 0 ? 'Ninguém votou "quero".' : q.length === 1 ? `Só ${q[0]} votou "quero".` : `${junta(q)} votaram "quero".`; };
 const votos = e => e[0] + e[1] + e[2];
 const nVotos = e => `${votos(e)} "quero"`;
 const conte = e => `Conte as plaquinhas laranja: ${votos(e) === 0 ? 'nenhuma' : votos(e)}.`;
 const cine = extra => ({ tipo: 'viva', cena: 'cinema', n: 3, f: maioria, rot: [...AMIGOS, 'vão?'], regra: '2 ou mais', placa: ['HOJE NÃO', 'VÃO!'], pergunta: 'VÃO?', resp: ['Não vão', 'Vão'], conta: nVotos,
   ondeClicar: 'nos amigos para mudar o voto', instr: e => `${quem(e)} Eles vão?`, porque: e => `${conte(e)} Precisa de 2 ou mais.`, ...extra });
 const todos = extra => cine({ f: e => e[0] & e[1] & e[2], rot: [...AMIGOS, 'ganha?'], regra: 'só com os 3', placa: ['SEM PROMOÇÃO', 'PROMOÇÃO!'], pergunta: 'PROMOÇÃO?', resp: ['Não ganha', 'Ganha'], instr: e => `Promoção: só com os TRÊS. ${quem(e)} Ganha?`, porque: e => `${conte(e)} Precisa das 3.`, ...extra });
-const alguem = extra => cine({ f: e => e[0] | e[1] | e[2], rot: [...AMIGOS, 'compra?'], regra: 'basta 1', placa: ['SEM PIPOCA', 'PIPOCA!'], pergunta: 'PIPOCA?', resp: ['Não compra', 'Compra'], instr: e => `Pipoca: basta UM querer. ${quem(e)} Compram?`, porque: e => `${conte(e)} Basta uma para comprar.`, ...extra });
+const alguem = extra => cine({ f: e => e[0] | e[1] | e[2], rot: [...AMIGOS, 'compra?'], regra: 'basta 1', placa: ['SEM PIPOCA', 'PIPOCA!'], pergunta: 'PIPOCA?', resp: ['Não compra', 'Compra'], instr: e => `Pipoca: basta UM voto. ${quem(e)} Compram?`, porque: e => `${conte(e)} Basta uma para comprar.`, ...extra });
 const casaAlarme = extra => ({ tipo: 'viva', cena: 'alarme', n: 3, f: e => e[0] & (e[1] | e[2]), rot: ['alarme', 'porta', 'janela', 'sirene'], regra: 'alarme E', conta: () => '(porta OU janela)', resp: ['Não toca', 'Toca'],
   ondeClicar: 'no alarme, na porta e na janela', instr: e => `Alarme ${e[0] ? 'ligado' : 'desligado'}, porta ${e[1] ? 'aberta' : 'fechada'}, janela ${e[2] ? 'aberta' : 'fechada'}. Toca?`,
   porque: e => (e[0] ? 'O alarme está ligado. Tem porta OU janela aberta?' : 'O alarme está desligado. Assim a sirene pode tocar?'), ...extra });

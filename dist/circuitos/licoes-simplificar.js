@@ -130,8 +130,8 @@ export const MODULO_DEMORGAN = {
       quebra('NÃO (pão OU suco). Diga do outro jeito.', [['NÃO pão', '~P'], ['e o OU vira...', '·', 'O OU troca: vira E.'], ['NÃO suco', '~S']], ['+', '~S', 'P', '·', '~P'], 'A barra quebrou em duas e o + virou ponto.', { cenario: () => aCena([0, 0], 1, [DM1[0]], BIA) }),
       { tipo: 'conceito', nome: 'DE MORGAN (quebre a barra, troque o sinal)', frase: 'Cada letra leva o <b>seu pedaço da barra</b>, e o sinal troca.', figura: 'x-~(P + S) = ~P · ~S' },
     ] },
-    { nome: 'Faça igual', micro: 'Os dois juntos, não', ganho: 'Você quebrou a barra da AND', telas: [
-      bia('Agora ela só NÃO quer os dois juntos. Faça ela recusar.', nand, DM2, { modo: 'mexer', alvo: (e, s) => s === 0, ok: 'Isso! Ela só recusa pão E suco juntos.' }),
+    { nome: 'Faça igual', micro: 'Pão com suco, não', ganho: 'Você quebrou a barra da AND', telas: [
+      bia('Agora ela só recusa pão E suco. Monte essa bandeja.', nand, DM2, { modo: 'mexer', alvo: (e, s) => s === 0, ok: 'Isso! Ela só recusa pão E suco juntos.' }),
       quebra('NÃO (pão E suco). Diga do outro jeito.', [['NÃO pão', '~P'], ['e o E vira...', '+', 'O E troca: vira OU.'], ['NÃO suco', '~S']], ['~P', '·', 'S', '+', '~S'], 'Quebrou a barra: o ponto virou +.', { cenario: () => aCena([1, 0], 1, [DM2[0]], BIA) }),
       linhaBia(nand, '~P + ~S', [p('~P + ~S', nand, 'NÃO pão OU NÃO suco')], { conta: e => `${1 - e[0]} + ${1 - e[1]}`, porque: e => `Inverta os dois: ${1 - e[0]} + ${1 - e[1]}.`, ok: 'É a mesma tabela da peça NAND, do módulo 4!' }),
     ] },

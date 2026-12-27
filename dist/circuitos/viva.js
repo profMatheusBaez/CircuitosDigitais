@@ -137,7 +137,7 @@ function faixa(t, ents, sai, conta) {
     + cx(500, 134, 'saida', chip(567, 394, sai) + tx(567, 440, t.rot[t.n], 17));
 }
 // onde a mão-guia aponta em cada cena (por cima de tudo)
-const MAO = { cinto: [[196, 250], [444, 250]], cinema: [[104, 292], [294, 292], [484, 292]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
+const MAO = { cinto: [[74, 236], [566, 236]], cinema: [[104, 292], [294, 292], [484, 292]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
 // na cantina as cestas mudam de lugar conforme a quantidade
 const maoCantina = (n, k) => [164 - (n - 1) * (n > 2 ? 100 : 128) / 2 + k * (n > 2 ? 100 : 128), 214];
 export function desenharViva(t, st, op = {}) {
