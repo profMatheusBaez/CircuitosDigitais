@@ -373,3 +373,8 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 @media (max-width:760px){.c3d{width:100%}.c3tela{aspect-ratio:1/1.08}.c3placar{left:8px;right:8px;transform:none;justify-content:space-between;padding:8px;align-items:flex-start}.c3bit{flex-direction:column;gap:4px;text-align:center;font-size:14px}.c3fio{flex:1;margin:16px 4px 0;height:6px}.c3mao{width:17%;margin:-3% 0 0 -6%}.c3leg{font-size:20px}}
 @media (prefers-reduced-motion:reduce){.c3fio i{animation:none}}
 .c3casa .c3tela{background:#bfe4fb}@media (max-width:760px){.c3casa .c3tela{aspect-ratio:1.4}.c3longo{display:none}}
+/* painel de cores em hexa */
+.pnnome{font:900 18px var(--ui)}.pnhex{font:900 50px ui-monospace,Consolas,Menlo,monospace}.mpainel text{pointer-events:none;user-select:none;-webkit-user-select:none}
+/* o toque é decidido no svg inteiro: nos grupos de dentro o navegador ignora. No celular as luzes andam de lado, e deslizar para cima ainda rola a página */
+.mpainel{touch-action:none}@media (max-width:760px){.mpainel{touch-action:pan-y}}
+.pntrilho{outline:none}.pntrilho.clicavel{cursor:grab}.pntrilho.puxa{cursor:grabbing}.pntrilho.clicavel:hover .pnbola>circle:first-child,.pntrilho.puxa .pnbola>circle:first-child{stroke:#ffb020}.pntrilho:focus-visible .pnbola>circle:first-child{stroke:#0097a7;stroke-width:7}

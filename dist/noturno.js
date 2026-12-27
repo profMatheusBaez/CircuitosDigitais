@@ -74,7 +74,7 @@ const cobre = (r, p) => p.x >= r.left - 0.5 && p.x <= r.right + 0.5 && p.y >= r.
 export function pintarSvg(svg) {
   devolver(svg);
   if (svg.matches('.ui-icon,.mcenario,.mviva') || svg.parentElement?.closest('svg')) return;
-  const cena = svg.classList.contains('mcena'), els = [...svg.querySelectorAll(FORMAS)].filter(e => !e.closest('defs,clipPath,mask,pattern,.mao-fantasma'));
+  const cena = svg.classList.contains('mcena'), els = [...svg.querySelectorAll(FORMAS)].filter(e => !e.closest('defs,clipPath,mask,pattern,.mao-fantasma') && !e.closest('.corviva')); // .corviva: a cor é o assunto da tela, então não muda
   // primeiro lê tudo, depois escreve: assim o navegador calcula a página uma vez só
   const lidos = els.map(el => { const cs = getComputedStyle(el), b = el.getBoundingClientRect(); return { el, texto: el.tagName === 'text' || el.tagName === 'tspan', b, area: b.width * b.height, p: { x: b.left + b.width / 2, y: b.top + b.height / 2 }, fill: cs.fill, fo: Number(cs.fillOpacity), stroke: cs.stroke, sw: parseFloat(cs.strokeWidth), op: el.closest('[opacity]') ? Number(el.closest('[opacity]').getAttribute('opacity')) : 1 }; });
   if (cena) { // cena com cenário próprio (rua, cozinha, noite) é uma ilustração: fica como está
