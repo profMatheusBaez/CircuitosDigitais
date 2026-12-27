@@ -104,7 +104,7 @@ export const MODULO_HEX = {
       H(8, 0xB4, 'O rosa FF69B4 termina em B4. Mostre o B4.', { ok: 'Isso! B = 1011 e 4 = 0100.' }),
       { tipo: 'escolha', instr: 'Quantos bits cabem em 2 símbolos de hexa?', figura: 'g4-11111111s', ops: [['4', 'txt'], ['8', 'txt'], ['16', 'txt']], certa: 1,
         ok: 'Isso! Cada símbolo guarda 4 bits: 2 símbolos = 8 bits = 1 byte.', erro: 'Cada símbolo de hexa é um grupo de 4 bits.' },
-      H(8, 0x80, 'Mostre o 80: só a lâmpada mais da esquerda acesa.', { pesos: false }),
+      H(8, 0x80, 'Mostre o 80: só a primeira lâmpada do grupo da esquerda.', { pesos: false }),
       { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'HEXA NA PLACA', frase: 'Quando formos programar a placa, muitos números vão aparecer em <b>hexa</b>. Agora você já sabe ler: <b>FF</b> é o byte com tudo aceso.', figura: 'g4-11111111s' },
     ] },
   ],

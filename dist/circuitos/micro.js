@@ -236,7 +236,33 @@ function circuitoEnergia(on, op = {}) {
 
 // ---------- lâmpadas binárias ----------
 const DIG = v => v.toString(16).toUpperCase();
+// celular: os grupos (ou a fileira de 7 ou mais lâmpadas) vão um embaixo do outro, para cada lâmpada ficar grande
+function lampEmPe(arr, op) {
+  const n = arr.length, g = op.grupo || Math.ceil(n / 2), ng = Math.ceil(n / g), cor = op.cor || '#8b4fd8', lado3 = ng > 2; // três fileiras: o bit vai ao lado da lâmpada, para a fileira ficar baixinha
+  const alt = lado3 ? (op.pesos ? 176 : 142) : op.pesos ? 244 : 214, PX = lado3 ? 172 : 110, AL = alt + (op.grupo ? (op.soma ? 90 : 72) : 18), W = g * PX + 20;
+  const lado = ng === 2 ? ['esquerda', 'direita'] : ['esquerda', 'meio', 'direita'], pesoDe = i => (op.grupo ? 2 ** (g - 1 - (i % g)) : 2 ** (n - 1 - i));
+  let c = '';
+  for (let k = 0; k < ng; k++) {
+    const ini = n - (ng - k) * g, y = k * AL, valor = arr.slice(Math.max(0, ini), ini + g).reduce((t, v) => t * 2 + v, 0);
+    for (let j = 0; j < g; j++) {
+      const i = ini + j, x = 10 + (j + 0.5) * PX, topo = y + alt; if (i < 0) continue; // fileira ímpar: a de cima fica mais curta, encostada na direita
+      c += `<g class="lamp${op.clicavel ? ' clicavel' : ''}" data-i="${i}" ${op.clicavel ? `tabindex="0" role="button" aria-label="Lâmpada que vale ${pesoDe(i)}"` : ''}><rect x="${x - PX / 2 + 3}" y="${y + 4}" width="${PX - 6}" height="${alt}" rx="18" fill="${op.clicavel ? '#ffffff' : 'transparent'}" ${op.clicavel ? 'stroke="#d6e2ee" stroke-width="3"' : ''}/>`;
+      if (op.pesos) c += `<text x="${x}" y="${y + 37}" text-anchor="middle" class="mrot" style="font-size:34px;fill:#d97a00">${pesoDe(i)}</text>`;
+      c += (lado3 ? lampada(x - 32, topo - 74, arr[i], 1.15) + em(x + 42, topo - 66, 0.85, bitQ(arr[i])) : lampada(x, topo - 126, arr[i], 1.15) + em(x, topo - 32, 0.8, bitQ(arr[i]))) + '</g>';
+    }
+    if (!op.grupo) continue;
+    c += `<path d="M14,${y + alt + 10} v10 H${W - 14} v-10" fill="none" stroke="${cor}" stroke-width="4"/><text ${op.soma ? 'x="18"' : `x="${W / 2}" text-anchor="middle"`} y="${y + alt + (op.soma ? 58 : 47)}" class="mrot" style="font-size:26px">${g > 3 ? 'grupo da ' : ''}${lado[k]}</text>`;
+    if (op.soma) c += `<g transform="translate(${W - 52},${y + alt + 49})"><rect x="-38" y="-25" width="76" height="50" rx="14" fill="${cor}"/><text y="14" text-anchor="middle" style="font:900 38px var(--ui);fill:#fff">${DIG(valor)}</text></g>`;
+  }
+  let H = ng * AL;
+  if (op.soma && !op.grupo) {
+    const acesos = arr.map((v, i) => v * pesoDe(i)).filter(Boolean), conta = acesos.length ? acesos.join(' + ') + ' = ' : '', letra = Math.min(34, (W - 20) / ((conta.length + 3) * 0.56));
+    c += `<text x="${W / 2}" y="${H + 30}" text-anchor="middle" class="mrot" style="font-size:${letra.toFixed(1)}px">${conta || 'total: '}<tspan style="fill:#d97a00;font-weight:900">${acesos.reduce((a, b) => a + b, 0)}</tspan></text>`; H += 44;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" class="mlamp${op.mini ? ' mini' : ''}" role="img" aria-label="Lâmpadas${op.grupo ? ' em grupos' : ' binárias'}">${c}</svg>`;
+}
 function desenharLamp(arr, op = {}) {
+  if (emPe() && (op.grupo ? arr.length > op.grupo : arr.length > 6)) return lampEmPe(arr, op);
   const n = arr.length, g = op.grupo || n, GAP = op.grupo ? 50 : 0, ng = Math.ceil(n / g);
   const W = n * 110 + 40 + (ng - 1) * GAP, pesos = arr.map((_, i) => 2 ** (g - 1 - (i % g))), xDe = i => 75 + i * 110 + Math.floor(i / g) * GAP;
   let c = '';
