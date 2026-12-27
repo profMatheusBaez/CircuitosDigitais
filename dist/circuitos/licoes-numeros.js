@@ -82,7 +82,7 @@ export const MODULO_HEX = {
       H(8, 0x3C, 'Mostre o 3C: o 3 no grupo da esquerda, o C no da direita.'),
       H(8, 0xA5, 'Mostre o A5.'),
       H(8, 0xFF, 'Mostre o FF.', { ok: 'Isso! FF é o byte com tudo aceso: o maior que existe.' }),
-      H(8, 0xF0, 'Acenda as 4 da esquerda. Que apelido aparece?', { ok: 'Isso! Esquerda F, direita 0: F0.', erro: 'As 4 da esquerda acesas e as 4 da direita apagadas.' }),
+      H(8, 0xF0, 'Acenda o grupo da esquerda. Que apelido aparece?', { ok: 'Isso! Esquerda F, direita 0: F0.', erro: 'Grupo da esquerda todo aceso e grupo da direita apagado.' }),
     ] },
     { nome: 'Grupos de 3', micro: 'O octal', ganho: 'Você conheceu o octal', telas: [
       { tipo: 'conceito', nome: 'OCTAL (apelido com grupos de 3 bits)', frase: 'Com grupos de <b>3</b> lâmpadas (valores 4, 2, 1) cada apelido vai de <b>0 até 7</b>. Esse é o octal.', figura: 'g3-110ps' },
