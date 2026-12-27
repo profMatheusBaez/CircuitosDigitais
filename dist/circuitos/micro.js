@@ -29,6 +29,7 @@ import { MODULO_BIN, MODULO_MEM } from './licoes-tempo.js';
 const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_AND, MODULO_OR, MODULO_XOR];
 const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA, MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA, MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA, MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA, MODULO_PECAS, MODULO_INSTR, MODULO_CICLO, MODULO_PROGR];
 import { tocar, sons, alternarMudo } from './sons.js';
+import { botaoTema, cuidarDosDesenhos } from '../noturno.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -80,9 +81,9 @@ const feitasDe = u => u.fases.filter((_, i) => prog.fases[u.id + '/' + i]).lengt
 
 function topoApp(voltar) {
   return `<header class="mtopo">${voltar ? `<a class="mvoltar" href="${voltar}">${icone('esq')} Voltar</a>` : ''}<a class="mmarca" href="#"><span class="mlogo">${icone('chip')}</span><b>FPGA <em>EDU</em></b></a>
-    <div class="mplacar"><span>${icone('estrela')} <b>${prog.xp}</b> XP</span><button class="msom" aria-label="Som ligado ou desligado">${icone(sons.mudo ? 'pausa' : 'play')} Som ${sons.mudo ? 'desligado' : 'ligado'}</button></div></header>`;
+    <div class="mplacar"><span>${icone('estrela')} <b>${prog.xp}</b> XP</span>${botaoTema('msom')}<button class="msom som" aria-label="Som ligado ou desligado">${icone(sons.mudo ? 'pausa' : 'play')} Som ${sons.mudo ? 'desligado' : 'ligado'}</button></div></header>`;
 }
-function ligarSom() { const b = $('.msom'); if (b) b.addEventListener('click', () => { alternarMudo(); b.innerHTML = `${icone(sons.mudo ? 'pausa' : 'play')} Som ${sons.mudo ? 'desligado' : 'ligado'}`; tocar('clique'); }); }
+function ligarSom() { const b = $('.msom.som'); if (b) b.addEventListener('click', () => { alternarMudo(); b.innerHTML = `${icone(sons.mudo ? 'pausa' : 'play')} Som ${sons.mudo ? 'desligado' : 'ligado'}`; tocar('clique'); }); }
 
 const licoesDoChip = () => { try { return JSON.parse(localStorage.getItem('retromcu-licoes') || '[]').length; } catch { return 0; } };
 function home() {
@@ -2015,4 +2016,5 @@ function rota() {
 }
 addEventListener('hashchange', rota);
 rota();
+cuidarDosDesenhos(app);
 window.__microEstado = () => estado; // usado só pelos testes automáticos
