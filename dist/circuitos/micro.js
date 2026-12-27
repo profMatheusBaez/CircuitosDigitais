@@ -1113,10 +1113,8 @@ function figura(nome) {
   if (lg) return desenharLamp([...lg[2]].map(Number), { grupo: Number(lg[1]), pesos: !!lg[3], soma: !!lg[4], mini: true, cor: lg[1] === '3' ? '#148a32' : '#8b4fd8' });
   const ls = /^([sm])-([01]+)-([01]+)(v?)(d?)(r?)(x?)$/.exec(nome);
   if (ls) { const men = ls[1] === 'm', n = ls[2].length, a = parseInt(ls[2], 2), b = parseInt(ls[3], 2), r = ls[6] ? (men ? a - b : a + b) : -1; return desenharConta(a, b, n, r < 0 ? null : Array.from({ length: men ? n : n + 1 }, (_, j) => (r >> ((men ? n - 1 : n) - j)) & 1), { sinal: men ? '-' : '+', vaium: !!ls[4], dec: !!ls[5], mini: true, pesos: !ls[7] }); }
-  const mx = /^mix-([0-9A-F]{6})(v?)$/.exec(nome);
-  if (mx) return desenharMistura(mx[1], !!mx[2]);
-  const lc = /^cor-([0-9A-F]{6})$/.exec(nome);
-  if (lc) return `<svg viewBox="0 0 220 130"><rect class="corviva" x="10" y="10" width="200" height="110" rx="18" fill="#${lc[1]}" stroke="#c9d6e3" stroke-width="3"/></svg>`;
+  const mx = /^mix-([0-9A-F]{6})$/.exec(nome);
+  if (mx) return desenharMistura(mx[1]);
   const lseg = /^seg-([0-9A-F]+)$/.exec(nome);
   if (lseg) return segFig(lseg[1]);
   const lcomp = /^comp-([01]{4})-([01]{4})$/.exec(nome);
@@ -1596,7 +1594,7 @@ function render() {
     corpo = instr(t.instr) + telaCodigo(t);
     rod = estado.resp ? '' : rodape(`<span class="pdica">${t.modo === 'nasce' ? estado.bloqueio ? 'Pronto!' : `${toqueTela ? 'Toque' : 'Clique'} na peça que pisca` : t.modo === 'linha' ? `${toqueTela ? 'Toque' : 'Clique'} na linha do código` : t.modo === 'lacuna' ? `Escolha o que vai no espaço amarelo${t.cod.sim ? ' e teste no circuito' : ''}` : t.dicaRod || (t.cod.sim.tipo === 'cont' ? toqueTela ? 'Toque no PULSO' : `Clique no PULSO ou aperte ${kbd('Espaço')}` : `${toqueTela ? 'Toque' : 'Clique'} ${t.cod.sim.ent.length > 1 ? 'nos botões' : 'no botão'} da ENTRADA`)}</span>` + (t.modo === 'testar' || t.modo === 'nasce' ? '' : botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null)));
   } else if (t.tipo === 'escolha') {
-    corpo = instr(t.instr) + `<div class="ppalco plado">${estado.circ ? `<div class="pmini">${desenharCirc(estado.circ, { esconde: t.esconde })}</div>` : t.figura ? `<div class="pmini">${figura(t.figura + (estado.resp === 'ok' && /^mix-/.test(t.figura) ? 'v' : ''))}</div>` : ''}<div class="pops${t.emLinha ? ' emlinha' : ''}">${t.ops.map(([rot, fig], k) =>
+    corpo = instr(t.instr) + `<div class="ppalco plado">${estado.circ ? `<div class="pmini">${desenharCirc(estado.circ, { esconde: t.esconde })}</div>` : t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pops${t.emLinha ? ' emlinha' : ''}">${t.ops.map(([rot, fig], k) =>
       `<button class="pop${estado.sel === k ? ' sel' : ''}" data-k="${k}">${fig !== 'txt' ? `<span class="popfig">${figura(fig)}</span>` : ''}<b>${rot}</b></button>`).join('')}</div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque numa resposta' : 'Clique numa resposta'}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
   } else if (t.tipo === 'simnao') {
@@ -1685,7 +1683,7 @@ function render() {
   }
   if (estado.resp) {
     const ok = estado.resp === 'ok';
-    rod = rodape(`<div class="pmsg"><span class="pselo">${icone(ok ? 'check' : 'pergunta')}</span><div><b>${ok ? ['Isso!', 'Muito bem!', 'Mandou bem!'][estado.i % 3] : 'Quase!'}</b><span>${ok ? t.ok.replace(/^Isso! /, '') : t.tipo === 'painel' ? erroPainel(estado.pn, t.alvo) : t.erro}</span></div></div>` + botaoP(ok ? 'CONTINUAR' : 'TENTAR DE NOVO', ok ? 'verde' : 'vermelho'), ok ? 'ok' : 'erro');
+    rod = rodape(`<div class="pmsg"><span class="pselo">${icone(ok ? 'check' : 'pergunta')}</span><div><b>${ok ? ['Isso!', 'Muito bem!', 'Mandou bem!'][estado.i % 3] : 'Quase!'}</b><span>${ok ? t.ok.replace(/^Isso! /, '') : t.tipo === 'painel' && !t.erro ? erroPainel(estado.pn, t.alvo) : t.erro}</span></div></div>` + botaoP(ok ? 'CONTINUAR' : 'TENTAR DE NOVO', ok ? 'verde' : 'vermelho'), ok ? 'ok' : 'erro');
   }
   if (t.cenario) { // a cena do dia a dia ao lado do circuito ou da pergunta
     const [nome, ents, sai, op] = t.cenario({ val: estado.circ ? avaliar(estado.circ) : {}, visto: estado.resp === 'ok', fez: !!estado.resp, e: estado, digito: segs => desenharSeg(new Set(segs)), numero: n => desenharSeg(new Set(SEG[DIG(n)])), toca: tocaCena(t), guia: guiaCena(t) });
@@ -1718,8 +1716,13 @@ const guiaCena = t => {
   const id = typeof t.mao === 'function' ? t.mao(estado) : t.mao && (estado.mexeu === 0 || estado.dica) ? t.mao : null;
   return { d: 'dado', clk: 'pulso', en: 'pode', rst: 'zera', s: 's', r: 'r' }[id] || null;
 };
-const opPainel = () => ({ pe: emPe(), clicavel: !estado.resp, alvo: estado.t.alvo, dica: estado.dica });
-const dicaPainel = () => (estado.t.alvo ? 'Arraste as luzes até formar o código' : estado.pn.mexidos.size < 3 ? `Arraste as luzes: ${estado.pn.mexidos.size} de 3` : 'Crie outras cores ou continue');
+const opPainel = () => ({ pe: emPe(), clicavel: !estado.resp, alvo: estado.t.alvo, dica: estado.dica, lamp: estado.t.lamp, meta: estado.t.meta, mao: estado.t.mao });
+function mexerLuz(i) { // liga (FF) ou desliga (00) uma das 3 lâmpadas de cor
+  if (estado.resp) return;
+  const st = estado.pn; st.v[i] = st.v[i] ? 0 : 255; st.mexidos.add(i); tocar(st.v[i] ? 'liga' : 'desliga'); render();
+  app.querySelector(`.pnlamp[data-i="${i}"]`)?.focus({ preventScroll: true });
+}
+const dicaPainel = () => (estado.t.lamp ? `${toqueTela ? 'Toque' : 'Clique'} nas lâmpadas para ligar e desligar` : estado.t.alvo ? 'Arraste as luzes até formar o código' : estado.pn.mexidos.size < 3 ? `Arraste as luzes: ${estado.pn.mexidos.size} de 3` : 'Crie outras cores ou continue');
 function mudouPainel(trocouSimbolo) { // o 1º símbolo mudou: um tique, como um botão giratório
   if (trocouSimbolo) tocar('tecla');
   $('.prod .pdica').textContent = dicaPainel();
@@ -1924,7 +1927,11 @@ function clicarPino(id, lado, k = 0) {
 function ligarTela() {
   $('#pbt')?.addEventListener('click', principal);
   ligarCarro(app, tocar);
-  const pn = app.querySelector('.mpainel'); if (pn && !estado.resp) ligarPainel(pn, estado.pn, opPainel(), mudouPainel);
+  const pn = app.querySelector('.mpainel'); if (pn && !estado.resp && estado.t.lamp) pn.querySelectorAll('.pnlamp').forEach(g => {
+    g.addEventListener('click', () => mexerLuz(Number(g.dataset.i)));
+    g.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); mexerLuz(Number(g.dataset.i)); } });
+  });
+  else if (pn && !estado.resp) ligarPainel(pn, estado.pn, opPainel(), mudouPainel);
   const c3 = app.querySelector('.c3d');
   if (c3) import('./carro3d.js').then(m => { if (c3.isConnected) m.montarCarro3D(c3, tocar); }).catch(() => {
     if (!c3.isConnected) return; // aparelho sem 3D: entra a cena desenhada

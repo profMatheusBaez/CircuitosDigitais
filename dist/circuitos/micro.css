@@ -377,3 +377,4 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 /* o toque é decidido no svg inteiro: nos grupos de dentro o navegador ignora. No celular as luzes andam de lado, e deslizar para cima ainda rola a página */
 .mpainel{touch-action:none}@media (max-width:760px){.mpainel{touch-action:pan-y}}
 .pntrilho{outline:none}.pntrilho.clicavel{cursor:grab}.pntrilho.puxa{cursor:grabbing}.pntrilho.clicavel:hover .pnbola>circle:first-child,.pntrilho.puxa .pnbola>circle:first-child{stroke:#ffb020}.pntrilho:focus-visible .pnbola>circle:first-child{stroke:#0097a7;stroke-width:7}
+.pnlamp{outline:none}.pnlamp.clicavel{cursor:pointer}.pnlamp.clicavel:hover>rect{stroke:#ffb020}.pnlamp:focus-visible>rect{stroke:#0097a7;stroke-width:5}
