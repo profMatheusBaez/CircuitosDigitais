@@ -43,34 +43,34 @@ export const MODULO_CONV = {
   ],
 };
 
-// subtração trocando moedas: "dá para tirar?", troca, "quantas sobram?"
-// moedas: mostra a fileira de moedas (sem ela, só aparecem quando o aluno erra); ajuda 3 = o balão conta a resposta
-const M = (a, b, op = {}) => {
-  const va = parseInt(a, 2), vb = parseInt(b, 2), sobra = (va - vb).toString(2).padStart(a.length, '0');
-  return { tipo: 'troca', a: va, b: vb, n: a.length, ajuda: op.ajuda ?? 2, moedas: op.moedas !== false, pesos: op.pesos !== false, soTirar: !!op.soTirar,
-    instr: (op.instr || `Faça ${a} − ${b} (${va} − ${vb}).`).replace(/ − /g, '\u00a0−\u00a0'), // a conta nunca quebra no meio da linha
-    ok: `Isso! ${a} − ${b} = ${sobra} (${va} − ${vb} = ${va - vb}).` };
+// subtração como adição: a − b vira "b + ? = a", e o aluno acende as lâmpadas que faltam
+// ajuda 3: cada botão traz a conta com o resultado; 2: a conta sem o resultado; 0: só a lâmpada
+const F = (a, b, op = {}) => {
+  const va = parseInt(a, 2), vb = parseInt(b, 2), falta = (va - vb).toString(2).padStart(a.length, '0');
+  return { tipo: 'falta', a: va, b: vb, n: a.length, ajuda: op.ajuda ?? 2,
+    instr: (op.instr || `Faça ${a} − ${b}: o que falta?`).replace(/ − /g, '\u00a0−\u00a0'), // a conta nunca quebra no meio da linha
+    ok: `Isso! ${a} − ${b} = ${falta} (${va} − ${vb} = ${va - vb}).` };
 };
 
 export const MODULO_SUB = {
-  id: 'sub', titulo: 'Subtrair e comparar', historia: 'As moedas do jogo', capa: 'binario',
+  id: 'sub', titulo: 'Subtrair e comparar', historia: 'O que falta para a espada?', capa: 'binario',
   fases: [
-    { nome: 'Conheça', micro: 'Tirar e trocar', ganho: 'Você subtraiu em binário', telas: [
-      { tipo: 'zoom', camadas: [{ titulo: 'Cada 1 é uma moeda.', cena: 'moedasBits', legenda: '11 em binário: uma moeda de 2 e uma de 1.' }] },
-      M('11', '01', { ajuda: 3, soTirar: true }),
+    { nome: 'Conheça', micro: 'O que falta?', ganho: 'Você subtraiu em binário', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Na escola: 20 − 1.', cena: 'trocaDec', legenda: 'Falta moeda para tirar? Troque 1 nota de 10 por 10 moedas.' },
-        { titulo: 'No binário: 2 − 1.', cena: 'trocaBin', legenda: 'A moeda de 2 vira só 2 moedas de 1. Agora dá para tirar.' },
+        { titulo: 'Quanto falta para a espada?', cena: 'faltaMoedas', legenda: 'A espada custa 3 moedas. Você só tem 1.' },
+        { titulo: 'Subtrair é achar o que falta.', cena: 'faltaConta', legenda: '1 mais 2 dá 3. Então 3\u00a0−\u00a01\u00a0=\u00a02.' },
+        { titulo: 'Nas lâmpadas, a pergunta é a mesma.', cena: 'faltaLampadas', legenda: 'Quais lâmpadas faltam acender para chegar a 3?' },
       ] },
-      { tipo: 'conceito', nome: 'TROCAR (na escola: "emprestar")', frase: 'Não dá para tirar? Troque <b>1</b> moeda da casa da esquerda por <b>2</b> moedas aqui.', figura: 'troca' },
-      M('10', '01', { ajuda: 3 }),
-      E('Uma moeda de 4 vira quantas moedas de 2?', ['1', '2', '10'], 1, 'Isso! No binário, a troca é sempre 1 por 2.', '2 + 2 = 4. Quantas moedas de 2 são?', 'moeda4'),
+      { tipo: 'conceito', titulo: 'Você já conhece!', nome: 'VAI 1 (o mesmo da adição)', frase: '<b>1 + 1 = 10</b>: termina em <b>0</b> e vai <b>1</b> para a coluna da esquerda.', figura: 'umMaisUm' },
+      F('11', '01', { ajuda: 3 }),
+      F('10', '01', { ajuda: 3 }),
+      E('1 + ? termina em 0. Qual lâmpada falta?', [['0 (apagada)', 'luz-0'], ['1 (acesa)', 'luz-1']], 1, 'Isso! 1 + 1 = 10, que termina em 0.', '1 + 0 = 1. E 1 + 1?'),
     ] },
-    { nome: 'Faça igual', micro: 'Trocar moedas', ganho: 'Você subtrai 2 e 3 bits', telas: [
-      M('11', '10'),
-      M('110', '001'),
-      M('100', '001', { instr: 'Faça 100 − 001: são duas trocas!' }),
-      E('Quanto dá 110 − 010?', ['100', '010', '110'], 0, 'Isso! 6 − 2 = 4.', 'Coluna por coluna: 0−0, 1−1, 1−0.', 'm-110-010'),
+    { nome: 'Faça igual', micro: 'Coluna por coluna', ganho: 'Você subtrai 2 e 3 bits', telas: [
+      F('11', '10'),
+      F('110', '001'),
+      F('110', '011'),
+      E('010 + ? = 110. O que falta?', ['100', '010', '110'], 0, 'Isso! Então 110 − 010 = 100.', 'Coluna por coluna: 0 + ? = 0, 1 + ? = 1, 0 + ? = 1.', 'falta-110-010'),
     ] },
     { nome: 'Varie', micro: 'Quem é maior?', ganho: 'Você compara números binários', telas: [
       { tipo: 'conceito', nome: 'COMPARAR DA ESQUERDA', frase: 'Olhe da <b>esquerda</b> para a direita. Na primeira casa diferente, quem tem o <b>1</b> é o maior.', figura: 'b-1001p' },
@@ -78,16 +78,17 @@ export const MODULO_SUB = {
       E('Qual é o MAIOR?', [['1010', 'b-1010'], ['1001', 'b-1001']], 0, 'Isso! As duas começam com 10. Na 3ª casa, o 1010 tem o 1.', 'Vá da esquerda até achar uma casa diferente.'),
       E('Qual é o MENOR?', [['0110', 'b-0110'], ['0101', 'b-0101'], ['0111', 'b-0111']], 1, 'Isso! 0101 é 5.', 'Compare da esquerda, casa por casa.'),
     ] },
-    { nome: 'Sem ajuda', micro: 'Sem as moedas', ganho: 'Você subtrai 4 bits', telas: [
-      M('0111', '0010', { pesos: false, ajuda: 0, moedas: false, instr: 'Faça 0111 − 0010.' }),
-      M('0110', '0101', { pesos: false, ajuda: 0, moedas: false, instr: 'Faça 0110 − 0101.' }),
-      M('1100', '0101', { pesos: false, ajuda: 0, moedas: false, instr: 'Faça 1100 − 0101.' }),
+    { nome: 'Sem ajuda', micro: 'Sem as contas prontas', ganho: 'Você subtrai 4 bits', telas: [
+      F('0111', '0010', { ajuda: 0 }),
+      F('0110', '0101', { ajuda: 0 }),
+      F('1100', '0101', { ajuda: 0 }),
     ] },
     { nome: 'Desafio', micro: 'Compras no jogo', ganho: 'Medalha da subtração', telas: [
-      { tipo: 'historia', cena: 'moedas', texto: 'Você tinha 13 moedas no jogo e gastou 4 numa espada.', destaque: 'Quantas moedas sobraram?' },
-      M('1101', '0100', { ajuda: 0, moedas: false, instr: '13 − 4: faça 1101 − 0100.' }),
-      M('1010', '0011', { pesos: false, ajuda: 0, moedas: false, instr: 'Tinha 10, gastou 3: faça 1010 − 0011.' }),
-      E('Na 1ª compra sobrou 1001. Na 2ª, 0111. Onde sobrou mais?', [['1001', 'b-1001'], ['0111', 'b-0111']], 0, 'Isso! 1001 é 9 e 0111 é 7.', 'Compare da esquerda: quem tem o 1 primeiro?'),
+      { tipo: 'historia', cena: 'escudo', texto: 'O escudo custa 13 moedas. Você tem\u00a04.', destaque: 'Quantas moedas faltam?' },
+      F('1101', '0100', { ajuda: 0, instr: 'Escudo: 1101 − 0100. O que falta?' }),
+      { tipo: 'historia', cena: 'capa', texto: 'A capa custa 10 moedas. Você tem\u00a03.', destaque: 'Quantas moedas faltam?' },
+      F('1010', '0011', { ajuda: 0, instr: 'Capa: 1010 − 0011. O que falta?' }),
+      E('Para o escudo faltam 1001. Para a capa, 0111. Onde falta mais?', [['1001', 'b-1001'], ['0111', 'b-0111']], 0, 'Isso! 1001 é 9 e 0111 é 7.', 'Compare da esquerda: quem tem o 1 primeiro?'),
     ] },
   ],
 };
