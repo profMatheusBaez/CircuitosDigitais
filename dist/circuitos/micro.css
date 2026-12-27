@@ -386,3 +386,5 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .bmini.bZ{background:#7b8896}
 .sinalanda{animation:sinalanda 1.4s ease-in-out infinite}@keyframes sinalanda{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.sinalanda{animation:none}}
+
+.marcafio{transition:transform .5s}
