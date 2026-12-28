@@ -17,6 +17,7 @@ export const MODULO_NOT = {
       { tipo: 'historia', cena: 'quarto', texto: 'Você tropeça no escuro do quarto...', destaque: 'Bora fazer igual ao poste: uma luz que acende sozinha?' },
       { tipo: 'toque', instr: 'Toque na chave e veja a luz.', circ: { nos: [C(0), N(), L('l', 190, '')], fios: [['c', 'n'], ['n', 'l']] }, zona: 'entrada',
         alvo: e => e.mexeu >= 2, ok: 'Isso! Chave em 1, luz em 0. A NOT inverte o bit.', mao: 'c' },
+      { tipo: 'pensar', porta: 'not', ent: [1] },
       { tipo: 'escolha', instr: 'A chave está em 0. Como fica a luz?', circ: { nos: [C(0), N()], fios: [['c', 'n']] }, ops: [['Acesa', 'luz1'], ['Apagada', 'luz0']], certa: 0,
         ok: 'Isso! Entra 0, sai 1: a luz acende.', erro: 'A NOT entrega o contrário. Se entra 0, sai...?' },
       { tipo: 'simnao', instr: 'Escuro lá fora: o sensor manda 0. O abajur acende?', circ: { nos: [C(0), N()], fios: [['c', 'n']] }, zona: 'saida', certa: true,

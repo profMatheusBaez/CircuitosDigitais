@@ -37,6 +37,7 @@ export const MODULO_NAND = {
         ok: 'Igual ao carro! Faltou um cinto, o aviso acende.' },
       { tipo: 'escolha', instr: 'O que a NAND inverte?', figura: 'p-nand', ops: [['As entradas', 'txt'], ['A saída', 'txt']], certa: 1,
         ok: 'Isso! As entradas não mudam. Só a SAÍDA é invertida.', erro: 'Olhe a bolinha vermelha: de que lado da porta ela está?' },
+      { tipo: 'pensar', porta: 'nand', ent: [1, 0] },
       { tipo: 'tabela', porta: 'nand', instr: 'Complete: quando a NAND acende?', figura: 'nand-cinto', rot: ['Ana', 'Caio', 'aviso'], dadas: [0, 1], ok: 'Isso! Só apaga na última linha: 1 e 1.', erro: 'Pense no carro: 1 é com cinto. O aviso só apaga com os DOIS.' },
     ] },
     { nome: 'Faça igual', micro: 'NOR: o contrário do OR', ganho: 'Você conheceu a porta NOR', telas: [
@@ -48,6 +49,7 @@ export const MODULO_NAND = {
       ...umaPorVez('or', 'nor', 'só a chave A', [1, 0]),
       { tipo: 'toque', instr: 'Acenda a luz "pode andar": feche as portas.', circ: circ('nor', 1, 0, 'motorista', 'passageiro', 'pode andar'), alvo: e => e.val.l === 1, mao: 'a',
         ok: 'Isso! Nenhuma porta aberta: pode andar.' },
+      { tipo: 'pensar', porta: 'nor', ent: [1, 0] },
       { tipo: 'escolha', instr: 'Qual destes ACENDE a NOR?', ops: [['0 e 0', 'p-nor-00q'], ['1 e 0', 'p-nor-10q'], ['1 e 1', 'p-nor-11q']], certa: 0,
         ok: 'Isso! Só com as duas em 0.', erro: 'A NOR precisa das duas em 0.' },
       { tipo: 'escolha', instr: 'O que muda da OR para a NOR?', figura: 'p-nor', ops: [['Só a saída', 'txt'], ['Só as entradas', 'txt'], ['Tudo', 'txt']], certa: 0,

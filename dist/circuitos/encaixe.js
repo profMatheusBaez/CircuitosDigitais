@@ -133,6 +133,7 @@ function caixaDe(el) {
       return { par: { n: n + 0.08, m: Math.min(n, maior) + 0.08, h, quebra: !!alvo }, fig: v ? { w: v.width * k, h: v.height * k } : null };
     });
     el.classList.remove('medindo');
+    if (el.matches('.pspops')) itens.splice(0, 9, ...[1, 2].map(() => ({ par: { n: 2.6, m: 2.6, h: 1.2, quebra: true }, fig: null }))); // slider do raciocínio: o desenho fica parado entre um passo e outro
     return { el, nome: el.className.split(' ')[0], tipo: 'ops', itens, sobra: el.querySelector('.limpa') ? 0.6 : 0, peso: 1.15, teto: Math.max(56, Math.min(120, innerWidth * (el.matches('.pops:not(.pcol)') ? 0.066 : 0.045))) };
   }
   if (el.matches(TEXTOS) || el.classList.contains('ptexto')) {
@@ -160,6 +161,7 @@ function aplicar(cx, d) {
     Object.assign(el.style, { display: 'grid', gridTemplateColumns: `repeat(${d.cols},${px(d.cw)})`, gridAutoRows: px(d.ch), gap: px(d.vao), alignContent: 'start', width: px(d.w), height: px(d.h), justifyContent: 'center' });
     el.style.setProperty('--f', px(d.letra)); el.style.setProperty('--p', px(d.pad));
     [...el.children].forEach((b, i) => { b.style.minWidth = b.style.minHeight = 0; const s = b.querySelector('.popfig svg'), f = cx.itens[i]?.fig; if (s && f) { Object.assign(s.style, { width: px(f.w * d.fig), height: px(f.h * d.fig), maxWidth: 'none', maxHeight: 'none' }); } });
+    if (el.matches('.pspops') && el.children.length === 1) Object.assign(el.firstElementChild.style, d.cols === 1 ? { top: '50%' } : { gridColumn: '1/-1' });
     if (cx.itens.some(i => i.fig)) return;
     for (let f = d.letra, k = 0; k < 10 && [...el.children].some(b => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1); k++) el.style.setProperty('--f', px(f *= 0.95));
   } else {

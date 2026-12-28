@@ -53,7 +53,7 @@ export const MODULO_GEMEOS = {
     { nome: 'Faça igual', micro: 'Agora em circuito', ganho: 'Você tirou peças sem mudar nada', telas: [
       { tipo: 'toque', instr: 'Os pedidos viraram circuitos. Mexa no P.', circ: aa('and', 0), mao: 'a', alvo: e => e.vistos >= 2, cenario: segue(PP), ok: 'As duas luzes andam juntas: P · P = P.' },
       { tipo: 'toque', instr: 'Agora com dois NOT seguidos. Mexa no P.', circ: notnot(0), mao: 'a', alvo: e => e.vistos >= 2, cenario: segue([p('NÃO sem pão', pao, 'comprido'), p('P', pao, 'curto')]), ok: 'Um inverte, o outro desinverte. Sobra o P!' },
-      E('Os dois fazem o mesmo. Qual ocupa menos espaço no chip?', ['O comprido, com 2 NOT', 'O curto, só o fio'], 1, 'Isso! Menos peças, mais espaço.', 'Qual deles usa menos peças?', { circ: notnot(1) }),
+      E('Os dois fazem o mesmo. Qual ocupa menos espaço no chip?', ['O comprido, com 2 NOT', 'O curto, só o fio'], 1, 'Isso! Menos peças, mais espaço.', 'Qual deles usa menos peças?', { circ: notnot(1), semPensar: true }),
     ] },
     { nome: 'Varie', micro: 'Pão OU pão', ganho: 'Você viu que P + P = P', telas: [
       cant('Agora o pedido é "pão OU pão". Teste!', 1, pao, POP, { ok: 'Gêmeos de novo: P + P = P.' }),

@@ -1,12 +1,12 @@
-// NAND e NOR são a AND e a OR com a SAÍDA invertida. O que inverte aparece sempre em vermelho:
+// NAND, NOR e XNOR são a AND, a OR e a XOR com a SAÍDA invertida. O que inverte aparece sempre em vermelho:
 // o N do nome (aqui) e a bolinha na saída do símbolo (arte.js). O resto fica na cor da porta original.
-const NOME = /\bN(?=(?:AND|OR)\b| é de NOT)/;
+const NOME = /\b(X?)N(?=(?:AND|OR)\b| é de NOT)/;
 const SVG = 'http://www.w3.org/2000/svg';
 
 // separa "a NAND e a NOR" em pedaços: [['a ', false], ['N', true], ['AND e a ', false], ['N', true], ['OR', false]]
 export function pedacos(texto) {
   const r = []; let resto = texto, m;
-  while ((m = NOME.exec(resto))) { if (m.index) r.push([resto.slice(0, m.index), false]); r.push(['N', true]); resto = resto.slice(m.index + 1); }
+  while ((m = NOME.exec(resto))) { const i = m.index + m[1].length; if (i) r.push([resto.slice(0, i), false]); r.push(['N', true]); resto = resto.slice(i + 1); }
   if (resto) r.push([resto, false]);
   return r;
 }
