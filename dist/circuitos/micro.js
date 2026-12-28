@@ -37,6 +37,7 @@ const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_BUFFER, MODULO_AND, MODULO_OR, 
 const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_TRI, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA, MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA, MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA, MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA, MODULO_PECAS, MODULO_INSTR, MODULO_CICLO, MODULO_PROGR];
 import { tocar, sons, alternarMudo } from './sons.js';
 import { encaixar, aoMudarJanela } from './encaixe.js';
+import { marcaN } from './inversa.js';
 import { botaoTema, cuidarDosDesenhos } from '../noturno.js';
 
 const $ = s => document.querySelector(s);
@@ -105,6 +106,7 @@ function home() {
       <span class="mbt" style="background:${m.breve ? '#a9b6c3' : m.cor}">${bt}${icone('dir')}</span></a>`;
   }).join('')}</section>`;
   ligarSom();
+  marcaN(app);
 }
 
 function modulo(id) {
@@ -120,7 +122,7 @@ function modulo(id) {
         <div class="noinfo"><b>Fase ${i + 1} · ${f.nome}</b><small>${f.micro}</small>${atual ? `<a class="mbt pequeno" href="#f/${u.id}/${i}" style="background:${m.cor}">Começar${icone('dir')}</a>` : ''}</div></li>`;
     }).join('')}</ol></section>`;
   });
-  app.innerHTML = html; ligarSom();
+  app.innerHTML = html; marcaN(app); ligarSom();
   $('.no.atual')?.focus();
 }
 
@@ -1811,7 +1813,7 @@ function render() {
     corpo = corpo.replace(/<div class="ppalco([^"]*)">/, (_, cl) => `<div class="ppalco${cl} comcena${t.soCena ? ' solta' : ''}"><div class="pcena">${soCena(nome, ents, sai, op)}</div>`);
   }
   app.innerHTML = `<div class="pjogo${estiloNovo() ? ' novo' : ''}">${barra()}${corpo}${rod}</div>`;
-  encaixar(app, t); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, t); });
+  marcaN(app); encaixar(app, t); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, t); });
   ligarTela();
 }
 // as peças da cena também podem ser pressionadas: elas usam as mesmas classes do circuito

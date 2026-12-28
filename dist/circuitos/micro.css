@@ -393,3 +393,6 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 @media (prefers-reduced-motion:reduce){.sinalanda{animation:none}}
 
 .marcafio{transition:transform .5s}
+
+/* NAND e NOR: o N e a bolinha que invertem a saída */
+.ninv{color:#e02020;fill:#e02020}.ninv.claro{color:#ff9a9a;fill:#ff9a9a}[data-tema=noturno] .ninv:not(.claro){color:#ff7070;fill:#ff7070}

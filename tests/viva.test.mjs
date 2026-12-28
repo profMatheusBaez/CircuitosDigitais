@@ -98,3 +98,10 @@ test('NAND, fase 1: o aviso do cinto segue a NAND e as telas chegam ao fim', asy
     while (!venceuViva(t, st)) { assert.ok(k++ < 30); assert.match(desenharViva(t, st, { clicavel: true }), /aviso/); if (t.modo === 'descobrir' && !esperaViva(t, st)) andarViva(t, st); else mexerViva(t, st, dicaViva(t, st)); }
   }
 });
+
+test('NAND e NOR: o N é marcado e, com as mesmas entradas, a saída é sempre a invertida', async () => {
+  const { pedacos } = await import('../dist/circuitos/inversa.js');
+  assert.deepEqual(pedacos('a NAND e a NOR'), [['a ', false], ['N', true], ['AND e a ', false], ['N', true], ['OR', false]]);
+  assert.deepEqual(pedacos('O N é de NOT'), [['O ', false], ['N', true], [' é de NOT', false]]);
+  for (const t of ['XNOR', 'NOT', 'ANDNOR', 'NENHUMA', 'NORTE']) assert.deepEqual(pedacos(t), [[t, false]]);
+});
