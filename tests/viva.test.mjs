@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { novaViva, mexerViva, venceuViva, responderViva, avancarViva, dicaViva, desenharViva, tabelaViva, entsDe, linhaDe } from '../dist/circuitos/viva.js';
+import { novaViva, mexerViva, venceuViva, responderViva, esperaViva, andarViva, avancarViva, dicaViva, desenharViva, tabelaViva, entsDe, linhaDe } from '../dist/circuitos/viva.js';
 import { MODULO_TAB3 } from '../dist/circuitos/licoes-tabela.js';
 
 const telas = MODULO_TAB3.fases.flatMap(f => f.telas).filter(t => t.tipo === 'viva');
@@ -13,9 +13,11 @@ test('toda tela viva da lição chega ao fim seguindo a dica ou a regra', () => 
     const st = novaViva(t); let k = 0;
     assert.equal(venceuViva(t, st), false, 'a tela não pode começar vencida');
     while (!venceuViva(t, st)) {
-      assert.ok(k++ < 30, 'a tela não termina');
+      assert.ok(k++ < 60, 'a tela não termina');
       assert.match(desenharViva(t, st, { clicavel: true }), /^<svg/); assert.match(tabelaViva(t, st), /vtab/);
       if (t.modo === 'linha') { assert.ok(t.instr(st.ents) && t.porque(st.ents)); assert.ok(responderViva(t, st, t.f(st.ents))); avancarViva(t, st); }
+      else if (t.modo === 'escrever') { assert.ok(t.porque(st.ents, st)); assert.ok(responderViva(t, st, entsDe(st.linha, t.n)[st.col])); if (st.mostra) avancarViva(t, st); }
+      else if (t.modo === 'descobrir' && !esperaViva(t, st)) andarViva(t, st);
       else mexerViva(t, st, dicaViva(t, st));
     }
     if (t.modo !== 'mexer') assert.equal(st.prontas.size, 2 ** t.n);
@@ -28,10 +30,27 @@ test('resposta errada não preenche a linha', () => {
   assert.equal(st.erro, true); assert.equal(st.prontas.size, antes); assert.equal(st.i, 0);
 });
 
-test('jeito repetido não conta duas vezes', () => {
+test('montar a tabela: linhas de cima para baixo, colunas da esquerda para a direita', () => {
+  const t = telas.find(x => x.modo === 'descobrir'), st = novaViva(t), casas = [];
+  while (!venceuViva(t, st)) {
+    if (esperaViva(t, st)) { mexerViva(t, st, st.col); continue; }
+    const antes = `${st.linha}${st.col}`; andarViva(t, st); if (st.nova !== null || st.col) casas.push(antes);
+  }
+  assert.deepEqual(casas, Array.from({ length: 32 }, (_, i) => `${i >> 2}${i % 4}`));
+});
+
+test('montar a tabela: coluna fora da vez não muda a cena', () => {
   const t = telas.find(x => x.modo === 'descobrir'), st = novaViva(t);
-  mexerViva(t, st, 2); mexerViva(t, st, 2); mexerViva(t, st, 2);
-  assert.equal(st.prontas.size, 2); assert.equal(st.repetidos, 2);
+  while (!(st.linha === 2 && esperaViva(t, st))) esperaViva(t, st) ? mexerViva(t, st, st.col) : andarViva(t, st);
+  assert.deepEqual([st.ents, st.col], [[0, 0, 1], 1]); // 001 → 010: a Bia vem antes do Caio
+  assert.equal(mexerViva(t, st, 2), false); assert.equal(st.erro, true); assert.deepEqual(st.ents, [0, 0, 1]);
+  assert.equal(mexerViva(t, st, 1), true); assert.equal(st.erro, false);
+});
+
+test('as linhas já prontas ficam sempre no começo da tabela, para o aluno continuar para baixo', async () => {
+  for (const arq of ['tabela', 'mux', 'somador', 'simplificar', 'verilog', 'nand', 'tri']) for (const u of Object.values(await import(`../dist/circuitos/licoes-${arq}.js`))) for (const t of (u.fases || []).flatMap(f => f.telas)) {
+    if (t.tipo === 'viva' && t.dadas) assert.deepEqual([...t.dadas], t.dadas.map((_, i) => i), `${u.id}: ${t.ok}`);
+  }
 });
 
 test('telas "traduz": todo símbolo certo está entre as opções', async () => {
@@ -75,6 +94,6 @@ test('NAND, fase 1: o aviso do cinto segue a NAND e as telas chegam ao fim', asy
     assert.deepEqual([0, 1, 2, 3].map(r => t.f(entsDe(r, 2))), [1, 1, 1, 0]);
     const st = novaViva(t); let k = 0;
     assert.equal(venceuViva(t, st), false);
-    while (!venceuViva(t, st)) { assert.ok(k++ < 10); assert.match(desenharViva(t, st, { clicavel: true }), /aviso/); mexerViva(t, st, dicaViva(t, st)); }
+    while (!venceuViva(t, st)) { assert.ok(k++ < 30); assert.match(desenharViva(t, st, { clicavel: true }), /aviso/); if (t.modo === 'descobrir' && !esperaViva(t, st)) andarViva(t, st); else mexerViva(t, st, dicaViva(t, st)); }
   }
 });

@@ -25,7 +25,7 @@ export const MODULO_TRI = {
   fases: [
     { nome: 'Conheça', micro: 'Uma voz por vez', ganho: 'Você conheceu a Tri-state', telas: [
       radio('A Ana quer falar com você. Pressione o botão do rádio dela.', { modo: 'mexer', alvo: e => e[0] === 1 && e[1] === 0, mao: true, ok: 'Botão pressionado: a voz da Ana chega ao seu rádio.' }),
-      radio('Monte as 4 situações. Quando dá para ouvir?', { modo: 'descobrir', mao: true, ok: 'Só vira chiado com Ana e Caio falando ao mesmo tempo.' }),
+      radio('Monte as 4 situações em ordem. Quando dá para ouvir?', { modo: 'descobrir', mao: true, ok: 'Só vira chiado com Ana e Caio falando ao mesmo tempo.' }),
       E('A Ana está falando. O que o Caio deve fazer?', ['Falar mais alto', 'Deixar o botão livre'], 1, 'Isso! Com o botão livre, o rádio dele não atrapalha o canal.', 'Duas vozes no mesmo canal viram chiado.', { cenario: () => ['radio', [1, 0], 1, {}] }),
       { tipo: 'toque', instr: 'No circuito é igual: ligue o "falar" da Ana.', circ: { ...uma(1, 0), nos: uma(1, 0).nos.map(n => ({ ...n, semNome: true })) }, mao: 'f', alvo: e => e.val.f === 1 && e.val.l === 1, cenario: soAna, ok: 'Falar em 1: o recado passa para o fio.' },
       { tipo: 'conceito', nome: 'TRI-STATE (a porta de três estados)', frase: 'Falar em 1: passa <b>0</b> ou <b>1</b>. Falar em 0: a peça sai do fio (<b>Z</b>).', figura: uma(1, 0) },
