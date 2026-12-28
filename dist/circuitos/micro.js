@@ -192,23 +192,59 @@ const umaCaixa = circ => { const meio = circ.nos.filter(n => n.tipo !== 'chave' 
 const noEmPe = n => ({ ...n, y: n.y * 1.25, pe: true, ...(n.tipo === 'chave' ? { x: 93 } : n.tipo === 'bloco' ? { x: 279, w: Math.min(n.w || 170, 170), h: blocoH(n) * 1.2 } : n.tipo === 'display' ? { x: 465, cx: 204 } : { x: n.s ? 412 : 465 }) });
 const cabeEmPe = circ => { if (umaCaixa(circ)) return true;  const [ex, ey] = escala(), t = n => 48 * (n.s || 1) + 3; return circ.nos.every(n => n.tipo !== 'bloco' && n.tipo !== 'display') && circ.nos.every((a, i) => circ.nos.slice(i + 1).every(b => Math.abs(a.x - b.x) * ex > t(a) + t(b) || Math.abs(a.y - b.y) * ey > t(a) + t(b) - 6)); };
 const naTela = circ => (emPe() && cabeEmPe(circ) ? { ...circ, nos: circ.nos.map(umaCaixa(circ) ? noEmPe : n => ({ ...n, x: n.x * escala()[0], y: n.y * escala()[1], ...(n.dy ? { dy: n.dy * escala()[1] } : {}), ...(n.nomeCima ? { x: 150 * escala()[0], noCima: true } : {}) })) } : circ);
-const escondido = t => (t.revela && estado.resp === 'ok' ? '' : t.esconde); // com "revela", o "?" mostra a resposta depois do acerto
+const escondido = t => (estado.resp === 'ok' ? '' : t.esconde); // o "?" mostra a resposta depois do acerto
+// plaquinha com o 0 ou 1 que sai de cada peça, em cima do fio ("?" quando a resposta ainda não pode aparecer)
+function plaquinha(x, y, v, s = 1) {
+  const cor = v === '?' ? '#fff' : v === 'Z' ? '#7b8896' : v === 'X' ? '#e23b3b' : v ? COR.um : COR.zero;
+  return `<g class="bsai" transform="translate(${x},${y}) scale(${s})" pointer-events="none"><rect x="-15" y="-15" width="30" height="30" rx="8" fill="${cor}" stroke="${v === '?' ? '#9fb6cc' : '#fff'}" stroke-width="3"/><text y="8" text-anchor="middle" style="font:900 23px var(--ui);fill:${v === '?' ? '#148a32' : '#fff'}">${v === 'X' ? '!' : v}</text></g>`;
+}
+// "luz = 1"; quando não cabe ao lado da luz pequena, o valor vai para a linha de baixo
+function nomeDaLuz(n, valor, larg) {
+  if (!n.rotulo) return '';
+  if (!n.s) return `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo}${valor}</text>`;
+  const x = n.x + (n.pe ? 10 + 34 * n.s : 44 + 40 * n.s), cabe = x + (n.rotulo + valor).length * 12.5 < larg - 12;
+  return `<text x="${x}" y="${n.y + (cabe ? 8 : -3)}" class="mrot">${n.rotulo}${cabe ? valor : `<tspan x="${x}" dy="24">${valor.trim()}</tspan>`}</text>`;
+}
+// espaço que cada peça ocupa no desenho, com o nome: [x0, y0, x1, y1]
+function lugarDe(n) {
+  const s = n.s || 1, { x, y } = n;
+  if (n.tipo === 'chave') return [[x - 56 * s, y - 44 * s, x + 56 * s, y + 44 * s]];
+  if (n.tipo === 'bloco') return [[x - (n.w || 170) / 2, y - blocoH(n) / 2 - 26, x + (n.w || 170) / 2, y + blocoH(n) / 2]];
+  if (n.tipo === 'tri') return [[x - 48 * s, y - (n.cima ? 40 : 66) * s, x + 48 * s, y + (n.cima ? 66 : 40) * s]];
+  if (n.tipo === 'porta' || n.tipo === 'not' || n.tipo === 'buffer') return [[x - 48 * s, y - 44 * s, x + 48 * s, y + 44 * s], [x - 36 * s, y + 44 * s, x + 36 * s, y + 68 * s]];
+  return n.tipo === 'luz' ? [[x - 36 * s, y - 50 * s, x + 36 * s, y + 50 * s]] : [];
+}
+// primeiro lugar livre perto da saída: em cima do fio, acima da peça, embaixo do fio ou no próprio fio
+function lugarDaPlaca(n, [x, y], ocupado, noFio) {
+  const fio = [x + noFio, y], lugares = [[x + 14, y - 35], [x + 14, y - 44 * (n.s || 1) - 18], [x + 14, y + 35], fio];
+  if (n.tipo === 'chave' || n.tipo === 'tri') lugares.unshift(fio); // aqui o nome fica em cima
+  return lugares.find(([a, b]) => !ocupado.some(([x0, y0, x1, y1]) => a - 12 < x1 && a + 12 > x0 && b - 13 < y1 && b + 13 > y0)) || lugares[0];
+}
+// a peça só tem valor para mostrar quando tudo o que ela recebe já está ligado
+function temSinal(circ, id) {
+  const n = circ.nos.find(x => x.id === id), f = circ.fios.filter(x => x[1] === id);
+  if (n.tipo === 'chave') return true;
+  return (n.tipo === 'canal' ? f.length > 0 : pinos(n).entras.every((_, k) => f.some(x => kDe(x) === k))) && f.every(x => temSinal(circ, refDe(x[0])[0]));
+}
 function desenharCirc(original, op = {}) {
   const pe = emPe() && cabeEmPe(original), circ = naTela(original), [zx, zy] = pe ? escala() : [1, 1];
   const val = avaliar(circ), por = id => circ.nos.find(n => n.id === id);
-  const temLuz = circ.nos.some(n => ['luz', 'visor', 'display'].includes(n.tipo));
+  const temLuz = circ.nos.some(n => ['luz', 'visor', 'display'].includes(n.tipo)), semResposta = !temLuz && op.interrogacao !== false && !op.montar;
+  const acertou = semResposta && !!estado && estado.resp === 'ok', ultima = circ.nos.filter(n => n.tipo !== 'chave' && !circ.fios.some(f => refDe(f[0])[0] === n.id)).at(-1);
+  // a saída que alimenta um "?" também fica em segredo
+  const segredo = r => (semResposta && !acertou && refDe(r)[0] === ultima?.id) || (!!op.esconde && circ.fios.some(f => op.esconde.includes(f[1]) && refDe(f[0]).join() === refDe(r).join()));
   let c = faixaZona(10 * zx, 290 * zx, 10, 350 * zy, 'entrada', pe ? 'ENTRADA' : 'ENTRADA: recebe') + faixaZona(310 * zx, 590 * zx, 10, 350 * zy, 'regra', pe ? 'REGRA' : 'REGRA: transforma') + faixaZona(610 * zx, 890 * zx, 10, 350 * zy, 'saida', pe ? 'SAÍDA' : 'SAÍDA: mostra');
   if (op.zona) { const x = { entrada: 10, regra: 310, saida: 610 }[op.zona]; c += `<rect x="${x * zx}" y="10" width="${280 * zx}" height="${350 * zy - 10}" rx="14" class="zdestaque"/>`; }
   for (const f of circ.fios) {
     const [a, b] = f, p = saiDe(circ, a), q = pinos(por(b)).entras[kDe(f)], mx = (p[0] + q[0]) / 2, alvoN = por(b);
     if (alvoN.tipo === 'tri' && kDe(f) === 1) { const d = Math.sign(q[1] - p[1]) * 16; c += fioArte(`M${p[0]},${p[1]} H${q[0] - 16} Q${q[0]},${p[1]} ${q[0]},${p[1] + d} V${q[1]}`, val[a], 9); continue; } // o pino de "falar" fica embaixo (ou em cima) da peça
-    if ((estiloNovo() || estado?.t.revela) && op.esconde && op.esconde.includes(b)) { c += `<path d="M${p[0]},${p[1]} C${mx},${p[1]} ${mx},${q[1]} ${q[0]},${q[1]}" fill="none" stroke="#9fb0c2" stroke-width="9" stroke-linecap="round"/>`; continue; } // o fio do "?" não entrega a resposta
+    if (op.esconde && op.esconde.includes(b)) { c += `<path d="M${p[0]},${p[1]} C${mx},${p[1]} ${mx},${q[1]} ${q[0]},${q[1]}" fill="none" stroke="#9fb0c2" stroke-width="9" stroke-linecap="round"/>`; continue; } // o fio do "?" não entrega a resposta
     c += fioArte(`M${p[0]},${p[1]} C${mx},${p[1]} ${mx},${q[1]} ${q[0]},${q[1]}`, val[a.includes && a.includes(':') ? a : refDe(a)[0]], 9);
   }
   for (const n of circ.nos) {
     const s = n.s || 1, esc = op.esconde && op.esconde.includes(n.id);
     if (n.rotulos) n.rotulo = n.rotulos[n.v]; // nome que muda com a posição da chave
-    if (n.tipo === 'chave') { const cl = op.clicavel && !n.fixa; c += `<g class="no-chave${cl ? ' clicavel' : ''}" data-id="${n.id}" tabindex="${cl ? 0 : -1}" role="button" aria-label="Chave em ${n.v}" ${n.fixa ? 'opacity=".6"' : ''}>${em(n.x, n.y, 1.25 * s, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + (n.botao ? `<circle r="40" fill="#c9d6e3"/><circle r="32" cy="${n.v ? 2 : -4}" fill="${n.v ? COR.um : n.cor || '#e2467f'}" stroke="#fff" stroke-width="4"/><text y="${n.v ? 9 : 3}" text-anchor="middle" style="font:900 ${(n.texto || '').length > 2 ? 13 : 20}px var(--ui);fill:#fff">${n.texto || ''}</text>` : chaveArte(n.v)))}</g>` + (n.rotulo ? n.soRotulo || (n.botao && s >= 1) ? `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo}</text>` : (n.pe || n.noCima) && s < 1 ? `<text x="${n.x}" y="${n.y - 46 * s - 9}" text-anchor="middle" class="mrot" style="font-size:19px">${n.rotulo}</text>` : s < 1 ? `<text x="${n.x - 62 * s - 6}" y="${n.y + 7}" text-anchor="end" class="mrot" style="font-size:17px">${n.rotulo}</text>` : `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo} = ${n.v}</text>` : ''); }
+    if (n.tipo === 'chave') { const cl = op.clicavel && !n.fixa; c += `<g class="no-chave${cl ? ' clicavel' : ''}" data-id="${n.id}" tabindex="${cl ? 0 : -1}" role="button" aria-label="Chave em ${n.v}" ${n.fixa ? 'opacity=".6"' : ''}>${em(n.x, n.y, 1.25 * s, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + (n.botao ? `<circle r="40" fill="#c9d6e3"/><circle r="32" cy="${n.v ? 2 : -4}" fill="${n.v ? COR.um : n.cor || '#e2467f'}" stroke="#fff" stroke-width="4"/><text y="${n.v ? 9 : 3}" text-anchor="middle" style="font:900 ${(n.texto || '').length > 2 ? 13 : 20}px var(--ui);fill:#fff">${n.texto || ''}</text>` : chaveArte(n.v)))}</g>` + (n.rotulo ? n.soRotulo || (n.botao && s >= 1) ? `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo}</text>` : (n.pe || n.noCima) && s < 1 ? `<text x="${n.x}" y="${n.y - 46 * s - 9}" text-anchor="middle" class="mrot" style="font-size:19px">${n.rotulo}</text>` : s < 1 ? `<text x="${n.x - 62 * s - 6}" y="${n.y + 7}" text-anchor="end" class="mrot" style="font-size:${Math.min(17, (n.x - 62 * s - 16) / n.rotulo.length / 0.6).toFixed(1)}px">${n.rotulo}</text>` : `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo} = ${n.v}</text>` : ''); }
     else if (n.tipo === 'porta') c += em(n.x, n.y, s, `<rect x="-48" y="-44" width="96" height="88" rx="16" fill="#fff" stroke="${COR[n.porta]}" stroke-width="3"/>` + em(-2, 0, 1.5, simbolo(n.porta, COR[n.porta])) + `<text y="64" text-anchor="middle" class="mrot" style="fill:${COR[n.porta]}">${NOME[n.porta]}</text>`);
     else if (n.tipo === 'display') { const v = val[n.id], pn = pinos(n);
       if (n.caixa) { const acesos = SEG[DIG(v)], cx = n.cx || 395; c += `<rect x="${cx}" y="${n.y - 125}" width="150" height="250" rx="18" fill="#263445" stroke="#52749b" stroke-width="4"/><text x="${cx + 75}" y="${n.y + (n.pe ? -134 : 146)}" text-anchor="middle" class="mrot" style="font-size:15px;fill:#52749b">DECODIFICADOR</text>` + [...'abcdefg'].map((k, i) => { const y = n.y - 105 + i * 34, on = acesos.includes(k); return `<path d="M${cx + 150},${y} H${n.x - 80}" stroke="${on ? '#ff3b3b' : '#9fb6cc'}" stroke-width="${on ? 4 : 2.5}"/><text x="${cx + (n.pe ? 155 : 160)}" y="${y - 5}" style="font:800 13px var(--ui);fill:${on ? '#ff3b3b' : '#9fb6cc'}">${k}</text>`; }).join(''); }
@@ -223,8 +259,23 @@ function desenharCirc(original, op = {}) {
     else if (n.tipo === 'visor') { const v = val[n.id], cor = v === 'Z' ? '#7b8896' : v === 'X' ? '#e23b3b' : v ? COR.um : COR.zero; c += (esc ? `<circle cx="${n.x}" cy="${n.y}" r="40" fill="#fff" stroke="#9fb6cc" stroke-width="3" stroke-dasharray="7 5"/><text x="${n.x}" y="${n.y + 17}" text-anchor="middle" class="mpergunta" style="font-size:48px">?</text>` : `<rect x="${n.x - 44}" y="${n.y - 44}" width="88" height="88" rx="20" fill="${cor}"/><text x="${n.x}" y="${n.y + 19}" text-anchor="middle" style="font:900 54px var(--ui);fill:#fff">${v === 'X' ? '!' : v}</text>`) + `<text x="${n.x}" y="${n.y + 76}" text-anchor="middle" class="mrot">${esc ? n.rotulo : v === 'Z' ? `${n.rotulo} livre` : v === 'X' ? 'conflito!' : `${n.rotulo} = ${v}`}</text>`; }
     else if (n.tipo === 'buffer') c += em(n.x, n.y, s, `<rect x="-48" y="-38" width="96" height="76" rx="16" fill="#fff" stroke="${COR.buffer}" stroke-width="3"/>` + em(1, 0, 1.5, simbolo('buffer', COR.buffer)) + `<text y="58" text-anchor="middle" class="mrot" style="fill:${COR.buffer}">${n.semNome ? 'peça' : 'BUFFER'}</text>`);
     else if (n.tipo === 'not') c += em(n.x, n.y, s, `<rect x="-48" y="-38" width="96" height="76" rx="16" fill="#fff" stroke="${COR.not}" stroke-width="3"/>` + em(-2, 0, 1.5, simbolo('not', COR.not)) + `<text y="58" text-anchor="middle" class="mrot" style="fill:${COR.not}">NOT</text>`);
-    else c += (esc ? `<circle cx="${n.x}" cy="${n.y - 6}" r="${36 * (n.s || 1)}" fill="#fff" stroke="#9fb6cc" stroke-width="3" stroke-dasharray="7 5"/><text x="${n.x}" y="${n.y + 10 * (n.s || 1)}" text-anchor="middle" class="mpergunta" style="font-size:${46 * (n.s || 1)}px">?</text>` : em(n.x, n.y - 4, 1.3 * (n.s || 1), ledArte(val[n.id]))) + (n.rotulo ? `<text x="${n.x + (n.s ? (n.pe ? 10 + 34 * n.s : 44 + 40 * n.s) : 0)}" y="${n.y + (n.s ? 8 : 70)}" text-anchor="${n.s ? 'start' : 'middle'}" class="mrot">${n.rotulo}</text>` : '');
+    else c += (esc ? `<circle cx="${n.x}" cy="${n.y - 6}" r="${36 * (n.s || 1)}" fill="#fff" stroke="#9fb6cc" stroke-width="3" stroke-dasharray="7 5"/><text x="${n.x}" y="${n.y + 10 * (n.s || 1)}" text-anchor="middle" class="mpergunta" style="font-size:${46 * (n.s || 1)}px">?</text>` : em(n.x, n.y - 4, 1.3 * (n.s || 1), ledArte(val[n.id]))) + nomeDaLuz(n, !esc && temSinal(circ, n.id) ? ` = ${val[n.id]}` : '', 900 * zx);
   }
+  const ocupado = op.montar ? circ.nos.flatMap(n => pinos(n).entras.map(q => [q[0] - RP, q[1] - RP, q[0] + RP, q[1] + RP])) : [];
+  for (const n of circ.nos) ocupado.push(...lugarDe(n));
+  let placas = '';
+  for (const f of circ.fios) { // o valor que chega em cada entrada de porta ou bloco, em cima do fio
+    const n = por(f[1]); if (['luz', 'visor', 'canal'].includes(n.tipo) || !temSinal(circ, refDe(f[0])[0])) continue;
+    const [x, y] = pinos(n).entras[kDe(f)], pe = n.tipo === 'tri' && kDe(f) === 1, px = pe ? x : x - 13, py = pe ? y + (n.cima ? -14 : 14) : y;
+    ocupado.push([px - 12, py - 12, px + 12, py + 12]); placas += plaquinha(px, py, segredo(f[0]) ? '?' : val[f[0]], 0.8);
+  }
+  for (const n of circ.nos) { // o valor de cada saída; a chave que já escreve "A = 1" não repete
+    if (['luz', 'visor', 'display', 'canal'].includes(n.tipo) || !temSinal(circ, n.id)) continue;
+    if (n.tipo === 'chave' && n.rotulo && !n.soRotulo && !(n.botao && (n.s || 1) >= 1) && (n.s || 1) >= 1) continue;
+    const pn = pinos(n);
+    (pn.sais || [pn.sai]).forEach((q, j) => { const r = pn.sais ? `${n.id}:${j}` : n.id; const [px, py] = lugarDaPlaca(n, q, ocupado, op.montar ? RP + 20 : 24); ocupado.push([px - 15, py - 15, px + 15, py + 15]); placas += plaquinha(px, py, segredo(r) ? '?' : val[r]); });
+  }
+  c += placas;
   if (op.montar) for (const n of circ.nos) {
     const pn = pinos(n);
     if (pn.sais) pn.sais.forEach((q, j) => { const r = n.id + ':' + j; c += `<circle class="pino sai${op.sel === r ? ' sel' : ''}" data-id="${r}" data-lado="sai" cx="${q[0]}" cy="${q[1]}" r="${RP}"/>`; });
@@ -232,7 +283,8 @@ function desenharCirc(original, op = {}) {
     pn.entras.forEach((q, k) => { if (!circ.fios.some(f => f[1] === n.id && kDe(f) === k)) c += `<circle class="pino entra${op.sel ? ' alvo' : ''}" data-id="${n.id}" data-lado="entra" data-k="${k}" cx="${q[0]}" cy="${q[1]}" r="${RP}"/>`; });
   }
   if (op.mao) c += op.mao;
-  if (!temLuz && op.interrogacao !== false && !op.montar) c += `<text x="${750 * zx}" y="${212 * zy}" text-anchor="middle" class="mpergunta">?</text>`;
+  if (acertou && ultima) { const v = val[ultima.id], p = pinos(ultima).sai; c += fioArte(`M${p[0]},${p[1]} C${(p[0] + 704 * zx) / 2},${p[1]} ${(p[0] + 704 * zx) / 2},${184 * zy} ${704 * zx},${184 * zy}`, v, 9) + em(750 * zx, 180 * zy, 1.3, ledArte(v)) + `<text x="${750 * zx}" y="${180 * zy + 74}" text-anchor="middle" class="mrot">luz = ${v}</text>`; }
+  else if (semResposta) c += `<text x="${750 * zx}" y="${212 * zy}" text-anchor="middle" class="mpergunta">?</text>`;
   return `<svg viewBox="0 0 ${900 * zx} ${360 * zy}" class="mcirc${pe ? ' empe' : ''}" role="img" aria-label="Circuito">${c}</svg>`;
 }
 const maoEm = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="30" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
@@ -693,9 +745,9 @@ function simCodigo(sim, st, lac, op = {}) {
   const ents = sim.ent, expr = sim.expr.includes('▢') ? (lac === null ? null : sim.expr.replace('▢', lac)) : sim.expr, out = expr === null ? 0 : valorExpr(expr, st.v);
   const ys = ents.map((_, k) => 170 + (k - (ents.length - 1) / 2) * (ents.length > 2 ? 86 : 100));
   ents.forEach((nm, k) => { const b = st.v[nm];
-    c += fio(142, ys[k], 192, 170 + (k - (ents.length - 1) / 2) * 34, b) + peca(nm, [20, ys[k] - 42, 134, 84], `<g class="csw${ativo}" data-v="${nm}" role="button" tabindex="0"><rect x="30" y="${ys[k] - 32}" width="114" height="64" rx="18" fill="${lig(b)}" stroke="#fff" stroke-width="4"/><text x="87" y="${ys[k] + 9}" text-anchor="middle" style="font:900 25px var(--ui);fill:#fff">${nm} = ${b}</text></g>`); });
+    c += fio(142, ys[k], 192, 170 + (k - (ents.length - 1) / 2) * 34, b) + plaquinha(177, 170 + (k - (ents.length - 1) / 2) * 34, b, 0.9) + peca(nm, [20, ys[k] - 42, 134, 84], `<g class="csw${ativo}" data-v="${nm}" role="button" tabindex="0"><rect x="30" y="${ys[k] - 32}" width="114" height="64" rx="18" fill="${lig(b)}" stroke="#fff" stroke-width="4"/><text x="87" y="${ys[k] + 9}" text-anchor="middle" style="font:900 25px var(--ui);fill:#fff">${nm} = ${b}</text></g>`); });
   const mostra = expr === null ? sim.expr.replace('▢', '?') : expr, nome = Object.keys(NOME_OP).filter(s => mostra.includes(s)), uma = nome.length === 1;
-  c += fio(362, 170, 424, 164, out) + peca('regra', [180, 86, 192, 168], `<rect x="190" y="96" width="172" height="148" rx="18" fill="#fff" stroke="#8b4fd8" stroke-width="4"/>${uma ? `<g transform="translate(276,140) scale(1.15)">${simbolo(PORTA_DE[nome[0]], COR[PORTA_DE[nome[0]]])}</g>` : ''}<text x="276" y="${uma ? 202 : 178}" text-anchor="middle" style="font:900 ${mostra.length > 9 ? 19 : 27}px var(--mono,monospace);fill:#5b2fa8">${escHtml(mostra)}</text>${uma ? `<text x="276" y="230" text-anchor="middle" style="font:800 16px var(--ui);fill:#6b5a8f">${NOME_OP[nome[0]]}</text>` : ''}`);
+  c += fio(362, 170, 424, 164, out) + (expr === null ? '' : plaquinha(392, 136, out)) + peca('regra', [180, 86, 192, 168], `<rect x="190" y="96" width="172" height="148" rx="18" fill="#fff" stroke="#8b4fd8" stroke-width="4"/>${uma ? `<g transform="translate(276,140) scale(1.15)">${simbolo(PORTA_DE[nome[0]], COR[PORTA_DE[nome[0]]])}</g>` : ''}<text x="276" y="${uma ? 202 : 178}" text-anchor="middle" style="font:900 ${mostra.length > 9 ? 19 : 27}px var(--mono,monospace);fill:#5b2fa8">${escHtml(mostra)}</text>${uma ? `<text x="276" y="230" text-anchor="middle" style="font:800 16px var(--ui);fill:#6b5a8f">${NOME_OP[nome[0]]}</text>` : ''}`);
   c += peca('led', [396, 104, 124, 152], led(458, 150, out, 'led'));
   return fecha();
 }
@@ -836,7 +888,7 @@ function cadeia(ents, meio, saida) {
     c += v === null ? `<path d="M260,${ys[i]} C310,${ys[i]} 310,190 370,190" stroke="#9fb6cc" stroke-width="6" fill="none"/>` : fioArte(`M260,${ys[i]} C310,${ys[i]} 310,190 370,190`, v, 7);
   });
   c += meio ? `<rect x="370" y="130" width="160" height="120" rx="18" fill="#fff" stroke="${meio[1]}" stroke-width="4"/>` + (meio[2] ? em(450, 180, 1.3, simbolo(meio[2], meio[1])) : `<text x="450" y="210" text-anchor="middle" style="font:900 64px var(--ui);fill:${meio[1]}">?</text>`) + `<text x="450" y="236" text-anchor="middle" class="mrot" style="font-size:18px;fill:${meio[1]}">${meio[0]}</text>` : '';
-  c += (saida[1] === null ? `<path d="M530,190 H680" stroke="#9fb6cc" stroke-width="6"/>` : fioArte('M530,190 H680', saida[1], 7)) + (saida[2] ? `<g transform="translate(750,175)">${ICONE_CAD[saida[2]](saida[1])}</g>` : em(750, 180, 1.4, ledArte(saida[1] === 1))) + `<text x="750" y="270" text-anchor="middle" class="mrot" style="font-size:20px">${saida[0]}</text>`;
+  c += (saida[1] === null ? `<path d="M530,190 H680" stroke="#9fb6cc" stroke-width="6"/>` : fioArte('M530,190 H680', saida[1], 7) + plaquinha(605, 156, saida[1], 1.25)) + (saida[2] ? `<g transform="translate(750,175)">${ICONE_CAD[saida[2]](saida[1])}</g>` : em(750, 180, 1.4, ledArte(saida[1] === 1))) + `<text x="750" y="270" text-anchor="middle" class="mrot" style="font-size:20px">${saida[0]}</text>`;
   return c;
 }
 const ceuNoite = (c) => `<rect x="2" y="2" width="896" height="376" rx="24" fill="#1d2b4a"/>${[[90, 60], [200, 110], [620, 50], [700, 140], [330, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".7"/>`).join('')}` + c;
@@ -1178,8 +1230,8 @@ function figPorta(tipo, a, b, oculta) {
   const sai = a === undefined || oculta ? null : FAZ[tipo](a, b);
   const fio = (d, v) => (v === undefined || v === null ? `<path d="${d}" stroke="#9fb6cc" stroke-width="7" fill="none" stroke-linecap="round"/>` : fioArte(d, v, 7));
   return `<svg viewBox="0 0 560 200" class="fporta">${a !== undefined ? em(55, 55, 0.9, bitQ(a)) + em(55, 145, 0.9, bitQ(b)) : `<text x="55" y="68" text-anchor="middle" class="mrot">A</text><text x="55" y="158" text-anchor="middle" class="mrot">B</text>`}
-    ${fio('M90,55 C170,55 170,80 232,80', a)}${fio('M90,145 C170,145 170,120 232,120', b)}${em(280, 100, 1.15, portaBox(tipo))}<text x="280" y="180" text-anchor="middle" class="mrot" style="fill:${COR[tipo]}">${NOME[tipo]}</text>
-    ${fio('M335,100 H450', sai)}${sai !== null ? em(495, 96, 1.1, ledArte(sai)) : `<text x="495" y="112" text-anchor="middle" class="mpergunta" style="font-size:48px">?</text>`}</svg>`;
+    ${fio('M90,55 C170,55 170,80 232,80', a)}${fio('M90,145 C170,145 170,120 232,120', b)}${a === undefined ? '' : plaquinha(206, 80, a) + plaquinha(206, 120, b)}${em(280, 100, 1.15, portaBox(tipo))}<text x="280" y="180" text-anchor="middle" class="mrot" style="fill:${COR[tipo]}">${NOME[tipo]}</text>
+    ${fio('M335,100 H450', sai)}${sai === null ? '' : plaquinha(392, 66, sai, 1.25)}${sai !== null ? em(495, 96, 1.1, ledArte(sai)) : `<text x="495" y="112" text-anchor="middle" class="mpergunta" style="font-size:48px">?</text>`}</svg>`;
 }
 function figura(nome) {
   if (typeof nome === 'object') return desenharCirc(nome, {});
@@ -1244,7 +1296,7 @@ function figura(nome) {
   const lhz = /^onda-(\d)$/.exec(nome); // N batidas dentro de 1 segundo
   if (lhz) { const k = Number(lhz[1]), p = 440 / k; return `<svg viewBox="0 0 520 190" class="ondaseg"><rect x="6" y="6" width="508" height="178" rx="20" fill="#fff" stroke="#c9d6e3" stroke-width="4"/><path d="M40,24 V140 M480,24 V140" stroke="#9fb0c2" stroke-width="4" stroke-dasharray="8 6"/><path d="M40,120${Array.from({ length: k }, (_, i) => ` V44 H${40 + i * p + p / 2} V120 H${40 + (i + 1) * p}`).join('')}" fill="none" stroke="#ff8a00" stroke-width="9" stroke-linejoin="round"/><path d="M44,152 H476" stroke="#52749b" stroke-width="3"/><text x="260" y="176" text-anchor="middle" style="font:900 20px var(--ui);fill:#52749b">1 segundo</text></svg>`; }
   if (nome === 'escada-hz') return `<svg viewBox="0 0 560 270">${[['1 Hz', '1 batida', '#2f80ed'], ['1 kHz', '1 mil batidas', '#8b4fd8'], ['1 MHz', '1 milhão de batidas', '#ff8a00']].map(([a, b, cor], i) => `<g transform="translate(0,${184 - i * 86})"><rect x="6" y="0" width="${290 + i * 128}" height="76" rx="18" fill="${cor}"/><text x="26" y="50" style="font:900 34px var(--ui);fill:#fff">${a}</text><text x="${280 + i * 128}" y="47" text-anchor="end" style="font:800 ${i === 2 ? 25 : 20}px var(--ui);fill:#fff">${b}</text></g>`).join('')}</svg>`;
-  if (m) return m[2] === undefined ? figPorta(m[1]) : figPorta(m[1], Number(m[2]), Number(m[3]), m[4] === 'q');
+  if (m) return m[2] === undefined ? figPorta(m[1]) : figPorta(m[1], Number(m[2]), Number(m[3]), m[4] === 'q' && !(estado && estado.resp === 'ok'));
   return FIG[nome]();
 }
 const simboloFig = (tipo, x = 90, s = 2.6) => em(x, 62, s, simbolo(tipo, COR[tipo])) + `<text x="${x}" y="148" text-anchor="middle" class="mrot" style="font-size:24px;fill:${COR[tipo]}">${tipo === 'tri' ? 'TRI-STATE' : tipo.toUpperCase()}</text>`;
@@ -1256,7 +1308,7 @@ const FIG = {
   'zero-z': () => `<svg viewBox="0 0 560 230">${fioArte('M30,60 H430', 0, 11)}${em(490, 60, 1.1, bitQ(0))}<text x="230" y="36" text-anchor="middle" class="mrot" style="font-size:24px">alguém mandou 0</text>${fioArte('M30,170 H430', 'Z', 11)}<g transform="translate(490,170) scale(1.1)"><rect x="-32" y="-32" width="64" height="64" rx="15" fill="#7b8896"/><text y="14" text-anchor="middle" class="mbitq" style="font-size:40px">Z</text></g><text x="230" y="146" text-anchor="middle" class="mrot" style="font-size:24px">ninguém no fio</text></svg>`,
   'pino-tri': () => `<svg viewBox="0 0 560 270"><rect x="20" y="16" width="330" height="244" rx="20" fill="#263445"/><text x="185" y="46" text-anchor="middle" style="font:900 20px var(--ui);fill:#cfe2f3">DENTRO DO CHIP</text>${fioArte('M50,106 H140', 1, 8)}<rect x="140" y="62" width="110" height="88" rx="16" fill="#fff" stroke="${COR.tri}" stroke-width="4"/>${em(195, 98, 1.5, simbolo('tri', COR.tri))}<path d="M250,106 H440 M385,106 V218 H76" fill="none" stroke="#d9a53a" stroke-width="10" stroke-linejoin="round"/><path d="M56,218 l26,-15 v30z" fill="#d9a53a"/><text x="195" y="176" text-anchor="middle" style="font:900 19px var(--ui);fill:#fff">TRI-STATE</text><text x="195" y="248" text-anchor="middle" style="font:800 18px var(--ui);fill:#cfe2f3">recebe do pino</text><rect x="420" y="72" width="110" height="68" rx="12" fill="#ffd76b" stroke="#c98a1a" stroke-width="4"/><text x="475" y="114" text-anchor="middle" style="font:900 26px var(--ui);fill:#5a3b00">PINO</text></svg>`,
   quatro: () => `<svg viewBox="0 0 640 320">${quatroRadios()}</svg>`,
-  notand: () => `<svg viewBox="0 0 560 200">${em(45, 55, 0.8, bitQ(0))}${fioArte('M72,55 H120', 0, 7)}${em(165, 55, 0.85, notBox)}${fioArte('M205,55 C260,55 260,80 300,80', 1, 7)}${em(45, 145, 0.8, bitQ(1))}${fioArte('M72,145 C200,145 200,120 300,120', 1, 7)}${em(345, 100, 1, portaBox('and'))}${fioArte('M395,100 H450', 1, 7)}${em(495, 96, 1.1, ledArte(1))}</svg>`,
+  notand: () => `<svg viewBox="0 0 560 200">${em(45, 55, 0.8, bitQ(0))}${fioArte('M72,55 H120', 0, 7)}${em(165, 55, 0.85, notBox)}${fioArte('M205,55 C260,55 260,80 300,80', 1, 7)}${plaquinha(232, 26, 1)}${em(45, 145, 0.8, bitQ(1))}${fioArte('M72,145 C200,145 200,120 300,120', 1, 7)}${plaquinha(284, 80, 1)}${plaquinha(284, 120, 1)}${em(345, 100, 1, portaBox('and'))}${fioArte('M395,100 H450', 1, 7)}${plaquinha(420, 70, 1)}${em(495, 96, 1.1, ledArte(1))}</svg>`,
   'nand-cinto': () => figPorta('nand').replace('>A</text>', '>Ana</text>').replace('>B</text>', '>Caio</text>'),
   'p-and': () => figPorta('and'), 'p-or': () => figPorta('or'),
   votos: () => `<svg viewBox="0 0 900 380">${CAMADA.votacao()}</svg>`,
@@ -1271,13 +1323,13 @@ const FIG = {
   not10: () => `<svg viewBox="0 0 560 160">${em(60, 80, 1, bitQ(1))}${fioArte('M95,80 H225', 1, 8)}${em(280, 80, 1.1, notBox)}${fioArte('M335,80 H465', 0, 8)}${em(500, 80, 1, bitQ(0))}</svg>`,
   pinos: () => `<svg viewBox="0 0 560 170">${em(280, 80, 1.6, notBox)}<circle cx="205" cy="80" r="13" class="pino entra"/><circle cx="355" cy="80" r="13" class="pino sai"/>${fioArte('M60,80 H192', 1, 8)}${fioArte('M368,80 H500', 0, 8)}<text x="120" y="130" text-anchor="middle" class="mrot">recebe</text><text x="440" y="130" text-anchor="middle" class="mrot">envia</text><path d="M90,150 H470" stroke="#9fb6cc" stroke-width="4"/><path d="M470,150 l-14,-8 v16 z" fill="#9fb6cc"/></svg>`,
   notnot: () => `<svg viewBox="0 0 640 150">${em(45, 75, 0.9, bitQ(1))}${fioArte('M75,75 H140', 1, 7)}${em(195, 75, 0.95, notBox)}${fioArte('M245,75 H330', 0, 7)}${em(385, 75, 0.95, notBox)}${fioArte('M435,75 H560', 1, 7)}${em(595, 75, 0.9, bitQ(1))}<text x="287" y="55" text-anchor="middle" class="mrot">0</text></svg>`,
-  dois: () => `<svg viewBox="0 0 640 230">${em(70, 115, 0.95, chaveArte(true))}<text x="70" y="190" text-anchor="middle" class="mrot" style="font-size:18px">chave em 1</text>${fioArte('M113,115 C200,115 200,55 400,55', 1, 7)}${fioArte('M113,115 C200,115 200,175 250,175', 1, 7)}${em(300, 175, 0.9, notBox)}${fioArte('M345,175 H410', 0, 7)}${em(445, 50, 0.9, ledArte(1))}${em(445, 170, 0.9, ledArte(0))}<text x="490" y="60" class="mrot" style="font-size:20px">varanda: 1</text><text x="490" y="180" class="mrot" style="font-size:20px">quarto: 0</text><text x="225" y="24" text-anchor="middle" class="mrot" style="font-size:15px;fill:#d97a00">o mesmo bit vai pelos dois fios</text></svg>`,
+  dois: () => `<svg viewBox="0 0 640 230">${em(70, 115, 0.95, chaveArte(true))}<text x="70" y="190" text-anchor="middle" class="mrot" style="font-size:18px">chave em 1</text>${fioArte('M113,115 C200,115 200,55 400,55', 1, 7)}${fioArte('M113,115 C200,115 200,175 250,175', 1, 7)}${em(300, 175, 0.9, notBox)}${fioArte('M345,175 H410', 0, 7)}${plaquinha(376, 145, 0)}${em(445, 50, 0.9, ledArte(1))}${em(445, 170, 0.9, ledArte(0))}<text x="490" y="60" class="mrot" style="font-size:20px">varanda: 1</text><text x="490" y="180" class="mrot" style="font-size:20px">quarto: 0</text><text x="225" y="24" text-anchor="middle" class="mrot" style="font-size:15px;fill:#d97a00">o mesmo bit vai pelos dois fios</text></svg>`,
   luz1: () => `<svg viewBox="-60 -70 120 130">${ledArte(1, 1.3)}</svg>`,
   luz0: () => `<svg viewBox="-60 -70 120 130">${ledArte(0, 1.3)}</svg>`,
   'seta-esq': () => `<svg viewBox="-80 -50 160 100">${em(0, 0, 0.9, notBox)}<circle cx="-40" cy="0" r="13" class="pino entra"/><path d="M-78,0 H-58" stroke="${COR.um}" stroke-width="7" stroke-linecap="round"/></svg>`,
   'seta-dir': () => `<svg viewBox="-80 -50 160 100">${em(0, 0, 0.9, notBox)}<circle cx="40" cy="0" r="13" class="pino entra"/><path d="M58,0 H78" stroke="${COR.um}" stroke-width="7" stroke-linecap="round"/></svg>`,
-  'c-1not': () => `<svg viewBox="0 0 300 100">${em(35, 50, 0.6, bitQ(1))}${fioArte('M55,50 H110', 1, 6)}${em(150, 50, 0.7, notBox)}${fioArte('M182,50 H240', 0, 6)}${em(265, 48, 0.6, ledArte(0))}</svg>`,
-  'c-2not': () => `<svg viewBox="0 0 300 100">${em(25, 50, 0.55, bitQ(1))}${fioArte('M43,50 H75', 1, 6)}${em(103, 50, 0.6, notBox)}${fioArte('M130,50 H152', 0, 6)}${em(180, 50, 0.6, notBox)}${fioArte('M207,50 H245', 1, 6)}${em(270, 48, 0.6, ledArte(1))}</svg>`,
+  'c-1not': () => `<svg viewBox="0 0 300 100">${em(35, 50, 0.6, bitQ(1))}${fioArte('M55,50 H110', 1, 6)}${em(150, 50, 0.7, notBox)}${fioArte('M182,50 H240', 0, 6)}${plaquinha(210, 26, 0, 0.9)}${em(265, 48, 0.6, ledArte(0))}</svg>`,
+  'c-2not': () => `<svg viewBox="0 0 300 100">${em(25, 50, 0.55, bitQ(1))}${fioArte('M43,50 H75', 1, 6)}${em(103, 50, 0.6, notBox)}${fioArte('M130,50 H152', 0, 6)}${plaquinha(141, 16, 0, 0.9)}${em(180, 50, 0.6, notBox)}${fioArte('M207,50 H245', 1, 6)}${plaquinha(224, 22, 1, 0.9)}${em(270, 48, 0.6, ledArte(1))}</svg>`,
 };
 const etiq = (x, y, txt, cor = '#103765', fundo = '#fff') => `<g transform="translate(${x},${y})"><rect x="${-txt.length * 5.2 - 16}" y="-16" width="${txt.length * 10.4 + 32}" height="32" rx="16" fill="${fundo}" stroke="${cor}" stroke-opacity=".35" stroke-width="2"/><text y="6" text-anchor="middle" style="font:900 16px var(--ui);fill:${cor}">${txt}</text></g>`;
 const noite = (c) => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/>${[[90, 60], [200, 110], [620, 50], [700, 140], [330, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".7"/>`).join('')}${c}</svg>`;
