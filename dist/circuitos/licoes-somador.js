@@ -1,4 +1,5 @@
 // Módulo 7: o somador (4 blocos de 5 fases).
+import { acende } from './lampadas.js';
 const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...extra });
 const C = (a, b, op = {}) => {
   const n = a.length, va = parseInt(a, 2), vb = parseInt(b, 2);
@@ -62,7 +63,7 @@ export const MODULO_MEIO = {
     ] },
     { nome: 'Sem ajuda', micro: 'Leia o cofre', ganho: 'Você somou com portas', telas: [
       { tipo: 'toque', instr: 'Faça sobrar uma moeda só na casa do 1.', circ: meioC(MEIO, 1, 1), alvo: e => e.val.s === 1, cenario: segue, ok: 'Uma moeda só: fica 1, vai 0.' },
-      E('Só a casa do 2 está cheia. Como se escreve em binário?', ['01', '10', '11'], 1, 'Isso! 10: uma moeda de 2 e nenhuma de 1.', 'Escreva 1 na casa cheia e 0 na vazia.', { emLinha: true, cenario: () => ['cofre', [1, 1], 1, { leia: true }] }),
+      acende(2, 2, 'Só a casa do 2 está cheia. Mostre isso nas lâmpadas.', 'Isso! 10: uma moeda de 2 e nenhuma de 1.', 'Acenda a casa cheia e deixe apagada a vazia.', { soma: false, cenario: () => ['cofre', [1, 1], 1, { leia: true }] }),
       { tipo: 'toque', instr: 'Agora esvazie o cofre.', circ: meioC(MEIO, 1, 1), alvo: e => e.val.a + e.val.b === 0, cenario: segue, ok: '0 + 0 = 0: nada fica, nada vai.' },
     ] },
     { nome: 'Desafio', micro: 'Vira uma caixa', ganho: 'Medalha do meio-somador', telas: [
@@ -83,20 +84,20 @@ export const MODULO_COMPLETO = {
       ] },
       cofre('Ponha as três moedas.', 3, V, { modo: 'mexer', alvo: e => e[0] + e[1] + e[2] === 3, mao: true, ok: '1 + 1 + 1 = 11: fica 1 e vai 1.' }),
       { tipo: 'conceito', nome: 'SOMADOR COMPLETO (soma A, B e o que vem)', frase: 'O <b>vem</b> é a moeda que chegou de outra casa.', figura: caixa3(1, 1, 1) },
-      E('Quanto é 1 + 1 + 1 em binário?', ['111', '10', '11'], 2, 'Isso! 11 é 3: uma moeda de 2 e uma de 1.', 'São 3 moedas de 1. Duas viram uma de 2.', { emLinha: true, cenario: pergunta(1, 1, 1) }),
+      acende(2, 3, 'Quanto é 1 + 1 + 1? Acenda o resultado.', 'Isso! 11 é 3: uma moeda de 2 e uma de 1.', 'São 3 moedas de 1. Duas viram uma de 2.', { soma: false, cenario: pergunta(1, 1, 1) }),
     ] },
     { nome: 'Faça igual', micro: 'O que fica?', ganho: 'Você fez a tabela do "fica"', telas: [
-      linha(3, S, [0, 1, 4, 6], { ok: 'Sobra uma na casa do 1 com 1 ou 3 moedas.' }),
+      linha(3, S, [0, 1, 2], { ok: 'Sobra uma na casa do 1 com 1 ou 3 moedas.' }),
       E('Fica 1 quando chegam...', ['duas moedas', 'uma ou três moedas', 'nenhuma moeda'], 1, 'Isso! Quando sobra uma sem par.', 'Duas viram uma de 2. Quando sobra uma?', { cenario: () => ['cofre', [1, 1, 0], null, { leia: true }] }),
     ] },
     { nome: 'Varie', micro: 'O que vai?', ganho: 'Você achou a votação no vai-um', telas: [
-      linha(3, V, [0, 2, 5, 7], { ok: 'Vai 1 quando chegam 2 ou 3 moedas.' }),
+      linha(3, V, [0, 1, 2], { ok: 'Vai 1 quando chegam 2 ou 3 moedas.' }),
       E('Vai 1 com DUAS ou mais. Você já viu essa regra! Onde?', ['No sino', 'No cinema', 'Na cantina'], 1, 'Isso! O vai-um é a votação: 2 ou mais.', 'Lembre dos três amigos: bastavam 2 votos.', { emLinha: true, figura: 'votos-110' }),
     ] },
     { nome: 'Sem ajuda', micro: 'A caixa de 3', ganho: 'Você usou o somador completo', telas: [
       { tipo: 'toque', instr: 'Acenda as duas luzes.', circ: caixa3(), alvo: e => e.val.s === 1 && e.val.v === 1, cenario: segue, ok: 'Três moedas: 11 = 3.' },
       { tipo: 'toque', instr: 'Acenda só o "vai", usando a moeda que vem.', circ: caixa3(1, 1, 1), alvo: e => e.val.c === 1 && e.val.s === 0 && e.val.v === 1, cenario: segue, ok: 'A moeda que veio entrou na conta.' },
-      E('A = 1, B = 0 e vem = 1. Quanto dá?', ['10', '01', '11'], 0, 'Isso! 1 + 0 + 1 = 2, que é 10.', 'São duas moedas de 1. Elas cabem?', { emLinha: true, cenario: pergunta(1, 0, 1) }),
+      acende(2, 2, 'A = 1, B = 0 e vem = 1. Acenda o resultado.', 'Isso! 1 + 0 + 1 = 2, que é 10.', 'Duas moedas de 1 viram uma de 2.', { soma: false, cenario: pergunta(1, 0, 1) }),
     ] },
     { nome: 'Desafio', micro: 'Conta com vai-um', ganho: 'Medalha do somador completo', telas: [
       { tipo: 'conceito', nome: 'CADA COLUNA É UM COFRE', frase: 'O <b>vai</b> de uma coluna é o <b>vem</b> da coluna da esquerda.', figura: 's-011-011vr' },
@@ -133,7 +134,7 @@ export const MODULO_SOMA4 = {
     ] },
     { nome: 'Desafio', micro: 'Juntar para o jogo', ganho: 'Medalha do somador de 4 bits', telas: [
       K4('A bola custa 13. A Ana tem 6: ponha 6 em A e o que falta em B.', c => c.a === 6 && c.b === 7, { a: '0110', b: '0111' }, 'Faltavam 7: 6 + 7 = 13. Dá para comprar a bola!'),
-      E('O cofre juntou 1101. Quanto é?', ['13', '11', '14'], 0, 'Isso! 8 + 4 + 1 = 13.', 'Some as casas cheias: 8, 4 e 1.', { emLinha: true, cenario: () => ['cofre4', [], 1, { A: [1, 1, 0, 1], B: [0, 0, 0, 0], esconde: true, semNum: true }] }),
+      acende(4, 13, 'O cofre juntou 1101. Acenda e veja quanto é.', 'Isso! 8 + 4 + 1 = 13.', 'Acenda as casas cheias: 8, 4 e 1.', { cenario: ({ visto }) => ['cofre4', [], 1, { A: [0, 1, 1, 0], B: [0, 1, 1, 1], esconde: !visto, semNum: true }] }),
       { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'É ASSIM QUE O COMPUTADOR SOMA', frase: 'Dentro da CPU (o cérebro do computador) mora um somador assim.', figura: 'calc-0110-0111' },
     ] },
   ],

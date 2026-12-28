@@ -252,6 +252,11 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .vl{display:flex;align-items:center;gap:14px;border-radius:12px;padding:3px 8px;border:3px solid transparent}.vl.agora{background:#fff3c4;border-color:#ffcc13}.vl.nova .bmini{animation:vpop .4s ease-out}@keyframes vpop{from{transform:scale(.3)}}
 .vl .bmini,.vcab span{width:clamp(44px,2.9vw,56px)}.vtab{box-sizing:border-box}.vl .bmini{height:clamp(32px,4.4vh,46px);font-size:clamp(18px,1.4vw,26px);border-radius:10px}.vl .bmini.vaz{background:#f3f7fb;border:2px dashed #b9cbdc;color:#148a32}
 .vcab span{font:800 clamp(12px,.8vw,16px) var(--ui);color:#2f80ed;text-align:center;white-space:nowrap}.vcab .vsai{color:#148a32}.vsai{margin-left:18px;width:clamp(48px,3.8vw,72px)!important;display:flex;justify-content:center}.vl i{width:22px;font:900 20px var(--ui);color:#d97a00;text-align:center}
+.vl .bmini.vez,.ptab tr.vez .tcel{border:3px solid #ff8a00;background:#ffe08a;color:#7a4a00;animation:vvez 1s ease-in-out infinite}@keyframes vvez{50%{box-shadow:0 0 0 6px #ffcc1388}}
+/* setas da ordem de montar a tabela: da esquerda para a direita, de cima para baixo */
+.vtab.rumo{position:relative;padding-left:46px}.vtab.rumo:has(.vdir){padding-top:32px}.vrumo{position:absolute;background:#e2467f;border-radius:3px}.vrumo::after{content:"";position:absolute;border:9px solid transparent}
+.vrumo.vdir{left:46px;right:26px;top:15px;height:5px}.vrumo.vdir::after{left:100%;top:-6.5px;margin-left:-3px;border-left:14px solid #e2467f}
+.vrumo.vbaixo{left:21px;top:48px;bottom:26px;width:5px}.vrumo.vbaixo::after{top:100%;left:-6.5px;margin-top:-3px;border-top:14px solid #e2467f}
 .vops{display:flex;gap:18px}.vbt{display:flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:18px;background:#fff;border:3px solid #cfe0ee;box-shadow:0 6px 0 #cfe0ee;font:800 clamp(18px,1.4vw,26px) var(--ui);color:#103765;cursor:pointer}.vbt:disabled{opacity:.45;cursor:default}
 .vcena .mao-fantasma{pointer-events:none}
 .vconta{font-weight:900;color:#0097a7}
@@ -259,7 +264,7 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 @media (max-width:760px){.ppalco.pviva{flex-direction:column;gap:10px;padding:4px 2px}.vcena{width:100%;gap:8px}.mviva{width:100%;min-width:0}.vops{width:100%;gap:10px}.vbt{flex:1;justify-content:center;padding:8px 10px}.vbt .bmini{width:36px;height:36px}
   .vtab{flex-direction:row;gap:1px;padding:5px 4px;width:100%;justify-content:space-between}.vl{flex-direction:column;gap:3px;padding:3px 2px;border-width:2px}.vl .bmini{width:29px;height:27px;font-size:16px;border-radius:7px}.vcab span{width:auto;height:27px;line-height:27px;font-size:11px}.vsai{margin:5px 0 0;width:auto!important}
   .pops.emlinha{flex-wrap:nowrap;width:100%}.pops.emlinha .pop{min-width:0;flex:1 1 0;min-height:84px}.pfig svg.vfig,.pmini>svg.vfig{width:88vw;max-height:38vh}.popfig svg.vfig{width:62vw}.pop:has(svg.vfig){min-height:0;gap:2px;padding:8px}}
-@media (prefers-reduced-motion:reduce){.vdica,.vbraco,.vpisca circle,.vonda,.vl.nova .bmini{animation:none}}
+@media (prefers-reduced-motion:reduce){.vdica,.vbraco,.vpisca circle,.vonda,.vl.nova .bmini,.vl .bmini.vez,.ptab tr.vez .tcel{animation:none}}
 @media (max-width:760px){.pfig svg.vfig{max-height:38vh}}
 
 /* frase → símbolos */
@@ -378,3 +383,39 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 /* o toque é decidido no svg inteiro: nos grupos de dentro o navegador ignora. No celular as luzes andam de lado, e deslizar para cima ainda rola a página */
 .mpainel{touch-action:none}@media (max-width:760px){.mpainel{touch-action:pan-y}}
 .pntrilho{outline:none}.pntrilho.clicavel{cursor:grab}.pntrilho.puxa{cursor:grabbing}.pntrilho.clicavel:hover .pnbola>circle:first-child,.pntrilho.puxa .pnbola>circle:first-child{stroke:#ffb020}.pntrilho:focus-visible .pnbola>circle:first-child{stroke:#0097a7;stroke-width:7}
+.pnlamp{outline:none}.pnlamp.clicavel{cursor:pointer}.pnlamp.clicavel:hover>rect{stroke:#ffb020}.pnlamp:focus-visible>rect{stroke:#0097a7;stroke-width:5}
+.mpacote{width:min(92vw,1100px);height:auto}.figgrupo.clicavel,.pkcol.clicavel{cursor:pointer}.figgrupo.clicavel:hover>rect:first-child,.pkcol.clicavel:hover>rect:first-child{stroke:#ffb020}.mpacote .mao-fantasma{pointer-events:none}
+/* aviso do cinto (NAND) */
+.cintopisca{animation:vpisca .8s steps(2) infinite}.cintopuxa{stroke-dasharray:100;animation:cintopuxa .5s ease-out}.cintochega{animation:cintochega .75s}@keyframes cintochega{0%,60%{opacity:0}100%{opacity:1}}@keyframes cintopuxa{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.cintopisca,.cintopuxa,.cintochega{animation:none}}
+/* Z = fora do fio (Tri-state) */
+.bmini.bZ{background:#7b8896}
+.sinalanda{animation:sinalanda 1.4s ease-in-out infinite}@keyframes sinalanda{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.sinalanda{animation:none}}
+
+.marcafio{transition:transform .5s}
+
+/* NAND e NOR: o N e a bolinha que invertem a saída */
+.ninv{color:#e02020;fill:#e02020}.ninv.claro{color:#ff9a9a;fill:#ff9a9a}[data-tema=noturno] .ninv:not(.claro){color:#ff7070;fill:#ff7070}
+
+/* pensar com a porta (pensar.js): slider guiado no rodapé e a bolinha que esconde, volta e inverte */
+.psguia{flex:1 1 0;min-width:0;display:flex;gap:clamp(8px,1vw,18px);align-items:center}
+.psguia ol{flex:1;min-width:0;display:flex;list-style:none;margin:0;padding:0}.psguia li{flex:1 1 0;min-width:0;position:relative;text-align:center}
+.psguia li+li::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:6px;background:#d6e6f2}.psguia li.foi+li::before{background:#0097a7}
+.psguia li button{position:relative;z-index:1;border:0;background:none;font:900 clamp(15px,1.25vw,24px)/1.3 var(--ui);color:#52749b;padding:0 4px;width:100%;cursor:pointer}.psguia li button:disabled{cursor:default}
+.pspt{display:block;box-sizing:border-box;width:26px;height:26px;border-radius:50%;margin:3px auto 6px;background:#fff;border:5px solid #c5d6e4}.foi .pspt{background:#0097a7;border-color:#0097a7}.aqui .pspt{background:#ffc83d;border-color:#0097a7;transform:scale(1.35)}
+.psguia li.aqui button{color:#103765}.psguia em{font-style:normal;color:#d01818}
+.psb{font-style:normal;display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;border-radius:.35em;color:#fff;background:#2b63e0}.psb.um{background:#c96a00}.psb.z{background:#66727f}
+.psvez{flex:none;width:54px;height:54px;border-radius:50%;border:0;background:#0097a7;color:#fff;font:900 22px var(--ui);cursor:pointer}.psvez:disabled{background:#e1ecf5;color:#8aa3bd;cursor:default}
+.psguia button:focus-visible{outline:4px solid #ffc83d;outline-offset:2px;border-radius:14px}.psguia .psvez:focus-visible{border-radius:50%}
+.pop.psacao{position:relative;background:#0097a7;border-color:#0097a7;box-shadow:0 7px 0 #00707c;color:#fff}.pop.psacao:hover{background:#0aa5b5;border-color:#0aa5b5}
+.encaixa .pop.psacao b{font-size:.42em;white-space:nowrap}
+.pop.pschama{animation:pschama .5s 2}@keyframes pschama{50%{box-shadow:0 0 0 9px #ffc83d}}
+.pspeca{transition:opacity .3s}.pspeca.longe{opacity:.45}.bola-inv{transform-box:fill-box;transform-origin:center}
+.pspeca.coberta .bola-inv{opacity:.16;animation:pscobre .6s}.pspeca.coberta .ninv{fill-opacity:.22}@keyframes pscobre{from{opacity:1}}
+.pspeca.chama .bola-inv{animation:pspulsa 1s ease-in-out infinite}@keyframes pspulsa{50%{transform:scale(1.4)}}
+.pspisca>g{animation:none}.pspisca{animation:pspulsa .5s 3;transform-box:fill-box;transform-origin:center}
+.psvai{animation:psvai .7s var(--e,0s) ease-in-out both}@keyframes psvai{from{transform:translate(var(--dx),var(--dy))}to{transform:none}}
+.pssome{animation:pssome .2s .65s both}@keyframes pssome{to{opacity:0}}.pssurge{animation:pssurge .25s var(--e,0s) both}@keyframes pssurge{from{opacity:0}}
+@media (max-width:760px){.psguia{flex:1 1 100%}.psguia ol{min-height:64px}.psvez{width:48px;height:48px}.psguia li:not(.aqui) .pstx{display:none}.psguia li.aqui .pstx{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}.psguia li:first-child:nth-last-child(n+6).aqui .pstx{left:0;transform:none}}
+@media (prefers-reduced-motion:reduce){.pspisca,.psvai,.pssome,.pssurge,.pop.pschama,.pspeca .bola-inv{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}

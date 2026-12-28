@@ -49,6 +49,7 @@ html[data-tema=noturno]{color-scheme:dark;
 [data-tema=noturno] .pcolbt .pcvai{color:#ff9d2e}[data-tema=noturno] .pcolbt i.bd{background:#3a5a8c}
 [data-tema=noturno] :is(.vl.agora,.tdpeca.agora){background:#453a17;border-color:#ffcc13}
 [data-tema=noturno] .vl .bmini.vaz,[data-tema=noturno] .tdpeca b{background:#13203a;border-color:#4a6489;color:#4cc870}
+[data-tema=noturno] :is(.vl .bmini.vez,.ptab tr.vez .tcel){background:#6b5410;border-color:#ffcc13;color:#ffe9a8}
 [data-tema=noturno] .tdpeca.pronta b{background:#33265a;color:#cdb2f7}
 [data-tema=noturno] .vcab span{color:#7db4ff}[data-tema=noturno] :is(.vcab .vsai,.qm strong,.qm.fica>b){color:#4cc870}[data-tema=noturno] .vl i{color:#ff9d2e}
 /* código */
@@ -61,3 +62,9 @@ html[data-tema=noturno]{color-scheme:dark;
 
 /* subtração: a conta de cada botão */
 :root[data-tema=noturno] .pfalta .pfconta{color:#c9a8ff}
+/* pensar com a porta */
+[data-tema=noturno] .psguia li button{color:var(--txt2)}[data-tema=noturno] .psguia li.aqui button{color:var(--txt)}[data-tema=noturno] .psguia em{color:#ff8a8a}
+[data-tema=noturno] .psguia li+li::before{background:#33496a}[data-tema=noturno] .psguia li.foi+li::before{background:#2cc0cf}
+[data-tema=noturno] .pspt{background:#131f33;border-color:#4a6489}[data-tema=noturno] .foi .pspt{background:#2cc0cf;border-color:#2cc0cf}[data-tema=noturno] .aqui .pspt{background:#ffc83d;border-color:#2cc0cf}
+[data-tema=noturno] .psvez:disabled{background:#22344f;color:#6f89a8}
+[data-tema=noturno] .pop.psacao{background:#0097a7;border-color:#0097a7;color:#fff}

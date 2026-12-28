@@ -1,4 +1,5 @@
 // Módulo 10: flip-flops e registradores (4 blocos de 5 fases), cada bloco com a sua cena.
+import { acende } from './lampadas.js';
 const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...extra });
 // tela de registrador: sol = passos que resolvem (usado pelos testes): 'p' pulso, 'dK' muda o dado K, 'e' muda a entrada, 'l' muda a carga
 const R = (instr, n, modo, alvo, sol, ok, extra = {}) => ({ tipo: 'reg', instr, n, modo, alvo, sol, ok, erro: '', ...extra });
@@ -53,12 +54,12 @@ const Gv = (instr, alvo, sol, ok, extra = {}) => R4(instr, alvo, sol, ok, { cena
 export const MODULO_REG4 = {
   id: 'reg4', titulo: 'Registrador de 4 bits', historia: 'O armário de 4 gavetas', capa: 'flipflop',
   fases: [
-    { nome: 'Conheça', micro: 'Quatro de uma vez', ganho: 'Você guardou 4 bits', telas: [
+    { nome: 'Conheça', micro: '4 bits num pulso só', ganho: 'Você guardou 4 bits', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Quatro bolinhas, quatro gavetas vazias.', cena: 'gavAntes', legenda: 'Uma foto guarda 1 bit. E para guardar 4 de uma vez?' },
+        { titulo: 'Quatro bits, quatro gavetas vazias.', cena: 'gavAntes', legenda: 'Uma foto guarda 1 bit. E para guardar 4 bits juntos?' },
         { titulo: 'Um pulso só: clac!', cena: 'gavDepois', legenda: 'As 4 gavetas guardam juntas. 1010 é o número 10.' },
       ] },
-      Gv(r => (r.d.join('') === '0100' ? 'Agora guarde.' : 'Quero guardar o 4. Mude só a bolinha que vale 4.'), r => r.q === '0100', ['d1', 'p'], '0100 = 4. As 4 gavetas de uma vez.', { soCena: true, ondeClicar: 'nas bolinhas e em GUARDAR', mao: r => (r.d.join('') === '0100' ? 'p' : 'd1') }),
+      Gv(r => (r.d.join('') === '0100' ? 'Agora guarde.' : 'Quero guardar o 4. Mude só o bit que vale 4.'), r => r.q === '0100', ['d1', 'p'], '0100 = 4. As 4 gavetas guardaram juntas.', { soCena: true, ondeClicar: 'nos bits e em GUARDAR', mao: r => (r.d.join('') === '0100' ? 'p' : 'd1') }),
       { tipo: 'conceito', nome: 'REGISTRADOR (4 flip-flops juntos)', frase: 'Um <b>único pulso</b> guarda os 4 bits.', figura: 'r4-1010' },
     ] },
     { nome: 'Faça igual', micro: 'Guardar o 5', ganho: 'Você guardou o 5', telas: [
@@ -67,7 +68,7 @@ export const MODULO_REG4 = {
     ] },
     { nome: 'Varie', micro: 'O maior número', ganho: 'Você guardou o 15', telas: [
       Gv('Guarde o maior número que cabe.', r => r.n === 15, [...escreve('1111'), 'p'], '8 + 4 + 2 + 1 = 15.'),
-      E('Mudei as bolinhas de cima, sem guardar. Que número está guardado?', ['0', '9', '6'], 1, 'Isso! Sem pulso, as gavetas não mudam.', 'Olhe dentro das gavetas: 8 + 1.', { emLinha: true, cenario: ({ visto }) => ['gavetas', [], 1, { d: '0110', q: '1001', ...(visto ? {} : { semNum: true }) }] }),
+      E('Mudei os bits de cima, sem guardar. Que número está guardado?', ['0', '9', '6'], 1, 'Isso! Sem pulso, as gavetas não mudam.', 'Olhe dentro das gavetas: 8 + 1.', { emLinha: true, cenario: ({ visto }) => ['gavetas', [], 1, { d: '0110', q: '1001', ...(visto ? {} : { semNum: true }) }] }),
     ] },
     { nome: 'Sem ajuda', micro: 'Um número por vez', ganho: 'Você trocou o número guardado', telas: [
       Gv('Guarde o 6. Depois troque pelo 9.', r => r.hist.length >= 2 && r.hist.at(-2) === '0110' && r.q === '1001', [...escreve('0110'), 'p', ...escreve('1001', '0110'), 'p'], 'Um registrador guarda um número por vez.'),
@@ -95,11 +96,11 @@ export const MODULO_DESLOCA = {
     ] },
     { nome: 'Faça igual', micro: 'Até o fim', ganho: 'Você levou a luz até o fim', telas: [
       Lt('Leve a luz até a casa 4.', r => r.q === '0001', ['p', 'p', 'p'], 'Três pulsos, três passos.', { inicio: { q: '1000' }, mao: 'p' }),
-      E('A luz está na casa 4 e vai entrar 0. O que aparece depois do pulso?', ['1000', '0001', '0000'], 2, 'Isso! Ela saiu pela ponta.', 'Todas andam uma casa. Para onde vai a última?', { emLinha: true, cenario: aberta('letreiro', [], { q: '0001', ent: 0 }) }),
+      acende(4, 0, 'Vai entrar 0. Mude as lâmpadas para depois do pulso.', 'Isso! A luz saiu pela ponta.', 'Todas andam uma casa. Para onde vai a última?', { acesas: 1, pesos: false, soma: false, cenario: ({ visto }) => ['letreiro', [], 1, { q: visto ? '0000' : '0001', ent: 0 }] }),
     ] },
     { nome: 'Varie', micro: 'Duas luzes juntas', ganho: 'Você montou 1100', telas: [
       Lt('Faça duas luzes seguidas: 1100.', r => r.q === '1100', ['e', 'p', 'p'], 'Entrou um 1 em cada pulso.'),
-      E('Está 1100 e vai entrar 0. Depois do pulso fica...', ['0110', '1110', '1100'], 0, 'Isso! As duas andaram juntas.', 'Ande com cada luz uma casa para a direita.', { emLinha: true, cenario: ({ visto }) => ['letreiro', [], 1, visto ? { q: '0110', ent: 0 } : { q: '1100', ent: 0 }] }),
+      acende(4, 6, 'Vai entrar 0. Ande com as luzes, como no pulso.', 'Isso! As duas andaram juntas.', 'Ande com cada luz uma casa para a direita.', { acesas: 12, pesos: false, soma: false, cenario: ({ visto }) => ['letreiro', [], 1, visto ? { q: '0110', ent: 0 } : { q: '1100', ent: 0 }] }),
     ] },
     { nome: 'Sem ajuda', micro: 'Uma sim, uma não', ganho: 'Você montou 1010', telas: [
       Lt('Faça uma sim, uma não: 1010.', r => r.q === '1010', ['e', 'p', 'e', 'p', 'e', 'p'], 'Entrou 1, depois 0, depois 1.'),
@@ -130,7 +131,7 @@ export const MODULO_CARGA = {
     ] },
     { nome: 'Varie', micro: 'Carregar o 9', ganho: 'Você carregou o 9', telas: [
       Cd('Carregue o 9.', r => r.n === 9, [...escreve('1001'), 'l', 'p'], '8 + 1 = 9, com a carga em 1.'),
-      E('Quem decide se o pulso vai guardar?', ['A carga', 'As bolinhas', 'O número guardado'], 0, 'Isso! A carga é a permissão, como o enable.', 'O que muda quando você abre o cadeado?', { cenario: aberta('gavetas', [], { d: '1001', q: '1001', cad: 1 }) }),
+      E('Quem decide se o pulso vai guardar?', ['A carga', 'Os bits de cima', 'O número guardado'], 0, 'Isso! A carga é a permissão, como o enable.', 'O que muda quando você abre o cadeado?', { cenario: aberta('gavetas', [], { d: '1001', q: '1001', cad: 1 }) }),
     ] },
     { nome: 'Sem ajuda', micro: 'Guardar e proteger', ganho: 'Você protegeu o número', telas: [
       Cd('Carregue o 12. Depois tranque.', r => r.n === 12 && r.load === 0, [...escreve('1100'), 'l', 'p', 'l'], 'O 12 está protegido.'),

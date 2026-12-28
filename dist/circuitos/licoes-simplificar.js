@@ -53,7 +53,7 @@ export const MODULO_GEMEOS = {
     { nome: 'Faça igual', micro: 'Agora em circuito', ganho: 'Você tirou peças sem mudar nada', telas: [
       { tipo: 'toque', instr: 'Os pedidos viraram circuitos. Mexa no P.', circ: aa('and', 0), mao: 'a', alvo: e => e.vistos >= 2, cenario: segue(PP), ok: 'As duas luzes andam juntas: P · P = P.' },
       { tipo: 'toque', instr: 'Agora com dois NOT seguidos. Mexa no P.', circ: notnot(0), mao: 'a', alvo: e => e.vistos >= 2, cenario: segue([p('NÃO sem pão', pao, 'comprido'), p('P', pao, 'curto')]), ok: 'Um inverte, o outro desinverte. Sobra o P!' },
-      E('Os dois fazem o mesmo. Qual ocupa menos espaço no chip?', ['O comprido, com 2 NOT', 'O curto, só o fio'], 1, 'Isso! Menos peças, mais espaço.', 'Qual deles usa menos peças?', { circ: notnot(1) }),
+      E('Os dois fazem o mesmo. Qual ocupa menos espaço no chip?', ['O comprido, com 2 NOT', 'O curto, só o fio'], 1, 'Isso! Menos peças, mais espaço.', 'Qual deles usa menos peças?', { circ: notnot(1), semPensar: true }),
     ] },
     { nome: 'Varie', micro: 'Pão OU pão', ganho: 'Você viu que P + P = P', telas: [
       cant('Agora o pedido é "pão OU pão". Teste!', 1, pao, POP, { ok: 'Gêmeos de novo: P + P = P.' }),
@@ -130,8 +130,8 @@ export const MODULO_DEMORGAN = {
       quebra('NÃO (pão OU suco). Diga do outro jeito.', [['NÃO pão', '~P'], ['e o OU vira...', '·', 'O OU troca: vira E.'], ['NÃO suco', '~S']], ['+', '~S', 'P', '·', '~P'], 'A barra quebrou em duas e o + virou ponto.', { cenario: () => aCena([0, 0], 1, [DM1[0]], BIA) }),
       { tipo: 'conceito', nome: 'DE MORGAN (quebre a barra, troque o sinal)', frase: 'Cada letra leva o <b>seu pedaço da barra</b>, e o sinal troca.', figura: 'x-~(P + S) = ~P · ~S' },
     ] },
-    { nome: 'Faça igual', micro: 'Os dois juntos, não', ganho: 'Você quebrou a barra da AND', telas: [
-      bia('Agora ela só NÃO quer os dois juntos. Faça ela recusar.', nand, DM2, { modo: 'mexer', alvo: (e, s) => s === 0, ok: 'Isso! Ela só recusa pão E suco juntos.' }),
+    { nome: 'Faça igual', micro: 'Pão com suco, não', ganho: 'Você quebrou a barra da AND', telas: [
+      bia('Agora ela só recusa pão E suco. Monte essa bandeja.', nand, DM2, { modo: 'mexer', alvo: (e, s) => s === 0, ok: 'Isso! Ela só recusa pão E suco juntos.' }),
       quebra('NÃO (pão E suco). Diga do outro jeito.', [['NÃO pão', '~P'], ['e o E vira...', '+', 'O E troca: vira OU.'], ['NÃO suco', '~S']], ['~P', '·', 'S', '+', '~S'], 'Quebrou a barra: o ponto virou +.', { cenario: () => aCena([1, 0], 1, [DM2[0]], BIA) }),
       linhaBia(nand, '~P + ~S', [p('~P + ~S', nand, 'NÃO pão OU NÃO suco')], { conta: e => `${1 - e[0]} + ${1 - e[1]}`, porque: e => `Inverta os dois: ${1 - e[0]} + ${1 - e[1]}.`, ok: 'É a mesma tabela da peça NAND, do módulo 4!' }),
     ] },

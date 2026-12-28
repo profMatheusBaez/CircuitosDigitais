@@ -19,7 +19,8 @@ test('a dica fala da primeira luz errada', () => {
 });
 test('as lições usam o painel, e todo alvo é alcançável arrastando', () => {
   const ts = [MODULO_HEX, MODULO_HEXBYTE].flatMap(u => u.fases.flatMap(f => f.telas)).filter(t => t.tipo === 'painel');
-  assert.equal(ts.length, 3);
+  assert.equal(ts.length, 7);
+  for (const t of ts) if (t.lamp) assert.match(t.alvo, /^(00|FF){3}$/); // lâmpada só vale 00 ou FF
   for (const t of ts) if (t.alvo) { assert.match(t.alvo, /^[0-9A-F]{6}$/); for (const p of t.alvo.match(/../g)) assert.equal(ima(parseInt(p, 16)), parseInt(p, 16)); }
   for (const pe of [true, false]) assert.match(desenharPainel(novoPainel(), { pe, clicavel: true }), /mao-fantasma/);
 });

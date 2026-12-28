@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { novaViva, mexerViva, venceuViva, responderViva, avancarViva, dicaViva, desenharViva, tabelaViva, entsDe, linhaDe } from '../dist/circuitos/viva.js';
+import { novaViva, mexerViva, venceuViva, responderViva, esperaViva, andarViva, avancarViva, dicaViva, desenharViva, tabelaViva, entsDe, linhaDe } from '../dist/circuitos/viva.js';
 import { MODULO_TAB3 } from '../dist/circuitos/licoes-tabela.js';
 
 const telas = MODULO_TAB3.fases.flatMap(f => f.telas).filter(t => t.tipo === 'viva');
@@ -13,9 +13,11 @@ test('toda tela viva da lição chega ao fim seguindo a dica ou a regra', () => 
     const st = novaViva(t); let k = 0;
     assert.equal(venceuViva(t, st), false, 'a tela não pode começar vencida');
     while (!venceuViva(t, st)) {
-      assert.ok(k++ < 30, 'a tela não termina');
+      assert.ok(k++ < 60, 'a tela não termina');
       assert.match(desenharViva(t, st, { clicavel: true }), /^<svg/); assert.match(tabelaViva(t, st), /vtab/);
       if (t.modo === 'linha') { assert.ok(t.instr(st.ents) && t.porque(st.ents)); assert.ok(responderViva(t, st, t.f(st.ents))); avancarViva(t, st); }
+      else if (t.modo === 'escrever') { assert.ok(t.porque(st.ents, st)); assert.ok(responderViva(t, st, entsDe(st.linha, t.n)[st.col])); if (st.mostra) avancarViva(t, st); }
+      else if (t.modo === 'descobrir' && !esperaViva(t, st)) andarViva(t, st);
       else mexerViva(t, st, dicaViva(t, st));
     }
     if (t.modo !== 'mexer') assert.equal(st.prontas.size, 2 ** t.n);
@@ -28,10 +30,28 @@ test('resposta errada não preenche a linha', () => {
   assert.equal(st.erro, true); assert.equal(st.prontas.size, antes); assert.equal(st.i, 0);
 });
 
-test('jeito repetido não conta duas vezes', () => {
+test('montar a tabela: linhas de cima para baixo, colunas da esquerda para a direita', () => {
+  const t = telas.find(x => x.modo === 'descobrir'), st = novaViva(t), casas = [];
+  while (!venceuViva(t, st)) {
+    const antes = `${st.linha}${st.col}`;
+    if (esperaViva(t, st)) { mexerViva(t, st, st.col); casas.push(antes); } else { andarViva(t, st); if (st.nova !== null) casas.push(antes); }
+  }
+  assert.deepEqual(casas, Array.from({ length: 32 }, (_, i) => `${i >> 2}${i % 4}`));
+});
+
+test('montar a tabela: coluna fora da vez não muda a cena', () => {
   const t = telas.find(x => x.modo === 'descobrir'), st = novaViva(t);
-  mexerViva(t, st, 2); mexerViva(t, st, 2); mexerViva(t, st, 2);
-  assert.equal(st.prontas.size, 2); assert.equal(st.repetidos, 2);
+  while (!(st.linha === 1 && esperaViva(t, st))) esperaViva(t, st) ? mexerViva(t, st, st.col) : andarViva(t, st);
+  assert.equal(st.col, 0); // na linha 001 só o voto do Caio muda, mas ela começa pela Ana
+  assert.equal(mexerViva(t, st, 2), false); assert.equal(st.erro, true); assert.equal(st.col, 0);
+  for (const k of [0, 1, 2]) assert.equal(mexerViva(t, st, k), true);
+  assert.equal(st.erro, false); assert.deepEqual(st.ents, [0, 0, 1]);
+});
+
+test('as linhas já prontas ficam sempre no começo da tabela, para o aluno continuar para baixo', async () => {
+  for (const arq of ['tabela', 'mux', 'somador', 'simplificar', 'verilog', 'nand', 'tri']) for (const u of Object.values(await import(`../dist/circuitos/licoes-${arq}.js`))) for (const t of (u.fases || []).flatMap(f => f.telas)) {
+    if (t.tipo === 'viva' && t.dadas) assert.deepEqual([...t.dadas], t.dadas.map((_, i) => i), `${u.id}: ${t.ok}`);
+  }
 });
 
 test('telas "traduz": todo símbolo certo está entre as opções', async () => {
@@ -65,4 +85,23 @@ test('telas da calculadora: a solução usada pelo jogador automático vence a t
     const a0 = num(t.a ?? '0'), b0 = num(t.b ?? '0');
     assert.ok(!t.alvo({ a: a0, b: b0, r: a0 + b0, op: t.op ?? 0, mexeu: 0 }), `já começa pronta: ${t.instr}`);
   }
+});
+
+test('NAND, fase 1: o aviso do cinto segue a NAND e as telas chegam ao fim', async () => {
+  const { MODULO_NAND } = await import('../dist/circuitos/licoes-nand.js');
+  const cintos = MODULO_NAND.fases[0].telas.filter(t => t.cena === 'cinto');
+  assert.equal(cintos.length, 2);
+  for (const t of cintos) {
+    assert.deepEqual([0, 1, 2, 3].map(r => t.f(entsDe(r, 2))), [1, 1, 1, 0]);
+    const st = novaViva(t); let k = 0;
+    assert.equal(venceuViva(t, st), false);
+    while (!venceuViva(t, st)) { assert.ok(k++ < 30); assert.match(desenharViva(t, st, { clicavel: true }), /aviso/); if (t.modo === 'descobrir' && !esperaViva(t, st)) andarViva(t, st); else mexerViva(t, st, dicaViva(t, st)); }
+  }
+});
+
+test('NAND e NOR: o N é marcado e, com as mesmas entradas, a saída é sempre a invertida', async () => {
+  const { pedacos } = await import('../dist/circuitos/inversa.js');
+  assert.deepEqual(pedacos('a NAND e a NOR'), [['a ', false], ['N', true], ['AND e a ', false], ['N', true], ['OR', false]]);
+  assert.deepEqual(pedacos('O N é de NOT'), [['O ', false], ['N', true], [' é de NOT', false]]);
+  for (const t of ['XOR', 'NOT', 'ANDNOR', 'NENHUMA', 'NORTE']) assert.deepEqual(pedacos(t), [[t, false]]);
 });

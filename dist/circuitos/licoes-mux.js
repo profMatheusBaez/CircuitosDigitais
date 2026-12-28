@@ -1,4 +1,5 @@
 // Módulo 8: escolher e decodificar (4 blocos de 5 fases).
+import { acende } from './lampadas.js';
 const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...extra });
 const S = (instr, d, extra = {}) => ({ tipo: 'seg', instr, d, ok: `Isso! Esse é o ${d}.`, erro: 'Compare com o número de verdade. Faltou ou sobrou algum risquinho.', ...extra });
 
@@ -48,7 +49,7 @@ export const MODULO_MUX = {
       E('O que acontece com quem não foi escolhido?', ['Desliga', 'Aparece junto', 'Fica de fora'], 2, 'Isso! Continua ligado, mas não passa.', 'Olhe o aparelho que não aparece. Ele desligou?', { cenario: () => ['tv', [1, 1, 1], 1, {}] }),
     ] },
     { nome: 'Varie', micro: 'A tabela do MUX', ganho: 'Você fez a tabela do MUX', telas: [
-      tv('', { modo: 'linha', dadas: [0, 1, 6, 7], conta: e => `controle ${e[2]}`, instr: e => `Controle em ${e[2]}. A tela tem imagem?`, porque: e => `O ${e[2]} escolhe ${e[2] ? 'a antena' : 'o videogame'}. Está ligad${e[2] ? 'a' : 'o'}?`, ok: 'Com 0, a tela copia o videogame. Com 1, copia a antena.' }),
+      tv('', { modo: 'linha', dadas: [0, 1, 2], conta: e => `controle ${e[2]}`, instr: e => `Controle em ${e[2]}. A tela tem imagem?`, porque: e => `O ${e[2]} escolhe ${e[2] ? 'a antena' : 'o videogame'}. Está ligad${e[2] ? 'a' : 'o'}?`, ok: 'Com 0, a tela copia o videogame. Com 1, copia a antena.' }),
       { tipo: 'toque', instr: 'Ponha imagem na tela sem mexer no controle.', circ: muxC(0, 0, 1), alvo: e => e.val.l === 1 && e.val.esc === 1, cenario: naTv, ok: 'O 1 escolhe a antena: era ela que faltava ligar.' },
     ] },
     { nome: 'Sem ajuda', micro: 'Hora do jogo', ganho: 'Você controla o MUX', telas: [
@@ -84,7 +85,7 @@ export const MODULO_DEC = {
       E('Quantas luzes acendem de cada vez?', ['Uma', 'Duas', 'As quatro'], 0, 'Isso! O elevador só está em um andar.', 'O elevador pode estar em dois andares?', { emLinha: true, cenario: () => ['elevador', [], null, { parado: true }] }),
     ] },
     { nome: 'Sem ajuda', micro: 'De cabeça', ganho: 'Você decodifica de cabeça', telas: [
-      E('Quais bits levam ao andar 1?', ['01', '10', '11'], 0, 'Isso! 01 = 1.', 'O da esquerda vale 2. O da direita vale 1.', { emLinha: true, cenario: ({ visto }) => ['elevador', [], 1, { andar: visto ? 1 : 0 }] }),
+      acende(2, 1, 'Leve o elevador ao andar 1: acenda os bits.', 'Isso! 01 = 1.', 'O da esquerda vale 2. O da direita vale 1.', { soma: false, cenario: ({ visto }) => ['elevador', [], 1, { andar: visto ? 1 : 0 }] }),
       { tipo: 'toque', instr: 'Desça para o térreo (andar 0).', circ: decC(1, 1), alvo: e => so(e, 'l0'), cenario: noElevador, ok: '00: térreo!' },
       E('E num prédio com 3 bits, quantos andares?', ['3', '6', '8'], 2, 'Isso! De 000 a 111: 8 andares.', 'Cada bit a mais dobra: 2, 4...', { emLinha: true, cenario: ({ visto }) => ['elevador', [], null, { andares: visto ? 8 : 4, parado: true }] }),
     ] },
@@ -144,7 +145,7 @@ export const MODULO_CODCOMP = {
     ] },
     { nome: 'Faça igual', micro: 'Outras teclas', ganho: 'Você codificou 3 teclas', telas: [
       { tipo: 'toque', instr: 'Vá ao andar 3.', circ: codC(), alvo: e => e.val.t3 === 1, cenario: teclas, ok: 'A tecla 3 acendeu os dois bits: 11.' },
-      E('A tecla 1 vira qual número?', ['01', '10', '11'], 0, 'Isso! 1 em binário é 01.', 'Qual casa vale 1?', { emLinha: true, cenario: ({ visto }) => ['elevador', [], visto ? 1 : null, { painel: 'teclas', tecla: 1, andar: 0, parado: true }] }),
+      acende(2, 1, 'Alguém pressionou a tecla 1. Acenda o número que sai.', 'Isso! 1 em binário é 01.', 'Qual casa vale 1?', { soma: false, cenario: ({ visto }) => ['elevador', [], visto ? 1 : null, { painel: 'teclas', tecla: 1, andar: 0, parado: true }] }),
     ] },
     { nome: 'Varie', micro: 'Subir ou descer?', ganho: 'Você usou o comparador', telas: [
       { tipo: 'zoom', camadas: [

@@ -3,11 +3,14 @@
 //
 // modos:
 //   'mexer'     → mexe nas entradas até a saída chegar no alvo
-//   'descobrir' → acha todos os jeitos; cada jeito novo vira uma linha da tabela
+//   'descobrir' → monta a tabela em ordem mexendo na cena: linha de cima para baixo, coluna da esquerda para a direita
+//   'escrever'  → escreve as entradas das linhas que faltam, na mesma ordem, com os botões 0 e 1
 //   'linha'     → uma linha por vez: a cena mostra a linha, o aluno diz o que sai
 import { COR, ZONA } from './arte.js';
 import { cenaCaminho, cenaGuarda, cenaCuidado, cenaChip, cenaMemorias, cenaControle } from './cenas-placa.js';
 import { cenaGincana, cenaJornada } from './cenas-gincana.js';
+import { cenaCinto } from './cena-cinto.js';
+import { cenaWifi, cenaFio, cenaFesta, cenaRadio } from './cena-sinal.js';
 import { cenaZap } from './cenas-codigo.js';
 import { cenaQuarto, cenaPorta, cenaRua, cenaBau } from './cenas-estados.js';
 import { cenaCasa, cenaCantina, cenaCofre, cenaCofre4, cenaPlacar, cenaTv, cenaElevador, cenaMicro, cenaDanca, cenaRitmo, cenaOnibus, cenaFoto, cenaGavetas, cenaLetreiro, cenaCatraca, cenaDivisor } from './cenas.js';
@@ -17,32 +20,54 @@ export const linhaDe = ents => ents.reduce((t, v) => t * 2 + v, 0);
 
 export function novaViva(t) {
   const total = 2 ** t.n, dadas = t.dadas || [];
-  const fila = t.modo === 'linha' ? Array.from({ length: total }, (_, r) => r).filter(r => !dadas.includes(r)) : [];
-  const ents = t.modo === 'linha' ? entsDe(fila[0], t.n) : [...(t.inicio || Array(t.n).fill(0))];
-  const prontas = new Set(t.modo === 'linha' ? dadas : t.modo === 'descobrir' ? [linhaDe(ents)] : []);
-  return { ents, fila, i: 0, prontas, nova: null, mostra: false, erro: false, mexeu: 0, repetidos: 0 };
+  const comFila = t.modo === 'linha' || t.modo === 'escrever', fila = comFila ? Array.from({ length: total }, (_, r) => r).filter(r => !dadas.includes(r)) : [];
+  const ents = t.modo === 'linha' ? entsDe(fila[0], t.n) : t.modo === 'escrever' ? Array(t.n).fill(null) : [...(t.inicio || Array(t.n).fill(0))];
+  const prontas = new Set(comFila ? dadas : []);
+  // linha e col: a casa da tabela que está sendo preenchida agora
+  return { ents, fila, i: 0, prontas, nova: null, mostra: false, erro: false, mexeu: 0, linha: t.modo === 'escrever' ? fila[0] : 0, col: 0 };
 }
 export function mexerViva(t, st, k) {
-  st.ents[k] = 1 - st.ents[k]; st.mexeu++;
-  const r = linhaDe(st.ents); st.nova = null;
-  if (t.modo === 'descobrir') { if (st.prontas.has(r)) st.repetidos++; else { st.prontas.add(r); st.nova = r; st.repetidos = 0; } }
+  if (t.modo === 'descobrir') { // só vale mexer na coluna da vez; quem clica rápido não precisa esperar a tabela andar
+    const andando = !esperaViva(t, st); while (!esperaViva(t, st) && !venceuViva(t, st)) andarViva(t, st);
+    if (venceuViva(t, st)) return false;
+    if (k !== st.col) { if (!andando) st.erro = true; return false; }
+  }
+  st.mexeu++; st.erro = false;
+  if (t.modo === 'descobrir') st.ents[st.col++] = entsDe(st.linha, t.n)[k]; // a entrada da vez assume o valor que a linha pede, mesmo quando não muda
+  else st.ents[k] = 1 - st.ents[k];
+  return true;
+}
+// 'descobrir': toda linha espera o aluno passar por cada entrada, começando pela da esquerda
+export const esperaViva = (t, st) => st.linha < 2 ** t.n && st.col < t.n;
+// 'descobrir': com as entradas prontas, escreve a saída e depois desce para a próxima linha
+export function andarViva(t, st) {
+  if (st.linha >= 2 ** t.n || esperaViva(t, st)) return;
+  if (!st.prontas.has(st.linha)) { st.prontas.add(st.linha); st.nova = st.linha; }
+  else { st.linha++; st.col = 0; st.nova = null; }
 }
 export const venceuViva = (t, st) => (t.modo === 'mexer' ? t.alvo(st.ents, t.f(st.ents)) : t.modo === 'descobrir' ? st.prontas.size === 2 ** t.n : st.i >= st.fila.length);
 export function responderViva(t, st, v) {
+  if (t.modo === 'escrever') {
+    if (v !== entsDe(st.linha, t.n)[st.col]) { st.erro = true; return false; }
+    st.erro = false; st.ents[st.col++] = v;
+    if (st.col === t.n) { st.mostra = true; st.nova = st.linha; st.prontas.add(st.linha); }
+    return true;
+  }
   if (v !== t.f(st.ents)) { st.erro = true; return false; }
   st.erro = false; st.mostra = true; st.nova = st.fila[st.i]; st.prontas.add(st.nova);
   return true;
 }
 export function avancarViva(t, st) {
   st.i++; st.nova = null;
-  if (st.i < st.fila.length) { st.mostra = false; st.ents = entsDe(st.fila[st.i], t.n); }
+  if (st.i < st.fila.length) { st.mostra = false; st.linha = st.fila[st.i]; st.col = 0; st.ents = t.modo === 'escrever' ? Array(t.n).fill(null) : entsDe(st.fila[st.i], t.n); }
 }
-// qual entrada mexer para chegar mais rápido num jeito que ainda falta
+// qual entrada mexer agora: a coluna da vez na tabela, ou o caminho mais curto até o alvo
 export function dicaViva(t, st) {
+  if (t.modo === 'descobrir') return esperaViva(t, st) ? st.col : null;
   const ini = linhaDe(st.ents), fila = [[ini, null]], vistos = new Set([ini]);
   while (fila.length) {
     const [r, k0] = fila.shift();
-    if (k0 !== null && (t.modo === 'mexer' ? t.alvo(entsDe(r, t.n), t.f(entsDe(r, t.n))) : !st.prontas.has(r))) return k0;
+    if (k0 !== null && t.alvo(entsDe(r, t.n), t.f(entsDe(r, t.n)))) return k0;
     for (let k = 0; k < t.n; k++) { const v = r ^ (1 << (t.n - 1 - k)); if (!vistos.has(v)) { vistos.add(v); fila.push([v, k0 === null ? k : k0]); } }
   }
   return null;
@@ -118,10 +143,10 @@ export function cenaAlarme(ents, sai, op = {}) {
   return c;
 }
 
-const CENA = { cinema: cenaCinema, alarme: cenaAlarme, casa: cenaCasa, cantina: cenaCantina, cofre: cenaCofre, cofre4: cenaCofre4, placar: cenaPlacar, tv: cenaTv, elevador: cenaElevador, micro: cenaMicro, danca: cenaDanca, ritmo: cenaRitmo, onibus: cenaOnibus, foto: cenaFoto, gavetas: cenaGavetas, letreiro: cenaLetreiro, catraca: cenaCatraca, divisor: cenaDivisor, quarto: cenaQuarto, porta: cenaPorta, rua: cenaRua, bau: cenaBau, caminho: cenaCaminho, guarda: cenaGuarda, cuidado: cenaCuidado, chip: cenaChip, memorias: cenaMemorias, controle: cenaControle, zap: cenaZap, gincana: cenaGincana, jornada: cenaJornada };
+const CENA = { wifi: cenaWifi, fio: cenaFio, festa: cenaFesta, radio: cenaRadio, cinto: cenaCinto, cinema: cenaCinema, alarme: cenaAlarme, casa: cenaCasa, cantina: cenaCantina, cofre: cenaCofre, cofre4: cenaCofre4, placar: cenaPlacar, tv: cenaTv, elevador: cenaElevador, micro: cenaMicro, danca: cenaDanca, ritmo: cenaRitmo, onibus: cenaOnibus, foto: cenaFoto, gavetas: cenaGavetas, letreiro: cenaLetreiro, catraca: cenaCatraca, divisor: cenaDivisor, quarto: cenaQuarto, porta: cenaPorta, rua: cenaRua, bau: cenaBau, caminho: cenaCaminho, guarda: cenaGuarda, cuidado: cenaCuidado, chip: cenaChip, memorias: cenaMemorias, controle: cenaControle, zap: cenaZap, gincana: cenaGincana, jornada: cenaJornada };
 export const desenhaCena = (nome, ents, sai, op) => CENA[nome](ents, sai, op);
 // só a cena, sem a faixa: acompanha circuitos, perguntas e montagens
-export const soCena = (nome, ents, sai, op = {}) => `<svg viewBox="0 0 640 340" class="mcenario" role="img" aria-label="cena"><defs><clipPath id="sclipe"><rect width="640" height="340" rx="24"/></clipPath></defs><g clip-path="url(#sclipe)">${CENA[nome](ents, sai, op)}</g></svg>`;
+export const soCena = (nome, ents, sai, op = {}) => `<svg viewBox="0 0 ${op.cel ? '420 556' : '640 340'}" class="mcenario" role="img" aria-label="cena"><defs><clipPath id="sclipe"><rect width="${op.cel ? 420 : 640}" height="${op.cel ? 556 : 340}" rx="24"/></clipPath></defs><g clip-path="url(#sclipe)">${CENA[nome](ents, sai, op)}</g></svg>`;
 // ~N vira N com barra em cima (no SVG e no HTML)
 export const barraSvg = s => String(s).replace(/~\(([^)]*)\)/g, '<tspan text-decoration="overline">$1</tspan>').replace(/~(\w)/g, '<tspan text-decoration="overline">$1</tspan>');
 export const barraHtml = s => String(s).replace(/~\(([^)]*)\)/g, '<span class="nbar">$1</span>').replace(/~(\w)/g, '<span class="nbar">$1</span>');
@@ -135,21 +160,23 @@ function faixa(t, ents, sai, conta) {
     + cx(290, 182, 'regra', tx(381, conta ? 398 : 410, barraSvg(t.regra), t.regra.replace(/~/g, '').length > 13 ? 18 : 23, '#5b2ea6') + (conta ? tx(381, 432, conta, conta.length > 14 ? 17 : 19, '#5b2ea6') : '')) + seta(475)
     + cx(500, 134, 'saida', chip(567, 394, sai) + tx(567, 440, t.rot[t.n], 17));
 }
-// onde a mão-guia aponta em cada cena (por cima de tudo)
-const MAO = { cinema: [[104, 292], [294, 292], [484, 292]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
+// onde a mão-guia aponta em cada cena (por cima de tudo); no cinema, no peito de cada amigo (pedido do Matheus)
+const MAO = { radio: [[166, 220], [474, 220]], cinto: [[74, 236], [566, 236]], cinema: [[106, 238], [296, 238], [486, 238]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
 // na cantina as cestas mudam de lugar conforme a quantidade
 const maoCantina = (n, k) => [164 - (n - 1) * (n > 2 ? 100 : 128) / 2 + k * (n > 2 ? 100 : 128), 214];
 export function desenharViva(t, st, op = {}) {
-  const esconde = t.modo === 'linha' && !st.mostra, sai = esconde ? null : t.f(st.ents), idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
-  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k]}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, st.ents), sai, { ...op, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...(t.cena === 'cantina' ? maoCantina(t.n + (t.cenaOp?.sempre ? 1 : 0), idx) : MAO[t.cena][idx])) : ''}${faixa(t, st.ents, sai, t.conta && t.conta(st.ents))}</svg>`;
+  const esconde = t.modo === 'descobrir' ? !st.prontas.has(st.linha) : t.modo !== 'mexer' && !st.mostra, sai = esconde ? null : t.f(st.ents), ve = t.modo === 'descobrir' && !st.prontas.has(st.linha) ? st.ents.map((v, k) => (k < st.col ? v : null)) : st.ents, idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
+  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k]}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, t.cena === 'cinema' ? ve : st.ents), sai, { ...op, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...(t.cena === 'cantina' ? maoCantina(t.n + (t.cenaOp?.sempre ? 1 : 0), idx) : MAO[t.cena][idx])) : ''}${faixa(t, ve, sai, t.conta && !ve.includes(null) && t.conta(ve))}</svg>`;
 }
 export function tabelaViva(t, st) {
-  const bit = v => `<span class="bmini b${v}">${v}</span>`, atual = linhaDe(st.ents);
+  const bit = v => `<span class="bmini b${v}">${v}</span>`, vaz = '<span class="bmini vaz"></span>', monta = t.modo === 'descobrir' || t.modo === 'escrever', atual = monta ? st.linha : linhaDe(st.ents);
+  // na linha da vez, as casas aparecem uma a uma; a casa da vez brilha (e, ao mexer na cena, mostra que número falta)
+  const casa = (r, v, k) => { if (!monta || st.prontas.has(r) || (r === atual && k < st.col)) return bit(v); return r === atual && k === st.col ? `<span class="bmini vaz vez">${t.modo === 'descobrir' ? v : ''}</span>` : vaz; };
   const linhas = Array.from({ length: 2 ** t.n }, (_, r) => {
-    const sabe = st.prontas.has(r), ver = t.modo === 'linha' || sabe, ents = entsDe(r, t.n);
-    return `<div class="vl${r === atual ? ' agora' : ''}${r === st.nova ? ' nova' : ''}">${t.numeros ? `<i>${r}</i>` : ''}${ents.map(v => (ver ? bit(v) : '<span class="bmini vaz"></span>')).join('')}<b class="vsai">${sabe ? bit(t.f(ents)) : '<span class="bmini vaz">?</span>'}</b></div>`;
+    const sabe = st.prontas.has(r), ents = entsDe(r, t.n);
+    return `<div class="vl${r === atual ? ' agora' : ''}${r === st.nova ? ' nova' : ''}">${t.numeros ? `<i>${r}</i>` : ''}${ents.map((v, k) => casa(r, v, k)).join('')}<b class="vsai">${sabe ? bit(t.f(ents)) : '<span class="bmini vaz">?</span>'}</b></div>`;
   });
-  return `<div class="vtab"><div class="vl vcab">${t.numeros ? '<i></i>' : ''}${t.rot.map((x, k) => `<span class="${k === t.n ? 'vsai' : ''}">${x}</span>`).join('')}</div>${linhas.join('')}</div>`;
+  return `<div class="vtab rumo"><i class="vrumo vbaixo"></i>${monta ? '<i class="vrumo vdir"></i>' : ''}<div class="vl vcab">${t.numeros ? '<i></i>' : ''}${t.rot.map((x, k) => `<span class="${k === t.n ? 'vsai' : ''}">${x}</span>`).join('')}</div>${linhas.join('')}</div>`;
 }
 
 // ---------- figuras paradas ----------
@@ -168,7 +195,9 @@ export function figViva(nome) {
   if (!tb) return null;
   const x0 = tb[1] === 'conta' ? 84 : 40, anda = tb[1] !== 'erro';
   let c = `<rect width="400" height="372" rx="22" fill="#fff" stroke="#d6e2ee" stroke-width="3"/>${['Ana', 'Bia', 'Caio', 'vão?'].map((r, k) => tx(x0 + 28 + k * 72 + (k === 3 ? 24 : 0), 34, r, 18, k === 3 ? '#148a32' : '#2f80ed')).join('')}`;
-  if (anda) c += `<rect x="${x0 - 32 - (x0 > 40 ? 24 : 0)}" y="44" width="${x0 > 40 ? 372 : 356}" height="38" rx="10" fill="#fff3c4" stroke="#ffcc13" stroke-width="3"><animate attributeName="y" calcMode="discrete" dur="8s" repeatCount="indefinite" values="${Array.from({ length: 8 }, (_, r) => 44 + r * 40).join(';')}"/></rect>`;
+  if (anda) c += `<rect x="${x0 - 32 - (x0 > 40 ? 24 : 0)}" y="44" width="${x0 > 40 ? 372 : 356}" height="38" rx="10" fill="#fff3c4" stroke="#ffcc13" stroke-width="3"><animate attributeName="y" calcMode="discrete" dur="${tb[1] === 'conta' ? 16 : 8}s" repeatCount="indefinite" values="${Array.from({ length: 8 }, (_, r) => 44 + r * 40).join(';')}"/></rect>`;
+  // na contagem, um contorno passa casa por casa: da esquerda para a direita, de cima para baixo
+  const casas = Array.from({ length: 32 }, (_, i) => [x0 + 8 + (i % 4) * 72 + (i % 4 === 3 ? 24 : 0), 43 + (i >> 2) * 40]), contorno = tb[1] !== 'conta' ? '' : `<rect width="40" height="40" rx="11" fill="none" stroke="#e2467f" stroke-width="5">${['x', 'y'].map((a, j) => `<animate attributeName="${a}" calcMode="discrete" dur="16s" repeatCount="indefinite" values="${casas.map(q => q[j]).join(';')}"/>`).join('')}</rect>`;
   for (let r = 0; r < 8; r++) { const e = entsDe(r, 3), y = 63 + r * 40; if (x0 > 40) c += tx(52, y + 8, r, 24, '#d97a00'); c += e.map((b, k) => chip(x0 + 28 + k * 72, y, b, 32)).join('') + chip(x0 + 28 + 240, y, tb[1] === 'erro' && r === 5 ? 0 : VOTO(e), 32); }
-  return `<svg viewBox="0 0 400 372" class="vfig vfigtab" role="img" aria-label="tabela verdade da votação">${c}</svg>`;
+  return `<svg viewBox="0 0 400 372" class="vfig vfigtab" role="img" aria-label="tabela verdade da votação">${c}${contorno}</svg>`;
 }

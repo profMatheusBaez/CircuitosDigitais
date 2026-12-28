@@ -10,7 +10,7 @@
 .encaixa .pmsg{min-width:0}.encaixa .pmsg b{font-size:calc(clamp(24px,2vw,38px)*var(--m,1))}.encaixa .pmsg span:not(.pselo){font-size:calc(clamp(19px,1.6vw,31px)*var(--m,1));line-height:1.2}
 /* respostas */
 .encaixa .medindo,.encaixa .medindo *{white-space:nowrap}.encaixa .medindo{display:flex;width:max-content;position:absolute;flex-wrap:nowrap}.encaixa .medindo>*{flex:none}
-.encaixa .estreito{white-space:normal!important;width:min-content;display:block}
+.encaixa .medindo .estreito :is(x-nome,x-n){white-space:inherit}.encaixa .estreito{white-space:normal!important;width:min-content;display:block}
 .encaixa .pop,.encaixa .pop.sn,.encaixa .pop.pcolbt,.encaixa .vbt,.encaixa .tdbt,.encaixa .cpal,.encaixa .fbt,.encaixa .pcop{box-sizing:border-box;min-width:0;min-height:0;width:auto;height:auto;font-size:var(--f);line-height:1.2;padding:var(--p,10px);border-radius:min(28px,calc(var(--p,10px)*1.6));display:flex;align-items:center;justify-content:center}
 .encaixa .pop{gap:8px}.encaixa .pop b{text-align:center}.encaixa .pop .expr{font-size:1em}
 .encaixa .pop .bmini{width:1.45em;height:1.45em;font-size:1em;border-radius:.3em}.encaixa .vbt{gap:.4em}.encaixa .vbt .bmini{width:1.4em;height:1.4em;font-size:1em;border-radius:.3em}
@@ -20,7 +20,7 @@
 .encaixa .pfalta .pop.pcolbt[data-x]{flex-direction:column;gap:.2em;min-height:0;padding:var(--p,10px)}.encaixa .pfalta .mfluz{width:1.5em;height:1.5em;flex:none}
 /* blocos, na medida de referência */
 .encaixa .ptab{border-spacing:14px 10px;font-size:30px}.encaixa .ptab th{font-size:26px}.encaixa .ptab .bmini{width:74px;height:74px;font-size:42px;border-radius:16px}.encaixa .ptab .tcel{width:96px;height:80px;font-size:40px}.encaixa .ptab .tcel .bmini{width:64px;height:64px;font-size:36px}
-.encaixa .vtab{flex-direction:column;gap:5px;padding:12px 16px}.encaixa .vl{flex-direction:row;gap:14px;padding:3px 8px;border-width:3px}.encaixa .vl .bmini{width:62px;height:46px;font-size:28px;border-radius:10px}.encaixa .vcab span{width:62px;height:auto;line-height:1.2;font-size:19px}.encaixa .vsai{margin:0 0 0 18px;width:78px!important}
+.encaixa .vtab{flex-direction:column;gap:5px;padding:12px 16px}.encaixa .vtab.rumo{padding-left:46px}.encaixa .vtab.rumo:has(.vdir){padding-top:32px}.encaixa .vl{flex-direction:row;gap:14px;padding:3px 8px;border-width:3px}.encaixa .vl .bmini{width:62px;height:46px;font-size:28px;border-radius:10px}.encaixa .vcab span{width:62px;height:auto;line-height:1.2;font-size:19px}.encaixa .vsai{margin:0 0 0 18px;width:78px!important}
 .encaixa .pcbalao{width:370px;box-sizing:border-box;padding:34px 18px 20px;gap:8px;font-size:25px;min-height:170px;justify-content:center}.encaixa .pcbalao .pcbtag{font-size:19px;top:-17px}
 .encaixa .tdfrase{flex-wrap:nowrap;gap:14px}.encaixa .tdpeca{padding:14px 18px;gap:10px;min-width:80px}.encaixa .tdpeca span{font-size:30px;white-space:nowrap}.encaixa .tdpeca b{min-width:64px;height:64px;font-size:40px}
 .encaixa .pqm{min-width:260px;padding:14px 20px;gap:12px;grid-auto-flow:row}.encaixa .pqm h3{display:block;font-size:20px}.encaixa .qm{grid-template-columns:30px auto;gap:4px 10px}.encaixa .qm>b{font-size:32px}.encaixa .qmv{gap:6px;min-height:36px}.encaixa .qmv i{width:36px;height:36px;font-size:21px;border-radius:9px}.encaixa .qm strong{font-size:21px;min-height:26px}
