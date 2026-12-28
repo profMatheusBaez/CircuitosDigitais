@@ -10,7 +10,7 @@
 .encaixa .pmsg{min-width:0}.encaixa .pmsg b{font-size:calc(clamp(24px,2vw,38px)*var(--m,1))}.encaixa .pmsg span:not(.pselo){font-size:calc(clamp(19px,1.6vw,31px)*var(--m,1));line-height:1.2}
 /* respostas */
 .encaixa .medindo,.encaixa .medindo *{white-space:nowrap}.encaixa .medindo{display:flex;width:max-content;position:absolute;flex-wrap:nowrap}.encaixa .medindo>*{flex:none}
-.encaixa .estreito{white-space:normal!important;width:min-content;display:block}
+.encaixa .medindo .estreito :is(x-nome,x-n){white-space:inherit}.encaixa .estreito{white-space:normal!important;width:min-content;display:block}
 .encaixa .pop,.encaixa .pop.sn,.encaixa .pop.pcolbt,.encaixa .vbt,.encaixa .tdbt,.encaixa .cpal,.encaixa .fbt,.encaixa .pcop{box-sizing:border-box;min-width:0;min-height:0;width:auto;height:auto;font-size:var(--f);line-height:1.2;padding:var(--p,10px);border-radius:min(28px,calc(var(--p,10px)*1.6));display:flex;align-items:center;justify-content:center}
 .encaixa .pop{gap:8px}.encaixa .pop b{text-align:center}.encaixa .pop .expr{font-size:1em}
 .encaixa .pop .bmini{width:1.45em;height:1.45em;font-size:1em;border-radius:.3em}.encaixa .vbt{gap:.4em}.encaixa .vbt .bmini{width:1.4em;height:1.4em;font-size:1em;border-radius:.3em}

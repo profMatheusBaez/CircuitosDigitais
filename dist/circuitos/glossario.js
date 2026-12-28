@@ -27,7 +27,7 @@ export const GLOSSARIO = {
   and: { nome: 'Porta AND (E)', def: 'Recebe dois bits e só devolve 1 quando os DOIS valem 1. Símbolo: parece a letra D.' },
   or: { nome: 'Porta OR (OU)', def: 'Recebe dois bits e devolve 1 quando PELO MENOS UM vale 1. Símbolo: um escudo deitado.' },
   xor: { nome: 'Porta XOR (OU exclusivo)', def: 'Recebe dois bits e devolve 1 quando eles são DIFERENTES. Símbolo: igual ao OR com uma curva extra atrás.' },
-  nand: { nome: 'Porta NAND', def: 'O contrário da AND: só devolve 0 quando os dois bits valem 1.' },
+  nand: { nome: 'Porta NAND', def: 'A AND com a SAÍDA invertida: só devolve 0 quando os dois bits valem 1. A bolinha vermelha na saída é o que inverte.' },
   nor: { nome: 'Porta NOR', def: 'O contrário da OR: só devolve 1 quando os dois bits valem 0.' },
   ff: { nome: 'Memória (flip-flop)', def: 'Guarda 1 bit. Fica na zona da REGRA. Só copia o bit que chega quando bate um pulso de clock. O número no meio é o que ela guarda agora.' },
   clock: { nome: 'Clock', def: 'Um sinal que liga e desliga sem parar, sempre no mesmo ritmo. Ele marca o passo do circuito, como um tambor.' },
