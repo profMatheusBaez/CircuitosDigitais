@@ -9,24 +9,23 @@ html[data-tema=noturno]{color-scheme:dark;
   --cartao:#18263c;--linha:#33496a}
 [data-tema=noturno] body.micro{background:linear-gradient(160deg,#101c2f,#0c1522);background-color:#0e1828;color:var(--txt)}
 /* textos */
-[data-tema=noturno] :is(.mmarca,.mvoltar,.mplacar>span b,.phist b,.pop,.ptab,.pcop,.cpal,.vbt,.tdpeca span,.qm>b,.pcodsimb span){color:var(--txt)}
-[data-tema=noturno] :is(.msom,.mhero p,.mmod p,.mmeta,.mcab p,.munid.outras p,.noinfo small,.phist p,.pdica,.ptab th,.pcodleg,.pqm h3){color:var(--txt2)}
+[data-tema=noturno] :is(.mmarca,.mvoltar,.mplacar>span b,.phist b,.pop,.pcop,.cpal,.vbt,.tdpeca span,.qm>b,.pcodsimb span){color:var(--txt)}
+[data-tema=noturno] :is(.msom,.mhero p,.mmod p,.mmeta,.mcab p,.munid.outras p,.noinfo small,.phist p,.pdica,.pcodleg,.pqm h3){color:var(--txt2)}
 [data-tema=noturno] :is(.mmarca em,.mhero small,.munid h2 span,.munid.outras a,.pfase,.vconta){color:var(--teal)}
 [data-tema=noturno] .pfechar{color:#8ea5c2}
 [data-tema=noturno] .mrot{fill:var(--txt2)}[data-tema=noturno] .mpergunta{fill:#4cc870}
 [data-tema=noturno] .c0{color:#7ea6ff}[data-tema=noturno] .c1{color:#ff9d2e}[data-tema=noturno] .cnot{color:#f07aa6}
 /* cartões e botões */
-[data-tema=noturno] :is(.mvoltar,.msom,.mplacar>span,.mmod,.munid,.pcartao,.pop,.tcel,.vtab,.vbt,.tdpeca,.pqm,.pcop,.cpal,.pcodsimb div,.pstats div){background:var(--cartao)}
+[data-tema=noturno] :is(.mvoltar,.msom,.mplacar>span,.mmod,.munid,.pcartao,.pop,.vtab,.vbt,.tdpeca,.pqm,.pcop,.cpal,.pcodsimb div,.pstats div){background:var(--cartao)}
 [data-tema=noturno] :is(.mvoltar,.msom,.mplacar>span,.mmod,.munid){border-color:var(--borda)}
 [data-tema=noturno] :is(.mvoltar,.msom):hover{background:var(--hover)}
 [data-tema=noturno] :is(.mmod,.munid){box-shadow:0 10px 30px #0006}[data-tema=noturno] .mmod:hover{box-shadow:0 16px 36px #0008}
 [data-tema=noturno] :is(.pcartao,.pop,.vbt){border-color:var(--linha);box-shadow:0 7px 0 #0a1220}
 [data-tema=noturno] :is(.vtab,.tdpeca,.pqm){border-color:var(--linha)}
 [data-tema=noturno] :is(.mviva,.mcenario){box-shadow:0 7px 0 #0a1220}
-[data-tema=noturno] :is(.pop,.vbt,.pcop,.tcel):not(:disabled):hover{background:#1f3150}[data-tema=noturno] .pop:hover{border-color:#3d8f9b}
+[data-tema=noturno] :is(.pop,.vbt,.pcop):not(:disabled):hover{background:#1f3150}[data-tema=noturno] .pop:hover{border-color:#3d8f9b}
 [data-tema=noturno] .pop.sel{border-color:#2cc0cf;box-shadow:0 7px 0 #0f7f8c;background:#143a48}
 [data-tema=noturno] .pcop{border-color:var(--linha);box-shadow:0 5px 0 #0a1220}[data-tema=noturno] .pcop.sel{border-color:#5b9df5;background:#1c3557;box-shadow:0 5px 0 #2f80ed}
-[data-tema=noturno] .tcel{box-shadow:0 4px 0 #0a1220}
 [data-tema=noturno] .tdbt{background:#241d3d;color:#cdb2f7;box-shadow:0 6px 0 #120e20}[data-tema=noturno] .tdbt:not(:disabled):hover{background:#2e2550}
 [data-tema=noturno] .cpal.limpa{color:#f07aa6}[data-tema=noturno] .cpal.proxima{background:#3b2a17}
 [data-tema=noturno] .k{background:#22344f;border-color:#4a6489;box-shadow:0 3px 0 #4a6489;color:var(--txt)}
@@ -49,7 +48,7 @@ html[data-tema=noturno]{color-scheme:dark;
 [data-tema=noturno] .pcolbt .pcvai{color:#ff9d2e}[data-tema=noturno] .pcolbt i.bd{background:#3a5a8c}
 [data-tema=noturno] :is(.vl.agora,.tdpeca.agora){background:#453a17;border-color:#ffcc13}
 [data-tema=noturno] .vl .bmini.vaz,[data-tema=noturno] .tdpeca b{background:#13203a;border-color:#4a6489;color:#4cc870}
-[data-tema=noturno] :is(.vl .bmini.vez,.ptab tr.vez .tcel){background:#6b5410;border-color:#ffcc13;color:#ffe9a8}
+[data-tema=noturno] :is(.vl .bmini.vez){background:#6b5410;border-color:#ffcc13;color:#ffe9a8}
 [data-tema=noturno] .tdpeca.pronta b{background:#33265a;color:#cdb2f7}
 [data-tema=noturno] .vcab span{color:#7db4ff}[data-tema=noturno] :is(.vcab .vsai,.qm strong,.qm.fica>b){color:#4cc870}[data-tema=noturno] .vl i{color:#ff9d2e}
 /* código */
@@ -58,8 +57,6 @@ html[data-tema=noturno]{color-scheme:dark;
 [data-tema=noturno] .pcodnota{color:#a9bdd6;border-color:#3a5378}[data-tema=noturno] .pcodnota.tem{background:#453a17;border-color:#ff8a00;color:var(--txt)}
 /* as ilustrações continuam coloridas, só um pouco menos brilhantes */
 [data-tema=noturno] :is(.mviva,.mcenario){filter:brightness(.9)}
-[data-tema=noturno] :is(.tcel,.ptab th:last-child){color:color-mix(in srgb,var(--c) 60%,#fff)}[data-tema=noturno] .tcel{border-color:color-mix(in srgb,var(--c) 75%,#fff)}
-
 /* subtração: a conta de cada botão */
 :root[data-tema=noturno] .pfalta .pfconta{color:#c9a8ff}
 /* pensar com a porta */

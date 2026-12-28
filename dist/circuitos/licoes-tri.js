@@ -42,7 +42,7 @@ export const MODULO_TRI = {
       { tipo: 'conceito', nome: 'Z NÃO É ZERO', frase: 'O <b>0</b> é um recado. O <b>Z</b> é ninguém falando.', figura: 'zero-z' },
       { tipo: 'toque', instr: 'Mande um 0 de verdade pelo fio.', circ: uma(1, 0), mao: null, alvo: e => e.val.l === 0, ok: 'Recado 0 com falar em 1: o 0 passou.' },
       E('Recado em 1, falar em 0. O que aparece no fio?', ['1', '0', 'Z'], 2, 'Isso! A peça está fora do fio.', 'Olhe o "falar". Em 0, o recado não passa.', { emLinha: true, circ: uma(1, 0), esconde: 'l', revela: true }),
-      { tipo: 'tabela', n: 2, porta: 'tri', f: e => (e[0] ? e[1] : 'Z'), ciclo: [1, 0, 'Z'], rot: ['falar', 'recado', 'fio'], dadas: [0], instr: 'Complete a tabela. Agora existe o Z!', figura: 'sim-tri', ok: 'Falar em 0 dá sempre Z. Falar em 1 copia o recado.', erro: 'Falar em 0: Z. Falar em 1: igual ao recado.' },
+      { tipo: 'tabela', n: 2, porta: 'tri', f: e => (e[0] ? e[1] : 'Z'), rot: ['falar', 'recado', 'fio'], dadas: [0], instr: 'Complete a tabela. Agora existe o Z!', ok: 'Falar em 0 dá sempre Z. Falar em 1 copia o recado.', erro: 'Falar em 0: Z. Falar em 1: igual ao recado.' },
     ] },
     { nome: 'Sem ajuda', micro: 'Duas peças no mesmo fio', ganho: 'Você dividiu um fio sem chiado', telas: [
       { tipo: 'toque', instr: 'Ponha o recado da Ana no canal.', circ: duas(0, 0), mao: null, alvo: e => e.val.fa === 1 && e.val.fb === 0, cenario: doisRadios, ok: 'A Ana mandou 1 e o Caio ficou em Z.' },

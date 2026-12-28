@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { novaViva, mexerViva, venceuViva, responderViva, esperaViva, andarViva, avancarViva, dicaViva, desenharViva, tabelaViva, entsDe, linhaDe } from '../dist/circuitos/viva.js';
+import { novaViva, mexerViva, venceuViva, responderViva, esperaViva, andarViva, avancarViva, chegandoViva, chegarViva, entradasVistas, dicaViva, desenharViva, tabelaViva, entsDe, linhaDe } from '../dist/circuitos/viva.js';
 import { MODULO_TAB3 } from '../dist/circuitos/licoes-tabela.js';
 
 const telas = MODULO_TAB3.fases.flatMap(f => f.telas).filter(t => t.tipo === 'viva');
@@ -15,7 +15,7 @@ test('toda tela viva da lição chega ao fim seguindo a dica ou a regra', () => 
     while (!venceuViva(t, st)) {
       assert.ok(k++ < 60, 'a tela não termina');
       assert.match(desenharViva(t, st, { clicavel: true }), /^<svg/); assert.match(tabelaViva(t, st), /vtab/);
-      if (t.modo === 'linha') { assert.ok(t.instr(st.ents) && t.porque(st.ents)); assert.ok(responderViva(t, st, t.f(st.ents))); avancarViva(t, st); }
+      if (t.modo === 'linha') { while (chegandoViva(t, st)) chegarViva(t, st); assert.ok(t.instr(st.ents) && t.porque(st.ents)); assert.ok(responderViva(t, st, t.f(st.ents))); avancarViva(t, st); }
       else if (t.modo === 'escrever') { assert.ok(t.porque(st.ents, st)); assert.ok(responderViva(t, st, entsDe(st.linha, t.n)[st.col])); if (st.mostra) avancarViva(t, st); }
       else if (t.modo === 'descobrir' && !esperaViva(t, st)) andarViva(t, st);
       else mexerViva(t, st, dicaViva(t, st));
@@ -26,6 +26,7 @@ test('toda tela viva da lição chega ao fim seguindo a dica ou a regra', () => 
 
 test('resposta errada não preenche a linha', () => {
   const t = telas.find(x => x.modo === 'linha'), st = novaViva(t), antes = st.prontas.size;
+  while (chegandoViva(t, st)) chegarViva(t, st);
   assert.equal(responderViva(t, st, 1 - t.f(st.ents)), false);
   assert.equal(st.erro, true); assert.equal(st.prontas.size, antes); assert.equal(st.i, 0);
 });
@@ -48,9 +49,20 @@ test('montar a tabela: coluna fora da vez não muda a cena', () => {
   assert.equal(st.erro, false); assert.deepEqual(st.ents, [0, 0, 1]);
 });
 
+test('modo linha: as entradas chegam uma a uma, da esquerda para a direita, e só depois o aluno responde', () => {
+  const t = { modo: 'linha', n: 2, f: e => e[0] & e[1], dadas: [0], rot: ['A', 'B', 'sai'], cena: 'cinema' }, st = novaViva(t);
+  assert.deepEqual(entradasVistas(t, st), [null, null]);
+  assert.equal(responderViva(t, st, 0), false); assert.equal(st.erro, false); assert.equal(st.mostra, false); // cedo demais não conta como erro
+  chegarViva(t, st); assert.deepEqual(entradasVistas(t, st), [0, null]); assert.equal(st.chegou, 0);
+  chegarViva(t, st); assert.deepEqual(entradasVistas(t, st), [0, 1]); assert.equal(st.chegou, 1);
+  assert.ok(!/vsai"><span class="bmini b/.test(tabelaViva(t, st).split('agora')[1].split('class="vl')[0])); // a resposta não aparece antes da hora
+  assert.equal(responderViva(t, st, 0), true); assert.equal(st.mostra, true); assert.equal(st.chegou, 2);
+  avancarViva(t, st); assert.equal(st.linha, 2); assert.deepEqual(entradasVistas(t, st), [null, null]);
+});
+
 test('as linhas já prontas ficam sempre no começo da tabela, para o aluno continuar para baixo', async () => {
-  for (const arq of ['tabela', 'mux', 'somador', 'simplificar', 'verilog', 'nand', 'tri']) for (const u of Object.values(await import(`../dist/circuitos/licoes-${arq}.js`))) for (const t of (u.fases || []).flatMap(f => f.telas)) {
-    if (t.tipo === 'viva' && t.dadas) assert.deepEqual([...t.dadas], t.dadas.map((_, i) => i), `${u.id}: ${t.ok}`);
+  for (const arq of ['tabela', 'mux', 'somador', 'simplificar', 'verilog', 'nand', 'nand2', 'portas', 'buffer', 'tri']) for (const u of Object.values(await import(`../dist/circuitos/licoes-${arq}.js`))) for (const t of (u.fases || []).flatMap(f => f.telas)) {
+    if (['viva', 'tabela'].includes(t.tipo) && t.dadas) assert.deepEqual([...t.dadas], t.dadas.map((_, i) => i), `${u.id}: ${t.ok}`);
   }
 });
 

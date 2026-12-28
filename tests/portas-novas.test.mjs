@@ -19,7 +19,6 @@ test('tabela do BUFFER repete a entrada e a da NOT inverte', () => {
 test('tabela da Tri-state: falar em 0 dá Z, falar em 1 copia o recado', () => {
   const t = telas(MODULO_TRI).find(x => x.tipo === 'tabela');
   assert.deepEqual([[0, 0], [0, 1], [1, 0], [1, 1]].map(t.f), ['Z', 'Z', 0, 1]);
-  for (const v of ['Z', 0, 1]) assert.ok(t.ciclo.includes(v), 'o aluno precisa conseguir marcar ' + v);
 });
 
 test('os fios pedidos usam peças que existem e ainda não estão ligados', () => {

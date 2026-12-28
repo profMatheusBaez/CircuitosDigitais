@@ -100,12 +100,12 @@ export function melhor(cxs, W, H, arr = arranjosDe(cxs.map(c => c.nome))) {
 }
 
 // ---------- tela ----------
-const BLOCOS = '.ptab,.vtab,.pqm,.pcbalao,.tdfrase,.pcod,.pcodsimb,.pcodfig', RESPOSTAS = '.pops,.pcpupal,.vops,.tdops,.fbts,.pcodops', TEXTOS = '.phist,.pcodnota';
+const BLOCOS = '.vtab,.pqm,.pcbalao,.tdfrase,.pcod,.pcodsimb,.pcodfig', RESPOSTAS = '.pops,.pcpupal,.vops,.tdops,.fbts,.pcodops', TEXTOS = '.phist,.pcodnota';
 const px = v => `${Math.round(v * 10) / 10}px`;
 const poe = (el, r) => Object.assign(el.style, { position: 'absolute', left: px(r.x), top: px(r.y), margin: 0, minWidth: 0, minHeight: 0, maxWidth: 'none', maxHeight: 'none', flex: 'none' });
 let memo = null, ultimo = null;
 // quem merece mais espaço em cada tipo: o lugar onde o aluno age ganha, o que é só modelo ou apoio cede
-const FOCO = [['.pcod.clicavel', 1.35], ['.m-lacuna .pcod', 1.1], ['.m-linha .mcodsim,.m-linha .cfig>svg', 0.72], ['.mseg', 1.3], ['.msegfig', 0.75], ['.ptab', 1.35], ['.tabela .fporta', 0.75], ['.comfig .pmini>.mcirc', 1.4]];
+const FOCO = [['.pcod.clicavel', 1.35], ['.m-lacuna .pcod', 1.1], ['.m-linha .mcodsim,.m-linha .cfig>svg', 0.72], ['.mseg', 1.3], ['.msegfig', 0.75], ['.comfig .pmini>.mcirc', 1.4]];
 const focoDe = el => FOCO.reduce((k, [s, v]) => (el.matches(s) ? v : k), 1);
 
 // tira a margem vazia em volta dos desenhos das respostas (todas com o mesmo recorte, para continuarem comparáveis)
@@ -200,7 +200,7 @@ export function encaixar(app, chave) {
   if (c3) { const leg = c3.querySelector('.c3leg'), R = cel ? 1 / 1.08 : 900 / 400; c3.style.width = px(Math.min(W, Math.max(280, (H - leg.offsetHeight - 14) * R))); return; }
   const cartao = palco.querySelector('.pcartao'); let dx = mx, dy = my, w = W, pad = 0;
   if (cartao) { cartao.querySelector('.petq')?.parentElement.classList.add('ptexto'); pad = cel ? 16 : Math.min(48, H * 0.06); w = W - 2 * pad - 6; H -= 2 * pad + 16; }
-  palco.classList.toggle('tabela', !!palco.querySelector('.ptab')); palco.classList.toggle('comfig', !!palco.querySelector('.popfig'));
+  palco.classList.toggle('comfig', !!palco.querySelector('.popfig'));
   const els = acharCaixas(cartao || palco); if (!els.length) return;
   const cxs = els.map(caixaDe);
   if (cel && memo && memo.chave === chave && memo.H) H = Math.max(H, memo.H * 0.78); // a mensagem de resposta ocupa mais espaço no celular, mas não espreme a tela
