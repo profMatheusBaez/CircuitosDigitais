@@ -137,8 +137,8 @@ function faixa(t, ents, sai, conta) {
     + cx(290, 182, 'regra', tx(381, conta ? 398 : 410, barraSvg(t.regra), t.regra.replace(/~/g, '').length > 13 ? 18 : 23, '#5b2ea6') + (conta ? tx(381, 432, conta, conta.length > 14 ? 17 : 19, '#5b2ea6') : '')) + seta(475)
     + cx(500, 134, 'saida', chip(567, 394, sai) + tx(567, 440, t.rot[t.n], 17));
 }
-// onde a mão-guia aponta em cada cena (por cima de tudo)
-const MAO = { radio: [[166, 220], [474, 220]], cinto: [[74, 236], [566, 236]], cinema: [[104, 292], [294, 292], [484, 292]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
+// onde a mão-guia aponta em cada cena (por cima de tudo); quando se clica numa pessoa, é sempre no rosto
+const MAO = { radio: [[166, 220], [474, 220]], cinto: [[74, 236], [566, 236]], cinema: [[116, 172], [306, 172], [496, 172]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
 // na cantina as cestas mudam de lugar conforme a quantidade
 const maoCantina = (n, k) => [164 - (n - 1) * (n > 2 ? 100 : 128) / 2 + k * (n > 2 ? 100 : 128), 214];
 export function desenharViva(t, st, op = {}) {
