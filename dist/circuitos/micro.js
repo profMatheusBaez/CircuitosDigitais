@@ -18,7 +18,7 @@ import { MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA } from './lic
 import { MODULO_FREQ, MODULO_SR, MODULO_ENRST } from './licoes-tempo2.js';
 import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mux.js';
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
-import { novaViva, mexerViva, venceuViva, responderViva, esperaViva, andarViva, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
+import { novaViva, mexerViva, venceuViva, responderViva, esperaViva, andarViva, chegandoViva, chegarViva, entradasVistas, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
 import { cenaCasa } from './cenas.js';
 import { CAMADAS_CINTO } from './cena-cinto.js';
 import { cenaCarro, cenaCarroCel, ligarCarro, moldura3D, iconePorta, iconeLuz } from './cena-carro.js';
@@ -198,8 +198,14 @@ const naTela = circ => (emPe() && cabeEmPe(circ) ? { ...circ, nos: circ.nos.map(
 const escondido = t => (estado.resp === 'ok' ? '' : t.esconde); // o "?" mostra a resposta depois do acerto
 // plaquinha com o 0 ou 1 que sai de cada peça, em cima do fio ("?" quando a resposta ainda não pode aparecer)
 function plaquinha(x, y, v, s = 1) {
+  if (v === null) v = '?'; // a entrada ainda não chegou
   const cor = v === '?' ? '#fff' : v === 'Z' ? '#7b8896' : v === 'X' ? '#e23b3b' : v ? COR.um : COR.zero;
   return `<g class="bsai" transform="translate(${x},${y}) scale(${s})" pointer-events="none"><rect x="-15" y="-15" width="30" height="30" rx="8" fill="${cor}" stroke="${v === '?' ? '#9fb6cc' : '#fff'}" stroke-width="3"/><text y="8" text-anchor="middle" style="font:900 23px var(--ui);fill:${v === '?' ? '#148a32' : '#fff'}">${v === 'X' ? '!' : v}</text></g>`;
+}
+// na tabela, o nome vem com o 0 ou 1 grande do lado: "A [1]"
+function nomeComBit(n, v, novo) {
+  const w = n.rotulo.length * 13, x = n.x - (w + 44) / 2;
+  return `<text x="${x}" y="${n.y + 72}" class="mrot"${n.rotulo.length > 1 ? ` textLength="${w}" lengthAdjust="spacingAndGlyphs"` : ''}>${n.rotulo}</text><g class="${novo ? 'vchega' : ''}">${plaquinha(x + w + 27, n.y + 66, v, 1.15)}</g>`;
 }
 // "luz = 1"; quando não cabe ao lado da luz pequena, o valor vai para a linha de baixo
 function nomeDaLuz(n, valor, larg) {
@@ -241,15 +247,15 @@ function desenharCirc(original, op = {}) {
   if (op.zona) { const x = { entrada: 10, regra: 310, saida: 610 }[op.zona]; c += `<rect x="${x * zx}" y="10" width="${280 * zx}" height="${350 * zy - 10}" rx="14" class="zdestaque"/>`; }
   for (const f of circ.fios) {
     const [a, b] = f, p = saiDe(circ, a), q = pinos(por(b)).entras[kDe(f)], mx = (p[0] + q[0]) / 2, alvoN = por(b);
-    if (alvoN.tipo === 'tri' && kDe(f) === 1) { const d = Math.sign(q[1] - p[1]) * 16; c += fioArte(`M${p[0]},${p[1]} H${q[0] - 16} Q${q[0]},${p[1]} ${q[0]},${p[1] + d} V${q[1]}`, val[a], 9); continue; } // o pino de "falar" fica embaixo (ou em cima) da peça
-    if ((op.esconde && op.esconde.includes(b)) || espera(a)) { c += `<path d="M${p[0]},${p[1]} C${mx},${p[1]} ${mx},${q[1]} ${q[0]},${q[1]}" fill="none" stroke="#9fb0c2" stroke-width="9" stroke-linecap="round"/>`; continue; } // o fio do "?" não entrega a resposta
+    if (alvoN.tipo === 'tri' && kDe(f) === 1) { const d = Math.sign(q[1] - p[1]) * 16, cam = `M${p[0]},${p[1]} H${q[0] - 16} Q${q[0]},${p[1]} ${q[0]},${p[1] + d} V${q[1]}`; c += val[a] === null ? `<path d="${cam}" fill="none" stroke="#9fb0c2" stroke-width="9" stroke-linecap="round"/>` : fioArte(cam, val[a], 9); continue; } // o pino de "falar" fica embaixo (ou em cima) da peça
+    if ((op.esconde && op.esconde.includes(b)) || espera(a) || val[a] === null) { c += `<path d="M${p[0]},${p[1]} C${mx},${p[1]} ${mx},${q[1]} ${q[0]},${q[1]}" fill="none" stroke="#9fb0c2" stroke-width="9" stroke-linecap="round"/>`; continue; } // o fio do "?" não entrega a resposta
     c += fioArte(`M${p[0]},${p[1]} C${mx},${p[1]} ${mx},${q[1]} ${q[0]},${q[1]}`, val[a.includes && a.includes(':') ? a : refDe(a)[0]], 9);
   }
   for (const n of circ.nos) {
     const s = n.s || 1, esc = (op.esconde && op.esconde.includes(n.id)) || (!!pensa && ['luz', 'visor'].includes(n.tipo) && (op.luzSegredo || circ.fios.some(f => f[1] === n.id && espera(f[0]))));
     if (pensa && pensa[n.id]) { c += pecaPensar(n, pensa[n.id]); continue; }
     if (n.rotulos) n.rotulo = n.rotulos[n.v]; // nome que muda com a posição da chave
-    if (n.tipo === 'chave') { const cl = op.clicavel && !n.fixa; c += `<g class="no-chave${cl ? ' clicavel' : ''}" data-id="${n.id}" tabindex="${cl ? 0 : -1}" role="button" aria-label="Chave em ${n.v}" ${n.fixa ? 'opacity=".6"' : ''}>${em(n.x, n.y, 1.25 * s, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + (n.botao ? `<circle r="40" fill="#c9d6e3"/><circle r="32" cy="${n.v ? 2 : -4}" fill="${n.v ? COR.um : n.cor || '#e2467f'}" stroke="#fff" stroke-width="4"/><text y="${n.v ? 9 : 3}" text-anchor="middle" style="font:900 ${(n.texto || '').length > 2 ? 13 : 20}px var(--ui);fill:#fff">${n.texto || ''}</text>` : chaveArte(n.v)))}</g>` + (n.rotulo ? n.soRotulo || (n.botao && s >= 1) ? `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo}</text>` : (n.pe || n.noCima) && s < 1 ? `<text x="${n.x}" y="${n.y - 46 * s - 9}" text-anchor="middle" class="mrot" style="font-size:19px">${n.rotulo}</text>` : s < 1 ? `<text x="${n.x - 62 * s - 6}" y="${n.y + 7}" text-anchor="end" class="mrot" style="font-size:${Math.min(17, (n.x - 62 * s - 16) / n.rotulo.length / 0.6).toFixed(1)}px">${n.rotulo}</text>` : `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo} = ${n.v}</text>` : ''); }
+    if (n.tipo === 'chave') { const cl = op.clicavel && !n.fixa; c += `<g class="${op.chegou === n.id ? 'vchega ' : ''}${n.v === null ? 'vespera ' : ''}no-chave${cl ? ' clicavel' : ''}" data-id="${n.id}" tabindex="${cl ? 0 : -1}" role="button" aria-label="Chave em ${n.v}" ${n.fixa ? 'opacity=".6"' : ''}>${em(n.x, n.y, 1.25 * s, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + (n.botao ? `<circle r="40" fill="#c9d6e3"/><circle r="32" cy="${n.v ? 2 : -4}" fill="${n.v ? COR.um : n.cor || '#e2467f'}" stroke="#fff" stroke-width="4"/><text y="${n.v ? 9 : 3}" text-anchor="middle" style="font:900 ${(n.texto || '').length > 2 ? 13 : 20}px var(--ui);fill:#fff">${n.texto || ''}</text>` : chaveArte(n.v)))}</g>` + (n.rotulo ? op.nomeComBit ? nomeComBit(n, n.v, op.chegou === n.id) : n.soRotulo || (n.botao && s >= 1) ? `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo}</text>` : (n.pe || n.noCima) && s < 1 ? `<text x="${n.x}" y="${n.y - 46 * s - 9}" text-anchor="middle" class="mrot" style="font-size:19px">${n.rotulo}</text>` : s < 1 ? `<text x="${n.x - 62 * s - 6}" y="${n.y + 7}" text-anchor="end" class="mrot" style="font-size:${Math.min(17, (n.x - 62 * s - 16) / n.rotulo.length / 0.6).toFixed(1)}px">${n.rotulo}</text>` : `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo} = ${n.v ?? '?'}</text>` : ''); }
     else if (n.tipo === 'porta') c += em(n.x, n.y, s, `<rect x="-48" y="-44" width="96" height="88" rx="16" fill="#fff" stroke="${COR[n.porta]}" stroke-width="3"/>` + simboloNoCartao(n.porta) + `<text y="64" text-anchor="middle" class="mrot" style="fill:${COR[n.porta]}">${NOME[n.porta]}</text>`);
     else if (n.tipo === 'display') { const v = val[n.id], pn = pinos(n);
       if (n.caixa) { const acesos = SEG[DIG(v)], cx = n.cx || 395; c += `<rect x="${cx}" y="${n.y - 125}" width="150" height="250" rx="18" fill="#263445" stroke="#52749b" stroke-width="4"/><text x="${cx + 75}" y="${n.y + (n.pe ? -134 : 146)}" text-anchor="middle" class="mrot" style="font-size:15px;fill:#52749b">DECODIFICADOR</text>` + [...'abcdefg'].map((k, i) => { const y = n.y - 105 + i * 34, on = acesos.includes(k); return `<path d="M${cx + 150},${y} H${n.x - 80}" stroke="${on ? '#ff3b3b' : '#9fb6cc'}" stroke-width="${on ? 4 : 2.5}"/><text x="${cx + (n.pe ? 155 : 160)}" y="${y - 5}" style="font:800 13px var(--ui);fill:${on ? '#ff3b3b' : '#9fb6cc'}">${k}</text>`; }).join(''); }
@@ -264,7 +270,7 @@ function desenharCirc(original, op = {}) {
     else if (n.tipo === 'visor') { const v = val[n.id], cor = v === 'Z' ? '#7b8896' : v === 'X' ? '#e23b3b' : v ? COR.um : COR.zero; c += (esc ? `<circle cx="${n.x}" cy="${n.y}" r="40" fill="#fff" stroke="#9fb6cc" stroke-width="3" stroke-dasharray="7 5"/><text x="${n.x}" y="${n.y + 17}" text-anchor="middle" class="mpergunta" style="font-size:48px">?</text>` : `<rect x="${n.x - 44}" y="${n.y - 44}" width="88" height="88" rx="20" fill="${cor}"/><text x="${n.x}" y="${n.y + 19}" text-anchor="middle" style="font:900 54px var(--ui);fill:#fff">${v === 'X' ? '!' : v}</text>`) + `<text x="${n.x}" y="${n.y + 76}" text-anchor="middle" class="mrot">${esc ? n.rotulo : v === 'Z' ? `${n.rotulo} livre` : v === 'X' ? 'conflito!' : `${n.rotulo} = ${v}`}</text>`; }
     else if (n.tipo === 'buffer') c += em(n.x, n.y, s, `<rect x="-48" y="-38" width="96" height="76" rx="16" fill="#fff" stroke="${COR.buffer}" stroke-width="3"/>` + em(1, 0, 1.5, simbolo('buffer', COR.buffer)) + `<text y="58" text-anchor="middle" class="mrot" style="fill:${COR.buffer}">${n.semNome ? 'peça' : 'BUFFER'}</text>`);
     else if (n.tipo === 'not') c += em(n.x, n.y, s, `<rect x="-48" y="-38" width="96" height="76" rx="16" fill="#fff" stroke="${COR.not}" stroke-width="3"/>` + em(-2, 0, 1.5, simbolo('not', COR.not)) + `<text y="58" text-anchor="middle" class="mrot" style="fill:${COR.not}">NOT</text>`);
-    else c += (esc ? `<circle cx="${n.x}" cy="${n.y - 6}" r="${36 * (n.s || 1)}" fill="#fff" stroke="#9fb6cc" stroke-width="3" stroke-dasharray="7 5"/><text x="${n.x}" y="${n.y + 10 * (n.s || 1)}" text-anchor="middle" class="mpergunta" style="font-size:${46 * (n.s || 1)}px">?</text>` : em(n.x, n.y - 4, 1.3 * (n.s || 1), ledArte(val[n.id]))) + nomeDaLuz(n, !esc && temSinal(circ, n.id) ? ` = ${val[n.id]}` : '', 900 * zx);
+    else c += (esc ? `<circle cx="${n.x}" cy="${n.y - 6}" r="${36 * (n.s || 1)}" fill="#fff" stroke="#9fb6cc" stroke-width="3" stroke-dasharray="7 5"/><text x="${n.x}" y="${n.y + 10 * (n.s || 1)}" text-anchor="middle" class="mpergunta" style="font-size:${46 * (n.s || 1)}px">?</text>` : `<g class="${op.chegou === n.id ? 'vchega' : ''}">${em(n.x, n.y - 4, 1.3 * (n.s || 1), ledArte(val[n.id]))}</g>`) + (op.nomeComBit && n.rotulo ? nomeComBit(n, esc ? '?' : val[n.id], op.chegou === n.id) : nomeDaLuz(n, !esc && temSinal(circ, n.id) ? ` = ${val[n.id]}` : '', 900 * zx));
   }
   const ocupado = op.montar ? circ.nos.flatMap(n => pinos(n).entras.map(q => [q[0] - RP, q[1] - RP, q[0] + RP, q[1] + RP])) : [];
   for (const n of circ.nos) ocupado.push(...lugarDe(n));
@@ -1373,7 +1379,6 @@ const FIG = {
   'pino-tri': () => `<svg viewBox="0 0 560 270"><rect x="20" y="16" width="330" height="244" rx="20" fill="#263445"/><text x="185" y="46" text-anchor="middle" style="font:900 20px var(--ui);fill:#cfe2f3">DENTRO DO CHIP</text>${fioArte('M50,106 H140', 1, 8)}<rect x="140" y="62" width="110" height="88" rx="16" fill="#fff" stroke="${COR.tri}" stroke-width="4"/>${em(195, 98, 1.5, simbolo('tri', COR.tri))}<path d="M250,106 H440 M385,106 V218 H76" fill="none" stroke="#d9a53a" stroke-width="10" stroke-linejoin="round"/><path d="M56,218 l26,-15 v30z" fill="#d9a53a"/><text x="195" y="176" text-anchor="middle" style="font:900 19px var(--ui);fill:#fff">TRI-STATE</text><text x="195" y="248" text-anchor="middle" style="font:800 18px var(--ui);fill:#cfe2f3">recebe do pino</text><rect x="420" y="72" width="110" height="68" rx="12" fill="#ffd76b" stroke="#c98a1a" stroke-width="4"/><text x="475" y="114" text-anchor="middle" style="font:900 26px var(--ui);fill:#5a3b00">PINO</text></svg>`,
   quatro: () => `<svg viewBox="0 0 640 320">${quatroRadios()}</svg>`,
   notand: () => `<svg viewBox="0 0 560 200">${em(45, 55, 0.8, bitQ(0))}${fioArte('M72,55 H120', 0, 7)}${em(165, 55, 0.85, notBox)}${fioArte('M205,55 C260,55 260,80 300,80', 1, 7)}${plaquinha(232, 26, 1)}${em(45, 145, 0.8, bitQ(1))}${fioArte('M72,145 C200,145 200,120 300,120', 1, 7)}${plaquinha(284, 80, 1)}${plaquinha(284, 120, 1)}${em(345, 100, 1, portaBox('and'))}${fioArte('M395,100 H450', 1, 7)}${plaquinha(420, 70, 1)}${em(495, 96, 1.1, ledArte(1))}</svg>`,
-  'nand-cinto': () => figPorta('nand').replace('>A</text>', '>Ana</text>').replace('>B</text>', '>Caio</text>'),
   'p-and': () => figPorta('and'), 'p-or': () => figPorta('or'),
   votos: () => `<svg viewBox="0 0 900 380">${CAMADA.votacao()}</svg>`,
   'tres-nand': () => tresFig('nand'), 'tres-nor': () => tresFig('nor'),
@@ -1778,7 +1783,7 @@ function rodape(html, cls = '') { return `<footer class="prod ${cls}">${html}</f
 function botaoP(txt, cls = '', dis = false) { return `<button class="pbt ${cls}" id="pbt" ${dis ? 'disabled' : ''}>${txt}</button>`; }
 
 function tela() {
-  const { f, i } = estado; const t = f.telas[i];
+  const { f, i } = estado; let t = f.telas[i]; if (t && t.tipo === 'tabela') t = tabelaDaPorta(t);
   if (!t) return fimFase();
   estado.t = t; estado.ps = null; if (t.tipo === 'pensar') comecarPensar(t.circ || circPensar(t.porta, ...t.ent));
   estado.resp = null; estado.mexeu = 0; estado.sel = null; estado.dica = false; estado.primeira = true; estado.exp = new Set();
@@ -1788,16 +1793,22 @@ function tela() {
   if (t.tipo === 'pacote') { estado.pk = novoPacote(t.total, t.dez); estado.pk.mao = t.mao; estado.bloqueio = false; }
   estado.lamp = t.bits ? inicioLamp(t) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, hist: [], ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
   if (t.tipo === 'chat') [[600, 'tecla'], [1300, 'tecla'], [1900, 'brilho']].forEach(([ms, som]) => setTimeout(() => { if (estado && estado.t === t && !estado.enviado) tocar(som); }, ms));
-  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); estado.ku = t.tipo === 'mapa' ? (t.modo === 'agrupar' ? t.grupo[0] : [...Array(2 ** t.n).keys()].find(i => !(t.dadas || []).includes(i))) : undefined; if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], fotos: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'traduz') estado.td = { k: 0, erro: false }; if (t.tipo === 'viva') estado.vv = novaViva(t); if (t.tipo === 'falta') estado.fa = novaFalta(t.a, t.b, t.n); if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'cpu') { estado.prog = null; reiniciarCpu(); } if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0, k: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
-  render(); if (t.tipo === 'viva' && t.modo === 'descobrir') andarTabela();
+  estado.kerro = false; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); estado.ku = t.tipo === 'mapa' ? (t.modo === 'agrupar' ? t.grupo[0] : casaDaVez(t)) : undefined; if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], fotos: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'traduz') estado.td = { k: 0, erro: false }; if (t.tipo === 'viva') estado.vv = novaViva(t); if (t.tipo === 'falta') estado.fa = novaFalta(t.a, t.b, t.n); if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'cpu') { estado.prog = null; reiniciarCpu(); } if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0, k: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
+  render(); if (t.tipo === 'viva' && t.modo === 'descobrir') andarTabela(); else chegarEntradas();
 }
-// tabela verdade: 2 ou 3 entradas, linhas na ordem da contagem binária
-const linhasDe = t => Array.from({ length: 2 ** (t.n || 2) }, (_, r) => Array.from({ length: t.n || 2 }, (_, k) => (r >> ((t.n || 2) - 1 - k)) & 1));
+// tabela verdade de uma porta: o circuito acompanha a linha da vez, com o 0 ou 1 de cada entrada e, depois da resposta, da saída
+function tabelaDaPorta(t) {
+  const n = t.n || 2, f = saidaDe(t), rot = t.rot || [...'ABC'.slice(0, n), 'sai'], tri = t.porta === 'tri';
+  const circ = ents => { const c = tri ? circTri(ents[1], ents[0]) : circPensar(t.porta, ents[0], ents[1]); if (t.rot) c.nos.forEach(no => { const k = ['a', 'b', 'l'].indexOf(no.id); if (!tri && k >= 0 && k !== 2 && k < n) no.rotulo = rot[k]; if (!tri && k === 2 && rot[n] !== 'sai') no.rotulo = rot[n]; }); return c; };
+  return { tipo: 'viva', modo: 'linha', n, f, rot, dadas: t.dadas, instr: t.instr, ok: t.ok, porque: () => t.erro, circ: null, circDe: circ, ids: tri ? ['f', 'r', 'l'] : [...'ab'.slice(0, n), 'l'], saidas: tri ? [0, 1, 'Z'] : [0, 1], resp: tri ? { 0: 'Passa 0', 1: 'Passa 1', Z: 'Sai do fio' } : { 0: 'Apaga', 1: 'Acende' } };
+}
+const circTri = (r, f) => ({ nos: [{ id: 'r', tipo: 'chave', x: 150, y: 110, v: r, rotulo: 'recado' }, { id: 'f', tipo: 'chave', x: 150, y: 270, v: f, rotulo: 'falar' }, { id: 't', tipo: 'tri', x: 450, y: 110 }, { id: 'l', tipo: 'visor', x: 750, y: 190, rotulo: 'fio' }], fios: [['r', 't', 0], ['f', 't', 1], ['t', 'l']] });
+// mapa: a primeira casa vazia, da esquerda para a direita e de cima para baixo
+const casaDaVez = (t, kv) => celulasK(t.n).map(k => k.idx).find(i => (kv ? kv[i] === null : !(t.dadas || []).includes(i)));
 const saidaDe = t => t.f || (e => FAZ[t.porta](e[0], e[1]));
 const valK = (t, i) => t.f(Array.from({ length: t.n }, (_, k) => (i >> (t.n - 1 - k)) & 1));
 window.__mapa = () => { const t = estado.t, cel = celulasK(t.n); return t.modo === 'agrupar' ? cel.map((k, r) => (t.grupo.includes(k.idx) ? r : -1)).filter(r => r >= 0) : cel.map((k, r) => [r, valK(t, k.idx), (t.dadas || []).includes(k.idx)]); };
 window.__idx = r => celulasK(estado.t.n)[r].idx;
-window.__saida = (r) => saidaDe(estado.t)(linhasDe(estado.t)[r]);
 function instr(t) { return `<h1 class="pinstr">${t}</h1>`; }
 function render() {
   const t = estado.t; let corpo = '', rod = '';
@@ -1855,8 +1866,9 @@ function render() {
     const st = estado.vv, livre = t.modo === 'mexer' || t.modo === 'descobrir', pode = livre && !estado.resp && !estado.bloqueio;
     // montando a tabela, o contorno na cena ajuda na primeira metade; depois, só a casa que brilha
     const guia = pode && ((t.mao && !st.mexeu) || (t.modo === 'descobrir' && st.col < t.n && (st.erro || st.linha < 2 ** (t.n - 1))) || (t.modo === 'mexer' && st.mexeu >= 6)) ? dicaViva(t, st) : null;
-    corpo = instr(st.erro ? `Quase! ${t.modo === 'descobrir' ? `Da esquerda para a direita: agora é a coluna ${t.rot[st.col]}.` : t.porque(st.ents, st)}` : typeof t.instr === 'function' ? t.instr(st.ents) : t.instr) + `<div class="ppalco pviva"><div class="vcena">${desenharViva(t, st, { clicavel: pode, dica: guia, mao: st.mexeu >= t.n && t.modo === 'descobrir' ? null : maoEm })}${!livre && !estado.resp ? `<div class="vops">${[0, 1].map(v => `<button class="vbt" data-v="${v}" ${estado.bloqueio ? 'disabled' : ''}>${bitMini(v)}<b>${t.resp[v]}</b></button>`).join('')}</div>` : ''}</div>${t.modo === 'mexer' ? '' : tabelaViva(t, st)}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${livre ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar}` : t.modo === 'escrever' ? 'Escolha 0 ou 1 para a casa que brilha' : `${toqueTela ? 'Olhe a cena e toque' : 'Olhe a cena e clique'} na resposta`}</span><span class="pdica vconta">${t.modo === 'descobrir' ? `${st.prontas.size} de ${2 ** t.n} ${t.unidade || 'jeitos'}` : !livre ? (q => `falta${q > 1 ? 'm' : ''} ${q} ${t.modo === 'escrever' ? 'linha' : 'jeito'}${q > 1 ? 's' : ''}`)(Math.max(1, st.fila.length - st.i)) : ''}</span>`);
+    const desenho = t.circDe ? desenharCirc(t.circDe(entradasVistas(t, st)), { nomeComBit: true, esconde: st.mostra ? '' : ['l'], chegou: st.chegou === null ? null : t.ids[st.chegou] }) : desenharViva(t, st, { clicavel: pode, dica: guia, mao: st.mexeu >= t.n && t.modo === 'descobrir' ? null : maoEm }), chegando = chegandoViva(t, st);
+    corpo = instr(st.erro ? `Quase! ${t.modo === 'descobrir' ? `Da esquerda para a direita: agora é a coluna ${t.rot[st.col]}.` : t.porque(st.ents, st)}` : typeof t.instr === 'function' ? (chegando ? 'Olhe as entradas, da esquerda para a direita.' : t.instr(st.ents)) : t.instr) + `<div class="ppalco pviva"><div class="vcena">${desenho}${!livre && !estado.resp ? `<div class="vops">${(t.saidas || [0, 1]).map(v => `<button class="vbt" data-v="${v}" ${estado.bloqueio || chegando ? 'disabled' : ''}>${bitMini(v)}<b>${t.resp[v]}</b></button>`).join('')}</div>` : ''}</div>${t.modo === 'mexer' ? '' : tabelaViva(t, st)}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${livre ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar}` : t.modo === 'escrever' ? 'Escolha 0 ou 1 para a casa que brilha' : chegando ? 'Espere a linha ficar completa' : `${t.circDe ? 'Olhe o circuito' : 'Olhe a cena'} e ${toqueTela ? 'toque' : 'clique'} na resposta`}</span><span class="pdica vconta">${t.modo === 'descobrir' ? `${st.prontas.size} de ${2 ** t.n} ${t.unidade || 'jeitos'}` : !livre ? (q => `falta${q > 1 ? 'm' : ''} ${q} ${t.modo === 'escrever' || t.circDe ? 'linha' : 'jeito'}${q > 1 ? 's' : ''}`)(Math.max(1, st.fila.length - st.i)) : ''}</span>`);
   } else if (t.tipo === 'falta') {
     corpo = instr(estado.fa.erro ? `Quase! Qual das duas contas ${estado.fa.j ? 'termina em' : 'dá'} ${estado.fa.chegar[estado.fa.j]}?` : t.instr) + `<div class="ppalco pcolwrap">${desenharFalta(t, estado.fa)}${estado.resp ? '' : botoesFalta(t, estado.fa)}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} na lâmpada que falta</span><span class="pdica">${estado.fa.j === t.n - 1 ? 'comece pela DIREITA' : 'agora, a coluna da esquerda'}</span>`);
@@ -1879,16 +1891,6 @@ function render() {
     corpo = instr(cam.titulo) + `<div class="ppalco">${cam.tresD ? moldura3D(cam.legenda, k, t.camadas.length) : desenharZoom(cam.cena, cam.legenda, k, t.camadas.length, cam.foco, estado.zchega ? 'zchega' : '')}</div>`;
     estado.zchega = false;
     rod = rodape((cam.dica ? `<span class="pdica" style="margin-right:1.2em">${toqueTela ? 'Toque' : 'Clique'} ${cam.dica}</span>` : '') + `<span class="pdica">${toqueTela ? '' : `Aperte ${kbd('→')} para ${ultima ? 'continuar' : cam.foco ? 'dar zoom' : 'ver o próximo passo'}`}</span>` + botaoP(ultima ? 'CONTINUAR' : cam.foco ? 'ZOOM 🔍' : 'PRÓXIMO PASSO', 'chama'));
-  } else if (t.tipo === 'tabela') {
-    const linhas = linhasDe(t), sai = saidaDe(t), n = linhas[0].length, cor = COR[t.porta] || '#8b4fd8';
-    const rot = t.rot || [...'ABC'.slice(0, n), 'sai'];
-    corpo = instr(t.instr) + `<div class="ppalco plado"><div class="pmini">${figura(t.figura || 'p-' + t.porta)}</div><table class="ptab${n > 2 ? ' t3' : ''}" style="--c:${cor}"><thead><tr>${rot.map(r => `<th>${r}</th>`).join('')}</tr></thead><tbody>${linhas.map((ent, r, todas) => {
-      const vez = !estado.resp && r === todas.findIndex((_, q) => !(t.dadas && t.dadas.includes(q)) && estado.tab[q] === null); // a primeira linha vazia, de cima para baixo
-      const dado = t.dadas && t.dadas.includes(r), v = dado ? sai(ent) : estado.tab[r];
-      return `<tr${vez ? ' class="vez"' : ''}>${ent.map(x => `<td>${bitMini(x)}</td>`).join('')}<td>${dado ? bitMini(v) : `<button class="tcel${v === null ? ' vazia' : ''}" data-r="${r}" aria-label="Linha ${r + 1}">${v === null ? '?' : bitMini(v)}</button>`}</td></tr>`;
-    }).join('')}</tbody></table></div>`;
-    const cheia = linhas.every((_, r) => (t.dadas && t.dadas.includes(r)) || estado.tab[r] !== null);
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? `Toque no ? para trocar entre ${t.ciclo ? '0, 1 e Z' : '0 e 1'}` : `Clique no ? para trocar entre ${t.ciclo ? '0, 1 e Z' : '0 e 1'}`}</span>` + botaoP('VERIFICAR', cheia ? '' : 'cinza', !cheia));
   } else if (t.tipo === 'maq') {
     const mao = t.mao && estado.mexeu === 0 ? t.mao : '';
     corpo = instr(t.instr) + `<div class="ppalco">${t.soCena ? '' : desenharMaq(t, estado.maq, { clicavel: !estado.resp && !estado.bloqueio, mao })}</div>`;
@@ -1910,8 +1912,8 @@ function render() {
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos bits de A e B' : 'Clique nos bits de A e B'}${t.modo === 'ula' && !t.semOp ? ` · ${toqueTela ? 'toque' : `${kbd('Espaço')} ou clique`} em "o que fazer?"` : ''}</span>`);
   } else if (t.tipo === 'mapa') {
     const agr = t.modo === 'agrupar', pronto = agr ? estado.ksel.size > 0 : estado.kv.every(v => v !== null);
-    corpo = instr(t.instr) + `<div class="ppalco plado">${t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pkmapa">${desenharMapa(t.n, estado.kv, { sel: estado.ksel, clicavel: !estado.resp, teclas: false, grupo: estado.resp === 'ok' && agr ? t.grupo : null, agora: t.cenario && !estado.resp ? estado.ku : undefined })}</div>${agr ? quemMuda(t) : ''}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${agr ? `${toqueTela ? 'Toque' : 'Clique'} nas casas para juntar o grupo` : `${toqueTela ? 'Toque no ?' : 'Clique no ?'} para trocar entre 0 e 1`}</span>` + botaoP('VERIFICAR', pronto ? '' : 'cinza', !pronto));
+    corpo = instr(estado.kerro ? `Quase! ${t.erro}` : t.instr) + `<div class="ppalco plado">${t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pkmapa">${desenharMapa(t.n, estado.kv, { sel: estado.ksel, clicavel: agr && !estado.resp, teclas: false, grupo: estado.resp === 'ok' && agr ? t.grupo : null, agora: (t.cenario || !agr) && !estado.resp ? estado.ku : undefined })}</div>${agr ? quemMuda(t) : `<div class="vops">${estado.resp ? '' : [0, 1].map(v => `<button class="vbt" data-v="${v}" ${estado.bloqueio ? 'disabled' : ''}>${bitMini(v)}<b>${v ? 'Com lanche' : 'Sem lanche'}</b></button>`).join('')}</div>`}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${agr ? `${toqueTela ? 'Toque' : 'Clique'} nas casas para juntar o grupo` : 'Uma casa por vez, da esquerda para a direita'}</span>` + (agr ? botaoP('VERIFICAR', pronto ? '' : 'cinza', !pronto) : ''));
   } else if (t.tipo === 'montar') {
     const falta = t.alvoFios.find(al => !estado.circ.fios.some(f => casa(f, al)));
     let mao = '';
@@ -1931,6 +1933,7 @@ function render() {
     corpo = corpo.replace(/<div class="ppalco([^"]*)">/, (_, cl) => `<div class="ppalco${cl} comcena${t.soCena ? ' solta' : ''}"><div class="pcena">${soCena(nome, ents, sai, op)}</div>`);
   }
   app.innerHTML = `<div class="pjogo${estiloNovo() ? ' novo' : ''}">${barra()}${corpo}${rod}</div>`;
+  if (t.tipo === 'viva') { estado.vv.chegou = null; estado.vv.entrou = false; } // cada chegada se mexe uma vez só
   const chaveTela = estado.ps ? estado.ps.circ : t; marcaN(app); encaixar(app, chaveTela); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, chaveTela); });
   ligarTela();
 }
@@ -1988,7 +1991,6 @@ function verificar() {
   else if (t.tipo === 'freq') responder(estado.hz === t.alvo);
   else if (t.tipo === 'seg') { const certo = SEG[t.d]; responder(estado.seg.size === certo.length && [...certo].every(k => estado.seg.has(k))); }
   else if (t.tipo === 'mapa') { if (t.modo === 'agrupar') responder(estado.ksel.size === t.grupo.length && t.grupo.every(i => estado.ksel.has(i))); else responder(estado.kv.every((v, i) => v === valK(t, i))); }
-  else if (t.tipo === 'tabela') { const sai = saidaDe(t); responder(linhasDe(t).every((ent, r) => (t.dadas && t.dadas.includes(r)) || estado.tab[r] === sai(ent))); }
 }
 function principal() {
   const t = estado.t;
@@ -2005,7 +2007,7 @@ function principal() {
     return;
   }
   if (estado.resp === 'ok' || t.tipo === 'historia' || t.tipo === 'conceito' || t.tipo === 'zoom' || (t.tipo === 'painel' && !t.alvo)) { tocar('clique'); estado.i++; return tela(); }
-  if (estado.resp === 'erro') { estado.resp = null; estado.sel = null; if (t.tipo === 'tabela') estado.tab = linhasDe(t).map(() => null); if (t.tipo === 'montar' || t.tipo === 'toque') estado.circ = JSON.parse(JSON.stringify(t.circ)); if (t.tipo === 'cpu') reiniciarCpu(); return render(); }
+  if (estado.resp === 'erro') { estado.resp = null; estado.sel = null; if (t.tipo === 'montar' || t.tipo === 'toque') estado.circ = JSON.parse(JSON.stringify(t.circ)); if (t.tipo === 'cpu') reiniciarCpu(); return render(); }
   verificar();
 }
 // cada toque guarda uma foto dos valores: é dela que a onda da cena é desenhada
@@ -2135,14 +2137,28 @@ function andarTabela() {
     andarTabela();
   }, st.nova !== null ? 900 : 420);
 }
+// 'linha': as entradas chegam uma a uma, da esquerda para a direita; depois das duas primeiras linhas, mais rápido
+function chegarEntradas() {
+  const t = estado.t, st = estado.vv; clearTimeout(relogioTab); if (t.tipo !== 'viva' || !chegandoViva(t, st)) return;
+  relogioTab = setTimeout(() => {
+    if (!estado || estado.vv !== st || estado.resp) return;
+    chegarViva(t, st); tocar(st.ents[st.chegou] ? 'liga' : 'tecla'); render(); chegarEntradas();
+  }, st.i < 2 ? 700 : 420);
+}
+function responderCasa(v) { // mapa: responde a casa da vez e passa para a próxima
+  const t = estado.t; if (estado.resp || estado.bloqueio) return;
+  if (v !== valK(t, estado.ku)) { estado.kerro = true; tocar('erro'); estado.combo = 0; estado.primeira = false; render(); $('.ppalco')?.classList.add('treme'); return; }
+  estado.kerro = false; estado.kv[estado.ku] = v; estado.bloqueio = true; tocar(v ? 'liga' : 'desliga'); render();
+  setTimeout(() => { if (!estado || estado.t !== t) return; estado.bloqueio = false; const k = casaDaVez(t, estado.kv); if (k === undefined) return responder(true); estado.ku = k; render(); }, 900);
+}
 function responderLinha(v) {
-  const t = estado.t, st = estado.vv; if (estado.resp || estado.bloqueio) return;
+  const t = estado.t, st = estado.vv; if (t.tipo === 'mapa') return responderCasa(v); if (estado.resp || estado.bloqueio || chegandoViva(t, st)) return;
   if (!responderViva(t, st, v)) { tocar('erro'); estado.combo = 0; estado.primeira = false; render(); const p = $('.ppalco'); p && p.classList.add('treme'); return; }
   if (t.modo === 'escrever' && !st.mostra) { tocar(v ? 'liga' : 'desliga'); return render(); } // a linha ainda não acabou
   estado.bloqueio = true; tocar(t.modo === 'escrever' ? 'brilho' : v ? 'liga' : 'desliga'); render();
-  setTimeout(() => { if (!estado || estado.vv !== st) return; estado.bloqueio = false; avancarViva(t, st); if (venceuViva(t, st)) responder(true); else render(); }, 1000);
+  setTimeout(() => { if (!estado || estado.vv !== st) return; estado.bloqueio = false; avancarViva(t, st); if (venceuViva(t, st)) responder(true); else { render(); chegarEntradas(); } }, 1000);
 }
-window.__viva = () => { const t = estado.t, st = estado.vv; return t.modo === 'linha' ? t.f(st.ents) : t.modo === 'escrever' ? (st.linha >> (t.n - 1 - st.col)) & 1 : dicaViva(t, st); };
+window.__viva = () => { const t = estado.t, st = estado.vv; if (t.tipo === 'mapa') return valK(t, estado.ku); if (chegandoViva(t, st)) return null; return t.modo === 'linha' ? t.f(st.ents) : t.modo === 'escrever' ? (st.linha >> (t.n - 1 - st.col)) & 1 : dicaViva(t, st); };
 // mostra, para cada letra, os valores que ela tem dentro do grupo: quem muda some, quem fica vira a resposta
 function quemMuda(t) {
   const ids = [...(estado.resp === 'ok' ? t.grupo : estado.ksel)].sort((a, b) => a - b), so1 = ids.every(i => valK(t, i));
@@ -2153,14 +2169,9 @@ function quemMuda(t) {
   return `<div class="pqm"><h3>Dentro do grupo</h3>${linhas}</div>`;
 }
 function mexerK(r) {
-  const t = estado.t; if (estado.resp) return; const i = celulasK(t.n)[r].idx; estado.ku = i;
-  if (t.modo === 'agrupar') { estado.ksel.has(i) ? estado.ksel.delete(i) : estado.ksel.add(i); tocar(estado.ksel.has(i) ? 'liga' : 'desliga'); }
-  else { if (t.dadas && t.dadas.includes(i)) return; estado.kv[i] = estado.kv[i] === null ? 1 : 1 - estado.kv[i]; tocar('clique'); }
+  const t = estado.t; if (estado.resp) return; if (t.modo !== 'agrupar') return; const i = celulasK(t.n)[r].idx; estado.ku = i;
+  { estado.ksel.has(i) ? estado.ksel.delete(i) : estado.ksel.add(i); tocar(estado.ksel.has(i) ? 'liga' : 'desliga'); }
   render();
-}
-function mexerCelula(r) {
-  const t = estado.t; if (estado.resp || (t.dadas && t.dadas.includes(r))) return;
-  const ciclo = estado.t.ciclo || [1, 0]; estado.tab[r] = ciclo[(ciclo.indexOf(estado.tab[r]) + 1) % ciclo.length]; tocar('clique'); render();
 }
 function mexerInterruptor() {
   const t = estado.t; if (estado.resp || estado.bloqueio) return;
@@ -2245,8 +2256,7 @@ function ligarTela() {
   app.querySelectorAll('.kcel.clicavel').forEach(g => g.addEventListener('click', () => mexerK(Number(g.dataset.k))));
   app.querySelectorAll('.vent.clicavel').forEach(g => { const f = () => { const i = Number(g.dataset.i), m = estado.t.mapa; mexerEntViva(m ? m.indexOf(i) : i); }; g.addEventListener('click', f); });
   app.querySelectorAll('.tdbt').forEach(b => b.addEventListener('click', () => traduzir(Number(b.dataset.i))));
-  app.querySelectorAll('.vbt').forEach(b => b.addEventListener('click', () => responderLinha(Number(b.dataset.v))));
-  app.querySelectorAll('.tcel').forEach(b => b.addEventListener('click', () => mexerCelula(Number(b.dataset.r))));
+  app.querySelectorAll('.vbt').forEach(b => b.addEventListener('click', () => responderLinha(b.dataset.v === 'Z' ? 'Z' : Number(b.dataset.v))));
 }
 function fimFase() {
   const { u, fi, f, acertos, tentativas } = estado;
@@ -2283,7 +2293,6 @@ document.addEventListener('keydown', e => {
     if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); mexerChave((chs.find(n => n.id === t.mao) || chs[0]).id); }
     else if (/^[1-9]$/.test(e.key) && chs[Number(e.key) - 1]) mexerChave(chs[Number(e.key) - 1].id);
   }
-  if (t.tipo === 'tabela' && /^[1-8]$/.test(e.key) && Number(e.key) <= estado.tab.length) mexerCelula(Number(e.key) - 1);
   if (t.tipo === 'viva' && !estado.resp) {
     const foco = document.activeElement?.closest?.('.vent.clicavel');
     if (foco && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); const k = foco.dataset.i; mexerEntViva(t.mapa ? t.mapa.indexOf(Number(k)) : Number(k)); app.querySelector(`.vent[data-i="${k}"]`)?.focus?.(); }

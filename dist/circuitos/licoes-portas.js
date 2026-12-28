@@ -101,7 +101,7 @@ export const MODULO_OR = {
       ...bOr.faca.telas.slice(1),
       { tipo: 'toque', instr: 'Teste: toque a campainha pelos FUNDOS.', circ: circ('or', 0, 0, 'frente', 'fundos', 'campainha'), alvo: e => e.val.l === 1 && e.val.b === 1, mao: 'b', ok: 'Funcionou pelos fundos!' }] },
     { nome: 'Varie', micro: 'AND ou OR?', ganho: 'Você completou a tabela da OR', telas: [
-      { tipo: 'tabela', porta: 'or', instr: 'Complete: quando a OR acende?', dadas: [3], ok: 'Isso! Só apaga quando as duas são 0.', erro: 'A OR só fica em 0 quando NINGUÉM está em 1.' },
+      { tipo: 'tabela', porta: 'or', instr: 'Complete: quando a OR acende?', ok: 'Isso! Só apaga quando as duas são 0.', erro: 'A OR só fica em 0 quando NINGUÉM está em 1.' },
       { tipo: 'escolha', instr: 'Com 1 e 0, qual porta acende?', ops: [['AND', 'p-and-10q'], ['OR', 'p-or-10q']], certa: 1,
         ok: 'Isso! A OR acende com um 1 só.', erro: 'A AND precisa das duas. Qual basta uma?' },
       { tipo: 'toque', instr: 'Silêncio: faça a campainha parar.', circ: circ('or', 1, 1, 'frente', 'fundos', 'campainha'), alvo: e => e.val.l === 0,

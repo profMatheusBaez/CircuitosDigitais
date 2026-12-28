@@ -38,7 +38,7 @@ export const MODULO_NAND = {
       { tipo: 'escolha', instr: 'O que a NAND inverte?', figura: 'p-nand', ops: [['As entradas', 'txt'], ['A saída', 'txt']], certa: 1,
         ok: 'Isso! As entradas não mudam. Só a SAÍDA é invertida.', erro: 'Olhe a bolinha vermelha: de que lado da porta ela está?' },
       { tipo: 'pensar', porta: 'nand', ent: [1, 0] },
-      { tipo: 'tabela', porta: 'nand', instr: 'Complete: quando a NAND acende?', figura: 'nand-cinto', rot: ['Ana', 'Caio', 'aviso'], dadas: [0, 1], ok: 'Isso! Só apaga na última linha: 1 e 1.', erro: 'Pense no carro: 1 é com cinto. O aviso só apaga com os DOIS.' },
+      { tipo: 'tabela', porta: 'nand', instr: 'Complete: quando a NAND acende?', rot: ['Ana', 'Caio', 'aviso'], dadas: [0, 1], ok: 'Isso! Só apaga na última linha: 1 e 1.', erro: 'Pense no carro: 1 é com cinto. O aviso só apaga com os DOIS.' },
     ] },
     { nome: 'Faça igual', micro: 'NOR: o contrário do OR', ganho: 'Você conheceu a porta NOR', telas: [
       { tipo: 'zoom', camadas: [

@@ -45,8 +45,8 @@ export const MODULO_BUFFER = {
     ] },
     { nome: 'Sem ajuda', micro: 'Montar e completar a tabela', ganho: 'Você domina o BUFFER', telas: [
       { tipo: 'montar', instr: 'Monte o circuito inteiro.', circ: um(1, 0), alvoFios: [['c', 'b'], ['b', 'l']], mao: false, ok: 'Montado sem ajuda!', erro: 'O bit vai da chave para o BUFFER, e do BUFFER para a luz.' },
-      { tipo: 'tabela', n: 1, porta: 'buffer', f: e => e[0], rot: ['entra', 'sai'], instr: 'Complete a tabela do BUFFER.', figura: 'sim-buffer', ok: 'Isso! Sai sempre igual.', erro: 'O BUFFER não muda o bit: 0 fica 0, 1 fica 1.' },
-      { tipo: 'tabela', n: 1, porta: 'not', f: e => 1 - e[0], rot: ['entra', 'sai'], instr: 'Agora a tabela da NOT.', figura: 'sim-not', ok: 'Isso! A NOT troca, o BUFFER mantém.', erro: 'A bolinha da NOT inverte o bit.' },
+      { tipo: 'tabela', n: 1, porta: 'buffer', f: e => e[0], rot: ['entra', 'sai'], instr: 'Complete a tabela do BUFFER.', ok: 'Isso! Sai sempre igual.', erro: 'O BUFFER não muda o bit: 0 fica 0, 1 fica 1.' },
+      { tipo: 'tabela', n: 1, porta: 'not', f: e => 1 - e[0], rot: ['entra', 'sai'], instr: 'Agora a tabela da NOT.', ok: 'Isso! A NOT troca, o BUFFER mantém.', erro: 'A bolinha da NOT inverte o bit.' },
     ] },
     { nome: 'Desafio', micro: 'Um botão, três luzes', ganho: 'Medalha da porta BUFFER', telas: [
       { tipo: 'zoom', camadas: [
