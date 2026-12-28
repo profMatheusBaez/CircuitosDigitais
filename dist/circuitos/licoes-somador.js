@@ -87,11 +87,11 @@ export const MODULO_COMPLETO = {
       acende(2, 3, 'Quanto é 1 + 1 + 1? Acenda o resultado.', 'Isso! 11 é 3: uma moeda de 2 e uma de 1.', 'São 3 moedas de 1. Duas viram uma de 2.', { soma: false, cenario: pergunta(1, 1, 1) }),
     ] },
     { nome: 'Faça igual', micro: 'O que fica?', ganho: 'Você fez a tabela do "fica"', telas: [
-      linha(3, S, [0, 1, 4, 6], { ok: 'Sobra uma na casa do 1 com 1 ou 3 moedas.' }),
+      linha(3, S, [0, 1, 2], { ok: 'Sobra uma na casa do 1 com 1 ou 3 moedas.' }),
       E('Fica 1 quando chegam...', ['duas moedas', 'uma ou três moedas', 'nenhuma moeda'], 1, 'Isso! Quando sobra uma sem par.', 'Duas viram uma de 2. Quando sobra uma?', { cenario: () => ['cofre', [1, 1, 0], null, { leia: true }] }),
     ] },
     { nome: 'Varie', micro: 'O que vai?', ganho: 'Você achou a votação no vai-um', telas: [
-      linha(3, V, [0, 2, 5, 7], { ok: 'Vai 1 quando chegam 2 ou 3 moedas.' }),
+      linha(3, V, [0, 1, 2], { ok: 'Vai 1 quando chegam 2 ou 3 moedas.' }),
       E('Vai 1 com DUAS ou mais. Você já viu essa regra! Onde?', ['No sino', 'No cinema', 'Na cantina'], 1, 'Isso! O vai-um é a votação: 2 ou mais.', 'Lembre dos três amigos: bastavam 2 votos.', { emLinha: true, figura: 'votos-110' }),
     ] },
     { nome: 'Sem ajuda', micro: 'A caixa de 3', ganho: 'Você usou o somador completo', telas: [

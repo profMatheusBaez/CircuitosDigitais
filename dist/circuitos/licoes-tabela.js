@@ -46,18 +46,19 @@ export const MODULO_TAB3 = {
       ] },
       cine({ modo: 'mexer', instr: 'Mude os votos até eles irem ao cinema.', alvo: (e, s) => s === 1, mao: true, ok: 'Isso! Com 2 "quero", a maioria venceu.' }),
       { tipo: 'escolha', instr: 'Cada voto virou um número. "QUERO" virou qual?', figura: 'votos-110', emLinha: true, ops: [['<span class="bmini b1">1</span>', 'txt'], ['<span class="bmini b0">0</span>', 'txt']], certa: 0, ok: 'Isso! Quero = 1. Não quero = 0. Cada amigo é uma entrada.', erro: 'A plaquinha QUERO é laranja, como o fio com energia.' },
-      cine({ modo: 'descobrir', instr: 'De quantos jeitos eles podem votar? Ache todos!', mao: true, ok: 'São 8 jeitos, e você achou todos!' }),
+      cine({ modo: 'descobrir', instr: 'Monte a tabela: da esquerda para a direita, de cima para baixo.', mao: true, ok: 'São 8 jeitos de votar. Em ordem, nenhum fica de fora!' }),
       { tipo: 'conceito', titulo: 'Você anotou todos os jeitos de votar!', nome: 'TABELA VERDADE (lista de todos os jeitos)', frase: 'Cada linha é <b>um jeito de votar</b> e o que acontece com ele.', figura: 'tabviva' },
     ] },
     { nome: 'Faça igual', micro: 'Uma linha de cada vez', ganho: 'Você completou a tabela da maioria', telas: [
-      cine({ modo: 'linha', dadas: [0, 2, 5, 7], ok: 'Tabela pronta! 4 jeitos dão "vão".' }),
-      { tipo: 'conceito', titulo: 'Como não esquecer nenhum jeito?', nome: 'CONTE EM BINÁRIO', frase: 'As linhas contam: <b>0, 1, 2... até 7</b>. Assim nenhum jeito fica de fora.', figura: 'tabconta' },
+      cine({ modo: 'linha', dadas: [0, 1, 2], ok: 'Tabela pronta! 4 jeitos dão "vão".' }),
+      { tipo: 'conceito', titulo: 'Como não esquecer nenhum jeito?', nome: 'CONTE EM BINÁRIO', frase: 'Da <b>esquerda para a direita</b>, de <b>cima para baixo</b>. As linhas contam: 0, 1, 2... até 7.', figura: 'tabconta' },
       acende(3, 4, 'Esta é a linha do 3. Mude as lâmpadas para a próxima linha.', 'Isso! Depois do 3 vem o 4, que é 100.', 'Depois do 3 vem o 4. Quais lâmpadas somam 4?', { acesas: 3 }),
+      cine({ modo: 'escrever', dadas: [0, 1, 2, 3], numeros: true, resp: ['NÃO', 'QUERO'], instr: 'Escreva as linhas que faltam, continuando a contagem.', porque: (e, st) => `A linha de cima é a do ${st.linha - 1}. Agora escreva o ${st.linha}.`, ok: 'Você contou de 4 até 7 em binário, sem pular linha!' }),
       { tipo: 'escolha', instr: 'Entrou mais um amigo na votação. Quantas linhas agora?', figura: 'dobra', emLinha: true, ops: [['9', 'txt'], ['12', 'txt'], ['16', 'txt']], certa: 2, ok: 'Isso! Cada entrada nova dobra as linhas: 8 × 2 = 16.', erro: 'Siga as setas: 2, 4, 8... sempre dobra.' },
     ] },
     { nome: 'Varie', micro: 'Os mesmos amigos, outras regras', ganho: 'Você fez as tabelas do "todos" e do "alguém"', telas: [
-      todos({ modo: 'linha', dadas: [0, 1, 2, 4], ok: 'Só uma linha ganha: 111. É a AND com 3 entradas!' }),
-      alguem({ modo: 'linha', dadas: [3, 5, 6, 7], ok: 'Só 000 fica sem pipoca. É a OR com 3 entradas!' }),
+      todos({ modo: 'linha', dadas: [0, 1, 2], ok: 'Só uma linha ganha: 111. É a AND com 3 entradas!' }),
+      alguem({ modo: 'linha', ok: 'Só 000 fica sem pipoca. É a OR com 3 entradas!' }),
       { tipo: 'escolha', instr: 'Voltando à maioria (2 ou mais): em qual eles vão?', ops: [['100', 'votos-100'], ['010', 'votos-010'], ['101', 'votos-101']], certa: 2, ok: 'Isso! Ana e Caio querem: 2 votos.', erro: 'Procure a cena com 2 plaquinhas laranja.' },
     ] },
     { nome: 'Sem ajuda', micro: 'A tabela inteira', ganho: 'Tabela de 8 linhas sem ajuda', telas: [
@@ -114,7 +115,7 @@ export const MODULO_EXPR = {
     ] },
     { nome: 'Sem ajuda', micro: 'Quem vem primeiro?', ganho: 'Você calcula expressões', telas: [
       { tipo: 'conceito', nome: 'PRIMEIRO O PONTO, DEPOIS O MAIS', frase: 'Igual na escola: em <nobr>2 × 3 + 1</nobr>, o <b>×</b> vem antes do <b>+</b>.', figura: 'ordem' },
-      casa3({ modo: 'linha', dadas: [0, 1, 3, 6], f: e => (e[0] & e[1]) | e[2], regra: 'P · N + B', conta: e => `${sn(e[0])} · ${sn(e[1])} + ${sn(e[2])}`, porque: e => `Primeiro o ponto: ${sn(e[0])} · ${sn(e[1])} = ${sn(e[0] & e[1])}. Depois + ${sn(e[2])}.`, ok: 'O botão acende sozinho. Sem ele, precisa de porta e noite.' }),
+      casa3({ modo: 'linha', dadas: [0, 1, 2], f: e => (e[0] & e[1]) | e[2], regra: 'P · N + B', conta: e => `${sn(e[0])} · ${sn(e[1])} + ${sn(e[2])}`, porque: e => `Primeiro o ponto: ${sn(e[0])} · ${sn(e[1])} = ${sn(e[0] & e[1])}. Depois + ${sn(e[2])}.`, ok: 'O botão acende sozinho. Sem ele, precisa de porta e noite.' }),
       { tipo: 'conceito', titulo: 'E se o mais precisar vir primeiro?', nome: 'PARÊNTESES VÊM ANTES DE TUDO', frase: 'O que está <b>dentro</b> deles é calculado primeiro.', figura: 'ordemp' },
       casa3({ modo: 'mexer', f: e => e[0] & (e[1] | e[2]), regra: 'P · (N + B)', instr: 'Acenda a luz de DIA.', alvo: (e, s) => s === 1 && e[1] === 0, ok: 'Isso! Porta aberta e botão: 1 · (0 + 1) = 1.' }),
     ] },
@@ -153,7 +154,7 @@ export const MODULO_C2E = {
     ] },
     { nome: 'Desafio', micro: 'Circuito, expressão e tabela', ganho: 'Medalha da leitura', telas: [
       lerCirc(nomear(ouE(1, 0, 1), PN), [['', '(P + N)', 'P e N entram em qual peça?'], ['', '·', 'A última peça é uma AND.'], ['', 'B', 'O B vai direto para a última peça.']], ['+', '(P · N)', 'B', '·', '(P + N)'], 'Parênteses: a OR vem primeiro.'),
-      casa3({ modo: 'linha', dadas: [0, 1, 2, 7], f: e => (e[0] | e[1]) & e[2], regra: '(P + N) · B', conta: e => `(${sn(e[0])} + ${sn(e[1])}) · ${sn(e[2])}`, porque: e => `Parênteses primeiro: dão ${sn(e[0] | e[1])}. Depois · ${sn(e[2])}.`, ok: 'Expressão virou tabela. Você domina as duas!' }),
+      casa3({ modo: 'linha', dadas: [0, 1, 2], f: e => (e[0] | e[1]) & e[2], regra: '(P + N) · B', conta: e => `(${sn(e[0])} + ${sn(e[1])}) · ${sn(e[2])}`, porque: e => `Parênteses primeiro: dão ${sn(e[0] | e[1])}. Depois · ${sn(e[2])}.`, ok: 'Expressão virou tabela. Você domina as duas!' }),
     ] },
   ],
 };
