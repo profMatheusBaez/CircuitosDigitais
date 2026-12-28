@@ -11,10 +11,9 @@ const N1 = (v = 1) => ({ id: 'a', tipo: 'chave', x: 150, y: 190, v, rotulo: 'A' 
 const cinto = extra => ({ tipo: 'viva', cena: 'cinto', n: 2, f: e => 1 - (e[0] & e[1]), rot: ['Ana', 'Caio', 'aviso'], regra: 'falta cinto?', ondeClicar: 'nos cintos', unidade: 'situações', ...extra });
 const andNot = (a, b) => ({ nos: [A(a, 'Ana'), B(b, 'Caio'), G('and', 'g', 370), { id: 'n', tipo: 'not', x: 545, y: 190 }, L('aviso')], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'n'], ['n', 'l']] });
 
-// a porta original e a invertida com as MESMAS chaves: só a saída fica diferente
-const lado = (id, tipo, x, y, extra) => ({ id, tipo, x, y, ...extra });
-const compara = (orig, inv, a, b) => ({ nos: [A(a), B(b), lado('g1', 'porta', 450, 115, { porta: orig, s: 0.95 }), lado('g2', 'porta', 450, 280, { porta: inv, s: 0.95 }), lado('l', 'luz', 750, 118, { rotulo: `saída da ${orig.toUpperCase()}` }), lado('m', 'luz', 750, 270, { rotulo: `saída da ${inv.toUpperCase()}` })],
-  fios: [['a', 'g1', 0], ['b', 'g1', 1], ['a', 'g2', 0], ['b', 'g2', 1], ['g1', 'l'], ['g2', 'm']] });
+// a porta original e depois a invertida, uma por tela, com as MESMAS chaves: só a saída fica diferente
+const umaPorVez = (orig, inv, mexa, seq) => [[orig, 1, 'Primeiro a', `ligue ${mexa}.`, `Na ${orig.toUpperCase()}, a saída deu 1. Agora veja a ${inv.toUpperCase()}.`], [inv, 0, 'Agora a', 'faça igual nas chaves.', 'Mesmas entradas, mas a SAÍDA deu 0: ela é invertida.']]
+  .map(([p, sai, abre, faz, ok]) => ({ tipo: 'toque', instr: `${abre} ${p.toUpperCase()}: ${faz}`, circ: circ(p, 0, 0, 'A', 'B', 'saída'), alvo: e => e.val.a === seq[0] && e.val.b === seq[1] && e.val.l === sai, mao: 'a', ok }));
 
 export const MODULO_NAND = {
   id: 'nand', titulo: 'NAND e NOR', historia: 'As portas do contrário', capa: 'nandnor',
@@ -33,8 +32,7 @@ export const MODULO_NAND = {
       { tipo: 'zoom', camadas: [
         { titulo: 'AND e NOT viram uma peça só.', cena: 'cintoNand', legenda: 'O N é de NOT: a NAND é a AND com a SAÍDA invertida.' },
       ] },
-      { tipo: 'toque', instr: 'Ligue as duas chaves e compare as SAÍDAS.', circ: compara('and', 'nand', 0, 0), alvo: e => e.val.l === 1 && e.val.m === 0, mao: 'a',
-        ok: 'As entradas são as mesmas. A NAND só inverte a SAÍDA.' },
+      ...umaPorVez('and', 'nand', 'as duas chaves', [1, 1]),
       { tipo: 'toque', instr: 'Teste a NAND: faça o aviso acender.', circ: circ('nand', 1, 1, 'Ana', 'Caio', 'aviso'), alvo: e => e.val.l === 1, mao: 'a',
         ok: 'Igual ao carro! Faltou um cinto, o aviso acende.' },
       { tipo: 'escolha', instr: 'O que a NAND inverte?', figura: 'p-nand', ops: [['As entradas', 'txt'], ['A saída', 'txt']], certa: 1,
@@ -47,8 +45,7 @@ export const MODULO_NAND = {
         { titulo: 'Agora a luz "pode andar".', cena: 'carroNor', legenda: 'Ela só acende com NENHUMA porta aberta. É a OR com a SAÍDA invertida.' },
       ] },
       { tipo: 'conceito', nome: 'NOR = OR COM A SAÍDA INVERTIDA', frase: 'O <b class="ninv">N</b> é de NOT. As entradas não mudam: a bolinha vermelha inverte só a <b>saída</b>.', figura: 'p-nor-00' },
-      { tipo: 'toque', instr: 'Ligue uma chave e compare as SAÍDAS.', circ: compara('or', 'nor', 0, 0), alvo: e => e.val.l === 1 && e.val.m === 0, mao: 'a',
-        ok: 'As entradas são as mesmas. A NOR só inverte a SAÍDA.' },
+      ...umaPorVez('or', 'nor', 'só a chave A', [1, 0]),
       { tipo: 'toque', instr: 'Acenda a luz "pode andar": feche as portas.', circ: circ('nor', 1, 0, 'motorista', 'passageiro', 'pode andar'), alvo: e => e.val.l === 1, mao: 'a',
         ok: 'Isso! Nenhuma porta aberta: pode andar.' },
       { tipo: 'escolha', instr: 'Qual destes ACENDE a NOR?', ops: [['0 e 0', 'p-nor-00q'], ['1 e 0', 'p-nor-10q'], ['1 e 1', 'p-nor-11q']], certa: 0,
