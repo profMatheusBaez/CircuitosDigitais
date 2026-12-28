@@ -49,7 +49,7 @@ export const MODULO_MUX = {
       E('O que acontece com quem não foi escolhido?', ['Desliga', 'Aparece junto', 'Fica de fora'], 2, 'Isso! Continua ligado, mas não passa.', 'Olhe o aparelho que não aparece. Ele desligou?', { cenario: () => ['tv', [1, 1, 1], 1, {}] }),
     ] },
     { nome: 'Varie', micro: 'A tabela do MUX', ganho: 'Você fez a tabela do MUX', telas: [
-      tv('', { modo: 'linha', dadas: [0, 1, 6, 7], conta: e => `controle ${e[2]}`, instr: e => `Controle em ${e[2]}. A tela tem imagem?`, porque: e => `O ${e[2]} escolhe ${e[2] ? 'a antena' : 'o videogame'}. Está ligad${e[2] ? 'a' : 'o'}?`, ok: 'Com 0, a tela copia o videogame. Com 1, copia a antena.' }),
+      tv('', { modo: 'linha', dadas: [0, 1, 2], conta: e => `controle ${e[2]}`, instr: e => `Controle em ${e[2]}. A tela tem imagem?`, porque: e => `O ${e[2]} escolhe ${e[2] ? 'a antena' : 'o videogame'}. Está ligad${e[2] ? 'a' : 'o'}?`, ok: 'Com 0, a tela copia o videogame. Com 1, copia a antena.' }),
       { tipo: 'toque', instr: 'Ponha imagem na tela sem mexer no controle.', circ: muxC(0, 0, 1), alvo: e => e.val.l === 1 && e.val.esc === 1, cenario: naTv, ok: 'O 1 escolhe a antena: era ela que faltava ligar.' },
     ] },
     { nome: 'Sem ajuda', micro: 'Hora do jogo', ganho: 'Você controla o MUX', telas: [

@@ -20,7 +20,7 @@ export const MODULO_NAND = {
   fases: [
     { nome: 'Conheça', micro: 'NAND: o contrário da AND', ganho: 'Você conheceu a porta NAND', telas: [
       cinto({ modo: 'mexer', instr: 'Pim, pim! O carro está avisando. Apague o aviso.', alvo: (e, s) => s === 0, mao: true, ok: 'Isso! Com os DOIS de cinto, o aviso apaga.' }),
-      cinto({ modo: 'descobrir', instr: 'Monte as 4 situações. Veja quando o aviso acende.', inicio: [1, 1], mao: true, ok: 'Só UMA situação apaga o aviso: os dois com cinto.' }),
+      cinto({ modo: 'descobrir', instr: 'Monte as 4 situações em ordem. Quando o aviso acende?', mao: true, ok: 'Só UMA situação apaga o aviso: os dois com cinto.' }),
       { tipo: 'escolha', instr: 'Só o Caio esqueceu o cinto. E o aviso?', figura: 'cinto-10', ops: [['Acende', 'txt'], ['Apaga', 'txt']], certa: 0,
         ok: 'Isso! Basta faltar UM cinto para acender.', erro: 'Falta o cinto do Caio. O aviso só apaga com os DOIS.' },
       { tipo: 'zoom', camadas: [
