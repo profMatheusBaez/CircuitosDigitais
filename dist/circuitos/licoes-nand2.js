@@ -37,7 +37,7 @@ function blocoTudo(p) {
       { nome: 'Faça igual', micro: `Teste a ${A1} de ${P1}`, ganho: `Você testou a ${A1} de ${P1}`, telas: [
         toque(p === 'nand' ? 'Acenda a luz.' : 'Apague a luz.', d(p === 'nand' ? [0, 1] : [1, 0]), p === 'nand' ? e => e.val.l === 1 : e => e.val.l === 0, `Funciona igual a uma ${A1}!`, 'a'),
         { tipo: 'simnao', instr: `A em 1 e B em 0. A luz acende?`, circ: circ(d([1, 0]), 5), esconde: 'l', certa: igualAlvo(1, 0) === 1, zona: 'saida',
-          ok: `Isso! É uma ${A1}: ${igualAlvo(1, 0) ? 'basta uma em 1' : 'precisa das duas em 1'}.`, erro: `Pense na ${A1}.` },
+          ok: `Isso! É uma ${A1}: ${igualAlvo(1, 0) ? 'basta uma em 1' : 'precisa das duas em 1'}.`, erro: 'Resolva uma porta de cada vez.' },
         montar('Monte tudo de novo.', d([0, 0]), 0, 5, `${A1} montada só com ${P1}!`, `Chaves na 1ª ${P1}. A 1ª nas duas entradas da 2ª. A 2ª na luz.`, false),
       ] },
       { nome: 'Varie', micro: `Três ${P1} = ${O1}`, ganho: `Você fez uma ${O1} com 3 ${P1}`, telas: [
@@ -82,6 +82,7 @@ export const MODULO_XNOR = {
       { tipo: 'zoom', camadas: [{ titulo: 'Quem decide se são iguais?', cena: 'memXnor', legenda: 'Duas entradas iguais: a luz acende. Essa é a porta XNOR (porta dos iguais).' }] },
       { tipo: 'conceito', nome: 'PORTA XNOR (porta dos iguais)', frase: 'A XNOR acende quando as duas entradas são <b>iguais</b>: 0 e 0, ou 1 e 1. É o <b>contrário da XOR</b>.', figura: 'p-xnor-11' },
       { tipo: 'toque', instr: 'Carta com estrela = 1. Deixe a carta 2 igual à carta 1.', circ: cx(1, 0), alvo: e => e.val.l === 1, mao: 'b', ok: 'Isso! Iguais: ponto!' },
+      { tipo: 'pensar', porta: 'xnor', ent: [1, 1] },
       { tipo: 'tabela', porta: 'xnor', instr: 'Complete: quando a XNOR acende?', dadas: [0, 1], ok: 'Isso! Acende em 0-0 e 1-1.', erro: 'Acende só quando as duas são IGUAIS.' },
     ] },
     { nome: 'Faça igual', micro: 'Monte o juiz', ganho: 'Você montou o juiz do jogo', telas: [

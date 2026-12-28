@@ -143,7 +143,7 @@ export const MODULO_C2E = {
     ] },
     { nome: 'Varie', micro: 'A barra que cobre tudo', ganho: 'Você leu um NOT no final', telas: [
       { tipo: 'toque', instr: 'Agora o NOT está no fim. Apague a luz.', circ: nomear(nAB(0, 1), PN), mao: 'a', alvo: e => e.val.l === 0, cenario: liga('luz'), ok: 'Só apaga com P · N = 1: o NOT vira o resultado.' },
-      E('O NOT vem depois da AND. Onde fica a barra?', [x(`${b('P')} · N`), x(b('P · N')), x(`P · ${b('N')}`)], 1, 'Isso! O NOT pega o resultado todo: a barra cobre tudo.', 'O NOT não está em uma entrada só: está no fim.', { circ: nomear(nAB(), PN) }),
+      E('O NOT vem depois da AND. Onde fica a barra?', [x(`${b('P')} · N`), x(b('P · N')), x(`P · ${b('N')}`)], 1, 'Isso! O NOT pega o resultado todo: a barra cobre tudo.', 'O NOT não está em uma entrada só: está no fim.', { circ: nomear(nAB(), PN), semPensar: true }),
       { tipo: 'simnao', instr: 'Porta aberta, mas é dia. A luz acende?', circ: nomear(nAB(1, 0), PN), esconde: 'l', zona: 'saida', cenario: ligaQ('luz'), certa: true, ok: 'P · N = 0, e o NOT vira 1.', erro: 'Calcule P · N. Depois o NOT inverte.' },
     ] },
     { nome: 'Sem ajuda', micro: 'Ler e calcular', ganho: 'Você lê e calcula sozinho', telas: [

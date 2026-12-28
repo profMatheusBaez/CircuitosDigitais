@@ -29,6 +29,8 @@ export const MODULO_TRI = {
       E('A Ana está falando. O que o Caio deve fazer?', ['Falar mais alto', 'Deixar o botão livre'], 1, 'Isso! Com o botão livre, o rádio dele não atrapalha o canal.', 'Duas vozes no mesmo canal viram chiado.', { cenario: () => ['radio', [1, 0], 1, {}] }),
       { tipo: 'toque', instr: 'No circuito é igual: ligue o "falar" da Ana.', circ: { ...uma(1, 0), nos: uma(1, 0).nos.map(n => ({ ...n, semNome: true })) }, mao: 'f', alvo: e => e.val.f === 1 && e.val.l === 1, cenario: soAna, ok: 'Falar em 1: o recado passa para o fio.' },
       { tipo: 'conceito', nome: 'TRI-STATE (a porta de três estados)', frase: 'Falar em 1: passa <b>0</b> ou <b>1</b>. Falar em 0: a peça sai do fio (<b>Z</b>).', figura: uma(1, 0) },
+      { tipo: 'pensar', circ: uma(1, 1) },
+      { tipo: 'pensar', circ: uma(1, 0) },
     ] },
     { nome: 'Faça igual', micro: 'Ligue o recado e o falar', ganho: 'Você montou uma Tri-state', telas: [
       { tipo: 'montar', instr: 'Ligue o recado na Tri-state.', circ: uma(1, 1, 0), alvoFios: [['r', 't', 0]], mao: true, ok: 'O recado chegou na peça.', erro: 'O recado entra pelo pino da ESQUERDA da peça.' },

@@ -396,3 +396,25 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 
 /* NAND e NOR: o N e a bolinha que invertem a saída */
 .ninv{color:#e02020;fill:#e02020}.ninv.claro{color:#ff9a9a;fill:#ff9a9a}[data-tema=noturno] .ninv:not(.claro){color:#ff7070;fill:#ff7070}
+
+/* pensar com a porta (pensar.js): slider guiado no rodapé e a bolinha que esconde, volta e inverte */
+.psguia{flex:1 1 0;min-width:0;display:flex;gap:clamp(8px,1vw,18px);align-items:center}
+.psguia ol{flex:1;min-width:0;display:flex;list-style:none;margin:0;padding:0}.psguia li{flex:1 1 0;min-width:0;position:relative;text-align:center}
+.psguia li+li::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:6px;background:#d6e6f2}.psguia li.foi+li::before{background:#0097a7}
+.psguia li button{position:relative;z-index:1;border:0;background:none;font:900 clamp(15px,1.25vw,24px)/1.3 var(--ui);color:#52749b;padding:0 4px;width:100%;cursor:pointer}.psguia li button:disabled{cursor:default}
+.pspt{display:block;box-sizing:border-box;width:26px;height:26px;border-radius:50%;margin:3px auto 6px;background:#fff;border:5px solid #c5d6e4}.foi .pspt{background:#0097a7;border-color:#0097a7}.aqui .pspt{background:#ffc83d;border-color:#0097a7;transform:scale(1.35)}
+.psguia li.aqui button{color:#103765}.psguia em{font-style:normal;color:#d01818}
+.psb{font-style:normal;display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;border-radius:.35em;color:#fff;background:#2b63e0}.psb.um{background:#c96a00}.psb.z{background:#66727f}
+.psvez{flex:none;width:54px;height:54px;border-radius:50%;border:0;background:#0097a7;color:#fff;font:900 22px var(--ui);cursor:pointer}.psvez:disabled{background:#e1ecf5;color:#8aa3bd;cursor:default}
+.psguia button:focus-visible{outline:4px solid #ffc83d;outline-offset:2px;border-radius:14px}.psguia .psvez:focus-visible{border-radius:50%}
+.pop.psacao{position:relative;background:#0097a7;border-color:#0097a7;box-shadow:0 7px 0 #00707c;color:#fff}.pop.psacao:hover{background:#0aa5b5;border-color:#0aa5b5}
+.encaixa .pop.psacao b{font-size:.42em;white-space:nowrap}
+.pop.pschama{animation:pschama .5s 2}@keyframes pschama{50%{box-shadow:0 0 0 9px #ffc83d}}
+.pspeca{transition:opacity .3s}.pspeca.longe{opacity:.45}.bola-inv{transform-box:fill-box;transform-origin:center}
+.pspeca.coberta .bola-inv{opacity:.16;animation:pscobre .6s}.pspeca.coberta .ninv{fill-opacity:.22}@keyframes pscobre{from{opacity:1}}
+.pspeca.chama .bola-inv{animation:pspulsa 1s ease-in-out infinite}@keyframes pspulsa{50%{transform:scale(1.4)}}
+.pspisca>g{animation:none}.pspisca{animation:pspulsa .5s 3;transform-box:fill-box;transform-origin:center}
+.psvai{animation:psvai .7s var(--e,0s) ease-in-out both}@keyframes psvai{from{transform:translate(var(--dx),var(--dy))}to{transform:none}}
+.pssome{animation:pssome .2s .65s both}@keyframes pssome{to{opacity:0}}.pssurge{animation:pssurge .25s var(--e,0s) both}@keyframes pssurge{from{opacity:0}}
+@media (max-width:760px){.psguia{flex:1 1 100%}.psguia ol{min-height:64px}.psvez{width:48px;height:48px}.psguia li:not(.aqui) .pstx{display:none}.psguia li.aqui .pstx{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}.psguia li:first-child:nth-last-child(n+6).aqui .pstx{left:0;transform:none}}
+@media (prefers-reduced-motion:reduce){.pspisca,.psvai,.pssome,.pssurge,.pop.pschama,.pspeca .bola-inv{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}

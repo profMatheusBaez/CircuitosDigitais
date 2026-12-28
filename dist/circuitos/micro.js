@@ -38,6 +38,7 @@ const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MO
 import { tocar, sons, alternarMudo } from './sons.js';
 import { encaixar, aoMudarJanela } from './encaixe.js';
 import { marcaN } from './inversa.js';
+import { daParaPensar, preparar, novoPensar, passoAtual, acabou, responderPasso, andar, irPara, titulo as tituloPensar, aparencia, opcoes as opcoesPensar, guia, tipoDe } from './pensar.js';
 import { botaoTema, cuidarDosDesenhos } from '../noturno.js';
 
 const $ = s => document.querySelector(s);
@@ -134,7 +135,7 @@ function pinos(n) {
   if (n.tipo === 'tri') return { entras: [[n.x - 48 * s, n.y], [n.x, n.y + (n.cima ? -40 : 40) * s]], sai: [n.x + 48 * s, n.y] };
   if (n.tipo === 'not' || n.tipo === 'buffer') return { entras: [[n.x - 48 * s, n.y]], sai: [n.x + 48 * s, n.y] };
   if (n.tipo === 'bloco') { const B = BLOCOS[n.bloco], h = blocoH(n), w = n.w || 170, col = (k, m) => n.y - h / 2 + (h / m) * (k + 0.5); const sais = B.sais.map((_, k) => [n.x + w / 2, col(k, B.sais.length)]); return { entras: B.ents.map((_, k) => [n.x - w / 2, col(k, B.ents.length)]), sai: sais[0], sais }; }
-  if (n.tipo === 'porta') return { entras: [[n.x - 48 * s, n.y - 22 * s], [n.x - 48 * s, n.y + 22 * s]], sai: [n.x + (['nand', 'nor', 'xnor'].includes(n.porta) ? 60 : 48) * s, n.y] };
+  if (n.tipo === 'porta') return { entras: [[n.x - 48 * s, n.y - 22 * s], [n.x - 48 * s, n.y + 22 * s]], sai: [n.x + (estado?.t?.tipo === 'montar' && ['nand', 'nor', 'xnor'].includes(n.porta) ? 60 : 48) * s, n.y] }; // ao ligar fios, o pino fica fora do cartão para não cobrir a bolinha vermelha
   if (n.tipo === 'display') return { entras: [0, 1, 2, 3].map(k => [n.caixa ? n.cx || 395 : n.x - 95, n.y - 96 + k * 64]) };
   return { entras: [[n.x - 46 * (n.s || 1), n.y]] };
 }
@@ -142,6 +143,8 @@ const blocoH = n => n.h || Math.min(250, Math.max(BLOCOS[n.bloco].ents.length, B
 const FAZ = { and: (a, b) => a & b, or: (a, b) => a | b, xor: (a, b) => a ^ b, nand: (a, b) => 1 - (a & b), nor: (a, b) => 1 - (a | b), xnor: (a, b) => 1 - (a ^ b) };
 const NOME = { and: 'AND', or: 'OR', xor: 'XOR', not: 'NOT', nand: 'NAND', nor: 'NOR', xnor: 'XNOR' };
 const kDe = f => f[2] || 0;
+// o símbolo cabe inteiro no cartão da porta: os que têm bolinha ou curva a mais são mais largos
+const simboloNoCartao = t => em(...{ nand: [0, 0, 1.4], nor: [0, 0, 1.4], xor: [2, 0, 1.4], xnor: [1, 0, 1.3] }[t] || [-2, 0, 1.5], simbolo(t, COR[t]));
 // blocos prontos (caixas com várias entradas e saídas). Um fio que sai da saída j de um bloco usa a origem 'id:j'.
 const BLOCOS = {
   meio: { nome: 'MEIO-SOMADOR', ents: ['A', 'B'], sais: ['S', 'Vai'], f: ([a, b]) => [a ^ b, a & b] },
@@ -216,7 +219,7 @@ function lugarDe(n) {
 }
 // primeiro lugar livre perto da saída: em cima do fio, acima da peça, embaixo do fio ou no próprio fio
 function lugarDaPlaca(n, [x, y], ocupado, noFio) {
-  const fio = [x + noFio, y], lugares = [[x + 14, y - 35], [x + 14, y - 44 * (n.s || 1) - 18], [x + 14, y + 35], fio];
+  const fio = [x + noFio, y], d = (n.s || 1) > 1 ? 22 : 14, lugares = [[x + d, y - 35], [x + 14, y - 44 * (n.s || 1) - 18], [x + 14, y + 35], fio];
   if (n.tipo === 'chave' || n.tipo === 'tri') lugares.unshift(fio); // aqui o nome fica em cima
   return lugares.find(([a, b]) => !ocupado.some(([x0, y0, x1, y1]) => a - 12 < x1 && a + 12 > x0 && b - 13 < y1 && b + 13 > y0)) || lugares[0];
 }
@@ -232,20 +235,22 @@ function desenharCirc(original, op = {}) {
   const temLuz = circ.nos.some(n => ['luz', 'visor', 'display'].includes(n.tipo)), semResposta = !temLuz && op.interrogacao !== false && !op.montar;
   const acertou = semResposta && !!estado && estado.resp === 'ok', ultima = circ.nos.filter(n => n.tipo !== 'chave' && !circ.fios.some(f => refDe(f[0])[0] === n.id)).at(-1);
   // a saída que alimenta um "?" também fica em segredo
-  const segredo = r => (semResposta && !acertou && refDe(r)[0] === ultima?.id) || (!!op.esconde && circ.fios.some(f => op.esconde.includes(f[1]) && refDe(f[0]).join() === refDe(r).join()));
+  const pensa = op.pensa, espera = r => !!pensa && !!pensa[refDe(r)[0]] && !pensa[refDe(r)[0]].pronta; // no slider, a porta ainda não respondeu
+  const segredo = r => espera(r) || (semResposta && !acertou && refDe(r)[0] === ultima?.id) || (!!op.esconde && circ.fios.some(f => op.esconde.includes(f[1]) && refDe(f[0]).join() === refDe(r).join()));
   let c = faixaZona(10 * zx, 290 * zx, 10, 350 * zy, 'entrada', pe ? 'ENTRADA' : 'ENTRADA: recebe') + faixaZona(310 * zx, 590 * zx, 10, 350 * zy, 'regra', pe ? 'REGRA' : 'REGRA: transforma') + faixaZona(610 * zx, 890 * zx, 10, 350 * zy, 'saida', pe ? 'SAÍDA' : 'SAÍDA: mostra');
   if (op.zona) { const x = { entrada: 10, regra: 310, saida: 610 }[op.zona]; c += `<rect x="${x * zx}" y="10" width="${280 * zx}" height="${350 * zy - 10}" rx="14" class="zdestaque"/>`; }
   for (const f of circ.fios) {
     const [a, b] = f, p = saiDe(circ, a), q = pinos(por(b)).entras[kDe(f)], mx = (p[0] + q[0]) / 2, alvoN = por(b);
     if (alvoN.tipo === 'tri' && kDe(f) === 1) { const d = Math.sign(q[1] - p[1]) * 16; c += fioArte(`M${p[0]},${p[1]} H${q[0] - 16} Q${q[0]},${p[1]} ${q[0]},${p[1] + d} V${q[1]}`, val[a], 9); continue; } // o pino de "falar" fica embaixo (ou em cima) da peça
-    if (op.esconde && op.esconde.includes(b)) { c += `<path d="M${p[0]},${p[1]} C${mx},${p[1]} ${mx},${q[1]} ${q[0]},${q[1]}" fill="none" stroke="#9fb0c2" stroke-width="9" stroke-linecap="round"/>`; continue; } // o fio do "?" não entrega a resposta
+    if ((op.esconde && op.esconde.includes(b)) || espera(a)) { c += `<path d="M${p[0]},${p[1]} C${mx},${p[1]} ${mx},${q[1]} ${q[0]},${q[1]}" fill="none" stroke="#9fb0c2" stroke-width="9" stroke-linecap="round"/>`; continue; } // o fio do "?" não entrega a resposta
     c += fioArte(`M${p[0]},${p[1]} C${mx},${p[1]} ${mx},${q[1]} ${q[0]},${q[1]}`, val[a.includes && a.includes(':') ? a : refDe(a)[0]], 9);
   }
   for (const n of circ.nos) {
-    const s = n.s || 1, esc = op.esconde && op.esconde.includes(n.id);
+    const s = n.s || 1, esc = (op.esconde && op.esconde.includes(n.id)) || (!!pensa && ['luz', 'visor'].includes(n.tipo) && (op.luzSegredo || circ.fios.some(f => f[1] === n.id && espera(f[0]))));
+    if (pensa && pensa[n.id]) { c += pecaPensar(n, pensa[n.id]); continue; }
     if (n.rotulos) n.rotulo = n.rotulos[n.v]; // nome que muda com a posição da chave
     if (n.tipo === 'chave') { const cl = op.clicavel && !n.fixa; c += `<g class="no-chave${cl ? ' clicavel' : ''}" data-id="${n.id}" tabindex="${cl ? 0 : -1}" role="button" aria-label="Chave em ${n.v}" ${n.fixa ? 'opacity=".6"' : ''}>${em(n.x, n.y, 1.25 * s, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + (n.botao ? `<circle r="40" fill="#c9d6e3"/><circle r="32" cy="${n.v ? 2 : -4}" fill="${n.v ? COR.um : n.cor || '#e2467f'}" stroke="#fff" stroke-width="4"/><text y="${n.v ? 9 : 3}" text-anchor="middle" style="font:900 ${(n.texto || '').length > 2 ? 13 : 20}px var(--ui);fill:#fff">${n.texto || ''}</text>` : chaveArte(n.v)))}</g>` + (n.rotulo ? n.soRotulo || (n.botao && s >= 1) ? `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo}</text>` : (n.pe || n.noCima) && s < 1 ? `<text x="${n.x}" y="${n.y - 46 * s - 9}" text-anchor="middle" class="mrot" style="font-size:19px">${n.rotulo}</text>` : s < 1 ? `<text x="${n.x - 62 * s - 6}" y="${n.y + 7}" text-anchor="end" class="mrot" style="font-size:${Math.min(17, (n.x - 62 * s - 16) / n.rotulo.length / 0.6).toFixed(1)}px">${n.rotulo}</text>` : `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo} = ${n.v}</text>` : ''); }
-    else if (n.tipo === 'porta') c += em(n.x, n.y, s, `<rect x="-48" y="-44" width="96" height="88" rx="16" fill="#fff" stroke="${COR[n.porta]}" stroke-width="3"/>` + em(-2, 0, 1.5, simbolo(n.porta, COR[n.porta])) + `<text y="64" text-anchor="middle" class="mrot" style="fill:${COR[n.porta]}">${NOME[n.porta]}</text>`);
+    else if (n.tipo === 'porta') c += em(n.x, n.y, s, `<rect x="-48" y="-44" width="96" height="88" rx="16" fill="#fff" stroke="${COR[n.porta]}" stroke-width="3"/>` + simboloNoCartao(n.porta) + `<text y="64" text-anchor="middle" class="mrot" style="fill:${COR[n.porta]}">${NOME[n.porta]}</text>`);
     else if (n.tipo === 'display') { const v = val[n.id], pn = pinos(n);
       if (n.caixa) { const acesos = SEG[DIG(v)], cx = n.cx || 395; c += `<rect x="${cx}" y="${n.y - 125}" width="150" height="250" rx="18" fill="#263445" stroke="#52749b" stroke-width="4"/><text x="${cx + 75}" y="${n.y + (n.pe ? -134 : 146)}" text-anchor="middle" class="mrot" style="font-size:15px;fill:#52749b">DECODIFICADOR</text>` + [...'abcdefg'].map((k, i) => { const y = n.y - 105 + i * 34, on = acesos.includes(k); return `<path d="M${cx + 150},${y} H${n.x - 80}" stroke="${on ? '#ff3b3b' : '#9fb6cc'}" stroke-width="${on ? 4 : 2.5}"/><text x="${cx + (n.pe ? 155 : 160)}" y="${y - 5}" style="font:800 13px var(--ui);fill:${on ? '#ff3b3b' : '#9fb6cc'}">${k}</text>`; }).join(''); }
       c += `<rect x="${n.x - 80}" y="${n.y - 130}" width="160" height="246" rx="18" fill="#1d1414" stroke="#52749b" stroke-width="4"/>` + em(n.x, n.y - 8, 0.95, desenharSeg(new Set(SEG[DIG(v)]), {})) + `<text x="${n.x}" y="${n.y + 150}" text-anchor="middle" class="mrot">= ${v}</text>` +
@@ -265,15 +270,15 @@ function desenharCirc(original, op = {}) {
   for (const n of circ.nos) ocupado.push(...lugarDe(n));
   let placas = '';
   for (const f of circ.fios) { // o valor que chega em cada entrada de porta ou bloco, em cima do fio
-    const n = por(f[1]); if (['luz', 'visor', 'canal'].includes(n.tipo) || !temSinal(circ, refDe(f[0])[0])) continue;
+    const n = por(f[1]); if (['luz', 'visor', 'canal'].includes(n.tipo) || !temSinal(circ, refDe(f[0])[0]) || espera(f[0])) continue;
     const [x, y] = pinos(n).entras[kDe(f)], pe = n.tipo === 'tri' && kDe(f) === 1, px = pe ? x : x - 13, py = pe ? y + (n.cima ? -14 : 14) : y;
-    ocupado.push([px - 12, py - 12, px + 12, py + 12]); placas += plaquinha(px, py, segredo(f[0]) ? '?' : val[f[0]], 0.8);
+    ocupado.push([px - 12, py - 12, px + 12, py + 12]); const placa = plaquinha(px, py, segredo(f[0]) ? '?' : val[f[0]], 0.8); placas += pensa && pensa[n.id]?.pisca ? `<g class="pspisca">${placa}</g>` : placa;
   }
   for (const n of circ.nos) { // o valor de cada saída; a chave que já escreve "A = 1" não repete
-    if (['luz', 'visor', 'display', 'canal'].includes(n.tipo) || !temSinal(circ, n.id)) continue;
+    if (['luz', 'visor', 'display', 'canal'].includes(n.tipo) || !temSinal(circ, n.id) || (espera(n.id) && !pensa[n.id].agora)) continue;
     if (n.tipo === 'chave' && n.rotulo && !n.soRotulo && !(n.botao && (n.s || 1) >= 1) && (n.s || 1) >= 1) continue;
     const pn = pinos(n);
-    (pn.sais || [pn.sai]).forEach((q, j) => { const r = pn.sais ? `${n.id}:${j}` : n.id; const [px, py] = lugarDaPlaca(n, q, ocupado, op.montar ? RP + 20 : 24); ocupado.push([px - 15, py - 15, px + 15, py + 15]); placas += plaquinha(px, py, segredo(r) ? '?' : val[r]); });
+    (pn.sais || [pn.sai]).forEach((q, j) => { const r = pn.sais ? `${n.id}:${j}` : n.id; const [px, py] = lugarDaPlaca(n, q, ocupado, op.montar ? RP + 20 : 24); ocupado.push([px - 15, py - 15, px + 15, py + 15]); const placa = plaquinha(px, py, segredo(r) ? '?' : val[r]), e = pensa && pensa[n.id]; placas += e && e.pronta && e.anima ? voaPensar(n, e, px, py, placa) : placa; });
   }
   c += placas;
   if (op.montar) for (const n of circ.nos) {
@@ -286,6 +291,65 @@ function desenharCirc(original, op = {}) {
   if (acertou && ultima) { const v = val[ultima.id], p = pinos(ultima).sai; c += fioArte(`M${p[0]},${p[1]} C${(p[0] + 704 * zx) / 2},${p[1]} ${(p[0] + 704 * zx) / 2},${184 * zy} ${704 * zx},${184 * zy}`, v, 9) + em(750 * zx, 180 * zy, 1.3, ledArte(v)) + `<text x="${750 * zx}" y="${180 * zy + 74}" text-anchor="middle" class="mrot">luz = ${v}</text>`; }
   else if (semResposta) c += `<text x="${750 * zx}" y="${212 * zy}" text-anchor="middle" class="mpergunta">?</text>`;
   return `<svg viewBox="0 0 ${900 * zx} ${360 * zy}" class="mcirc${pe ? ' empe' : ''}" role="img" aria-label="Circuito">${c}</svg>`;
+}
+// ---------- pensar com a porta (slider guiado) ----------
+const corpoDe = n => [n.x + (n.tipo === 'porta' ? -7 : -16) * (n.s || 1), n.y - (n.tipo === 'tri' ? 6 * (n.s || 1) : 0)], bolaDe = n => [n.x + (n.tipo === 'not' ? 27 : 33) * (n.s || 1), n.y];
+function pecaPensar(n, e) {
+  const t = tipoDe(n), s = n.s || 1, cor = COR[t], tri = t === 'tri', [cx, cy] = corpoDe(n), z = Math.min(1.25, s) * (n.tipo === 'porta' ? 1 : 0.8), ent = pinos(n).entras;
+  let c = em(n.x, n.y, s, `<rect x="-48" y="${tri ? -40 : -44}" width="96" height="${tri ? 80 : 88}" rx="16" fill="#fff" stroke="${cor}" stroke-width="3"/><g${n.cima ? ' transform="scale(1,-1)"' : ''}>${tri ? em(0, -6, 1.45, simbolo(t, cor)) : n.tipo === 'porta' ? simboloNoCartao(t) : em(-2, 0, 1.5, simbolo(t, cor))}</g><text y="${n.cima ? 62 : tri ? -48 : 64}" text-anchor="middle" class="mrot" style="fill:${cor}">${tri ? 'TRI-STATE' : t.toUpperCase()}</text>`);
+  if (e.dentro !== null) {
+    if (e.anima === 'pergunta') c += ent.map((q, k) => `<g class="pssome">${`<g class="psvai" style="--dx:${q[0] - 13 - cx}px;--dy:${q[1] - cy}px">${plaquinha(cx, cy, k ? e.b : e.a, 0.8 * z)}</g>`}</g>`).join('');
+    c += `<g class="${e.anima === 'pergunta' ? 'pssurge' : ''}" style="--e:.7s">${plaquinha(cx, cy, e.dentro, z)}</g>`;
+  }
+  return `<g class="pspeca${e.longe ? ' longe' : ''}${e.coberta ? ' coberta' : ''}${e.chama ? ' chama' : ''}">${c}</g>`;
+}
+// a resposta sai de dentro da porta; com bolinha, ela passa pela bolinha e troca de valor
+function voaPensar(n, e, px, py, placa) {
+  const [cx, cy] = corpoDe(n), [bx, by] = bolaDe(n), voa = (x, y, d, dentro) => `<g class="psvai" style="--dx:${x}px;--dy:${y}px;--e:${d}s">${dentro}</g>`;
+  if (e.anima !== 'inverte') return voa(cx - px, cy - py, 0, placa);
+  return `<g class="pssome">${voa(cx - bx, cy - by, 0, plaquinha(bx, by, e.base))}</g><g class="pssurge" style="--e:.7s">${voa(bx - px, by - py, 1, placa)}</g>`;
+}
+// perguntas de circuito em que o aluno pode refazer o raciocínio: fases 2 e 3
+function circDeAjuda(t) {
+  if (![1, 2].includes(estado.fi) || !['simnao', 'escolha'].includes(t.tipo) || t.semPensar) return null;
+  const f = !t.circ && /^p-(and|or|xor|nand|nor|xnor)-([01])([01])q$/.exec(t.figura || '');
+  const circ = f ? circPensar(f[1], Number(f[2]), Number(f[3])) : t.circ;
+  return daParaPensar(circ) ? circ : null;
+}
+function circPensar(porta, a, b) {
+  const uma = porta === 'not' || porta === 'buffer', ch = (id, y, v) => ({ id, tipo: 'chave', x: 150, y, v, rotulo: id.toUpperCase() });
+  return { nos: [...(uma ? [ch('a', 190, a)] : [ch('a', 110, a), ch('b', 270, b)]), { id: 'g', ...(uma ? { tipo: porta } : { tipo: 'porta', porta }), x: 450, y: 190 }, { id: 'l', tipo: 'luz', x: 750, y: 190, rotulo: 'luz' }], fios: [['a', 'g', 0], ...(uma ? [] : [['b', 'g', 1]]), ['g', 'l']] };
+}
+// no celular, duas portas em fila ficam um pouco menores, para o fio entre elas aparecer
+function folgado(circ) {
+  const ps = circ.nos.filter(n => !['chave', 'luz', 'visor'].includes(n.tipo)); if (!emPe() || ps.length !== 2 || ps[0].y !== ps[1].y) return circ;
+  const [a] = [...ps].sort((m, n) => m.x - n.x); return { ...circ, nos: circ.nos.map(n => (ps.includes(n) ? { ...n, s: 0.62, x: n === a ? 372 : 536 } : n)) };
+}
+function telaPensar(t) {
+  const ps = estado.ps, fim = acabou(ps), ops = opcoesPensar(ps), corpo = instr(tituloPensar(ps, ps.ajuda)) +
+    `<div class="ppalco plado${ps.dica ? ' treme' : ''}"><div class="pmini">${desenharCirc(folgado(ps.circ), { pensa: aparencia(ps), luzSegredo: ps.ajuda, clicavel: fim && !ps.ajuda })}</div>${ops.length ? `<div class="pops col pspops">${ops.map(([rot, v]) => `<button class="pop sn${v === null ? ' psacao' : ''}" data-psv="${v}"><b>${rot}</b></button>`).join('')}</div>` : ''}</div>`;
+  ps.anima = null;
+  return [corpo, rodape(guia(ps) + (fim || ps.jaFez ? botaoP(ps.ajuda ? 'RESPONDER' : 'CONTINUAR', 'verde') : ''), 'pspe')];
+}
+function comecarPensar(circ, extra = {}) { estado.ps = Object.assign(novoPensar(preparar(circ)), extra); }
+function mexeuPensar(som) {
+  const ps = estado.ps;
+  if (acabou(ps) && !ps.jaFez) { ps.jaFez = true; if (!ps.ajuda) { estado.tentativas++; if (!ps.errou) { estado.combo++; estado.acertos++; } else estado.combo = 0; } som = 'acerto'; }
+  tocar(som, som === 'acerto' ? Math.max(0, estado.combo - 1) : undefined); render();
+}
+function clicarPensar(v) {
+  const ps = estado.ps;
+  if (v === null) return andar(ps, 1) && mexeuPensar('clique');
+  mexeuPensar(responderPasso(ps, v) ? (passoAtual(ps).tipo === 'inverte' ? 'clique' : 'liga') : 'erro');
+}
+function setaPensar(d) {
+  const ps = estado.ps; if (andar(ps, d)) return mexeuPensar('clique');
+  if (d > 0 && !acabou(ps)) app.querySelectorAll('.pop[data-psv]').forEach(b => { b.classList.remove('pschama'); void b.offsetWidth; b.classList.add('pschama'); }); // aqui quem anda o slider é a resposta
+}
+function seguirPensar() {
+  const ps = estado.ps; if (!ps.jaFez) return;
+  tocar('clique'); if (!ps.ajuda) { estado.i++; return tela(); }
+  estado.ps = null; estado.resp = null; estado.sel = null; render();
 }
 const maoEm = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="30" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
 const maoArrasta = (p, q) => `<g class="mao-fantasma arrasta" style="--x:${p[0]}px;--y:${p[1]}px;--x2:${q[0]}px;--y2:${q[1]}px"><circle r="22" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
@@ -1716,7 +1780,8 @@ function botaoP(txt, cls = '', dis = false) { return `<button class="pbt ${cls}"
 function tela() {
   const { f, i } = estado; const t = f.telas[i];
   if (!t) return fimFase();
-  estado.t = t; estado.resp = null; estado.mexeu = 0; estado.sel = null; estado.dica = false; estado.primeira = true; estado.exp = new Set();
+  estado.t = t; estado.ps = null; if (t.tipo === 'pensar') comecarPensar(t.circ || circPensar(t.porta, ...t.ent));
+  estado.resp = null; estado.mexeu = 0; estado.sel = null; estado.dica = false; estado.primeira = true; estado.exp = new Set();
   estado.circ = t.circ ? JSON.parse(JSON.stringify(t.circ)) : null; estado.hist = []; if (estado.circ && t.cenario) anotar();
   clearInterval(relogio); relogio = null;
   if (t.tipo === 'painel') estado.pn = novoPainel();
@@ -1737,7 +1802,8 @@ function instr(t) { return `<h1 class="pinstr">${t}</h1>`; }
 function render() {
   const t = estado.t; let corpo = '', rod = '';
   const continuar = `<span class="pdica">${toqueTela ? '' : `Aperte ${kbd('Enter')} para continuar`}</span>` + botaoP('CONTINUAR');
-  if (t.tipo === 'historia') {
+  if (estado.ps) [corpo, rod] = telaPensar(t);
+  else if (t.tipo === 'historia') {
     corpo = `<div class="ppalco">${CENAS[t.cena]()}<div class="phist"><p>${t.texto}</p><b>${t.destaque}</b></div></div>`;
     rod = rodape(continuar);
   } else if (t.tipo === 'energia') {
@@ -1856,16 +1922,16 @@ function render() {
     corpo = instr(t.instr) + `<div class="ppalco">${desenharCirc(estado.circ, { montar: true, sel: estado.sel, mao })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${estado.sel ? `Agora ${toqueTela ? 'toque' : 'clique'} no pino que RECEBE (bolinha da esquerda)` : `${toqueTela ? 'Toque' : 'Clique'} no pino que ENVIA (bolinha da direita) ${toqueTela ? '' : `· ${kbd('Esc')} cancela`}`}</span>`);
   }
-  if (estado.resp) {
+  if (estado.resp && !estado.ps) {
     const ok = estado.resp === 'ok';
-    rod = rodape(`<div class="pmsg"><span class="pselo">${icone(ok ? 'check' : 'pergunta')}</span><div><b>${ok ? ['Isso!', 'Muito bem!', 'Mandou bem!'][estado.i % 3] : 'Quase!'}</b><span>${ok ? t.ok.replace(/^Isso! /, '') : t.tipo === 'painel' && !t.erro ? erroPainel(estado.pn, t.alvo) : t.erro}</span></div></div>` + botaoP(ok ? 'CONTINUAR' : 'TENTAR DE NOVO', ok ? 'verde' : 'vermelho'), ok ? 'ok' : 'erro');
+    rod = rodape(`<div class="pmsg"><span class="pselo">${icone(ok ? 'check' : 'pergunta')}</span><div><b>${ok ? ['Isso!', 'Muito bem!', 'Mandou bem!'][estado.i % 3] : 'Quase!'}</b><span>${ok ? t.ok.replace(/^Isso! /, '') : t.tipo === 'painel' && !t.erro ? erroPainel(estado.pn, t.alvo) : t.erro}</span></div></div>` + botaoP(ok ? 'CONTINUAR' : circDeAjuda(t) ? 'PENSAR PASSO A PASSO' : 'TENTAR DE NOVO', ok ? 'verde' : 'vermelho'), ok ? 'ok' : 'erro');
   }
-  if (t.cenario) { // a cena do dia a dia ao lado do circuito ou da pergunta
+  if (t.cenario && !estado.ps) { // a cena do dia a dia ao lado do circuito ou da pergunta
     const [nome, ents, sai, op] = t.cenario({ val: estado.circ ? avaliar(estado.circ) : {}, visto: estado.resp === 'ok', fez: !!estado.resp, e: estado, digito: segs => desenharSeg(new Set(segs)), numero: n => desenharSeg(new Set(SEG[DIG(n)])), toca: tocaCena(t), guia: guiaCena(t), cel: emPe() });
     corpo = corpo.replace(/<div class="ppalco([^"]*)">/, (_, cl) => `<div class="ppalco${cl} comcena${t.soCena ? ' solta' : ''}"><div class="pcena">${soCena(nome, ents, sai, op)}</div>`);
   }
   app.innerHTML = `<div class="pjogo${estiloNovo() ? ' novo' : ''}">${barra()}${corpo}${rod}</div>`;
-  marcaN(app); encaixar(app, t); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, t); });
+  const chaveTela = estado.ps ? estado.ps.circ : t; marcaN(app); encaixar(app, chaveTela); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, chaveTela); });
   ligarTela();
 }
 // as peças da cena também podem ser pressionadas: elas usam as mesmas classes do circuito
@@ -1926,6 +1992,8 @@ function verificar() {
 }
 function principal() {
   const t = estado.t;
+  if (estado.ps) return seguirPensar();
+  const ajuda = estado.resp === 'erro' && circDeAjuda(t); if (ajuda) { tocar('clique'); comecarPensar(ajuda, { ajuda: true }); return render(); }
   if (t.tipo === 'chat' && !estado.resp) return enviarChat();
   if (t.tipo === 'pacote' && !estado.resp) return seguirPacote();
   if (t.tipo === 'zoom' && !estado.resp && estado.etapa < t.camadas.length - 1) {
@@ -1943,6 +2011,7 @@ function principal() {
 // cada toque guarda uma foto dos valores: é dela que a onda da cena é desenhada
 const anotar = () => { if (estado.circ) estado.hist.push({ ...avaliar(estado.circ) }); };
 function mexerChave(id) {
+  if (estado.ps) { const n = estado.ps.circ.nos.find(x => x.id === id); n.v = 1 - n.v; tocar(n.v ? 'liga' : 'desliga'); estado.ps = Object.assign(novoPensar(estado.ps.circ), { jaFez: true }); return render(); }
   const n = estado.circ.nos.find(x => x.id === id); if (!n || n.fixa || estado.resp || estado.bloqueio) return;
   const combo = () => estado.circ.nos.filter(x => x.tipo === 'chave').map(x => x.v).join('');
   if (n.botao) { if (n.v) return; n.v = 1; estado.mexeu++; estado.ultimo = id; tocar('clique'); avaliar(estado.circ); anotar(); render();
@@ -2133,7 +2202,10 @@ function ligarTela() {
   });
   app.querySelectorAll('.interruptor.clicavel').forEach(g => g.addEventListener('click', mexerInterruptor));
   app.querySelectorAll('.no-chave.clicavel').forEach(g => g.addEventListener('click', () => mexerChave(g.dataset.id)));
-  app.querySelectorAll('.pop').forEach(b => b.addEventListener('click', () => {
+  app.querySelectorAll('.pop[data-psv]').forEach(b => b.addEventListener('click', () => clicarPensar(b.dataset.psv === 'null' ? null : Number(b.dataset.psv))));
+  app.querySelectorAll('[data-psd]').forEach(b => b.addEventListener('click', () => setaPensar(Number(b.dataset.psd))));
+  app.querySelectorAll('[data-ps]').forEach(b => b.addEventListener('click', () => { if (irPara(estado.ps, Number(b.dataset.ps))) mexeuPensar('clique'); }));
+  app.querySelectorAll('.pop:not([data-psv])').forEach(b => b.addEventListener('click', () => {
     if (estado.resp) return; tocar('clique');
     estado.sel = b.dataset.k !== undefined ? Number(b.dataset.k) : b.dataset.v === 'true'; render();
   }));
@@ -2195,6 +2267,14 @@ document.addEventListener('keydown', e => {
   if (!estado || e.target.closest('input,textarea')) return;
   if (estado.fim) { if (e.key === 'Enter') $('#pbt')?.click(); return; }
   const t = estado.t; if (!t) return;
+  if (estado.ps) {
+    if (e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return; // o botão em foco já responde
+    const ops = opcoesPensar(estado.ps), k = { ArrowUp: 0, ArrowDown: 1 }[e.key], cifra = /^[01]$/.test(e.key) && passoAtual(estado.ps).tipo === 'inverte';
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); setaPensar(e.key === 'ArrowRight' ? 1 : -1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (acabou(estado.ps)) seguirPensar(); else if (ops[0][1] === null) clicarPensar(null); }
+    else if (k !== undefined && ops.length === 2) { e.preventDefault(); clicarPensar(ops[k][1]); } else if (cifra) clicarPensar(Number(e.key));
+    return;
+  }
   if (e.key === 'Enter' || (e.key === 'ArrowRight' && (estado.resp === 'ok' || t.tipo === 'historia' || t.tipo === 'conceito' || t.tipo === 'zoom'))) { e.preventDefault(); const b = $('#pbt'); if (b && !b.disabled) principal(); return; }
   if (estado.resp) return;
   if (t.tipo === 'energia' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); mexerInterruptor(); }
@@ -2224,6 +2304,11 @@ document.addEventListener('keydown', e => {
   if (t.tipo === 'simnao' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); estado.sel = e.key === 'ArrowUp'; tocar('clique'); render(); }
   if (t.tipo === 'montar' && e.key === 'Escape') { estado.sel = null; render(); }
 });
+
+// no celular, deslizar o dedo anda o slider do raciocínio
+let dedoX = null;
+app.addEventListener('touchstart', e => { dedoX = estado && estado.ps ? e.touches[0].clientX : null; }, { passive: true });
+app.addEventListener('touchend', e => { if (dedoX === null || !estado || !estado.ps) return; const d = e.changedTouches[0].clientX - dedoX; dedoX = null; if (Math.abs(d) > 60) setaPensar(d < 0 ? 1 : -1); });
 
 // ---------- rotas ----------
 function rota() {

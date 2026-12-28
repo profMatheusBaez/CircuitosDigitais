@@ -28,6 +28,7 @@ export const MODULO_BUFFER = {
       pecaNoMeio,
       { tipo: 'toque', instr: 'Esta é a peça no circuito. Mexa na chave.', circ: semNome(um(0)), alvo: e => e.mexeu >= 2, mao: 'c', ok: 'A luz sempre fica igual à chave.' },
       { tipo: 'conceito', nome: 'PORTA BUFFER (porta do igual)', frase: 'Sai o <b>mesmo</b> bit que entrou, com força de novo.', figura: 'buffer11' },
+      { tipo: 'pensar', porta: 'buffer', ent: [1] },
       E('A chave está em 0. Como fica a luz?', [['Acesa', 'luz1'], ['Apagada', 'luz0']], 1, 'Isso! Entra 0, sai 0.', 'O BUFFER não inverte. Se entra 0, sai...?', { circ: um(0), esconde: 'l', revela: true }),
     ] },
     { nome: 'Faça igual', micro: 'Uma entrada, uma saída', ganho: 'Você aprendeu a ligar o BUFFER', telas: [
