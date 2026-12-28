@@ -1734,8 +1734,8 @@ function render() {
   } else if (t.tipo === 'viva') {
     const st = estado.vv, livre = t.modo === 'mexer' || t.modo === 'descobrir', pode = livre && !estado.resp && !estado.bloqueio;
     // montando a tabela, o contorno na cena ajuda na primeira metade; depois, só a casa que brilha
-    const guia = pode && ((t.mao && !st.mexeu) || (t.modo === 'descobrir' && (st.erro || st.linha < 2 ** (t.n - 1))) || (t.modo === 'mexer' && st.mexeu >= 6)) ? dicaViva(t, st) : null;
-    corpo = instr(st.erro ? `Quase! ${t.modo === 'descobrir' ? `Da esquerda para a direita: agora é a coluna ${t.rot[st.col]}.` : t.porque(st.ents, st)}` : typeof t.instr === 'function' ? t.instr(st.ents) : t.instr) + `<div class="ppalco pviva"><div class="vcena">${desenharViva(t, st, { clicavel: pode, dica: guia, mao: st.mexeu && t.modo === 'descobrir' ? null : maoEm })}${!livre && !estado.resp ? `<div class="vops">${[0, 1].map(v => `<button class="vbt" data-v="${v}" ${estado.bloqueio ? 'disabled' : ''}>${bitMini(v)}<b>${t.resp[v]}</b></button>`).join('')}</div>` : ''}</div>${t.modo === 'mexer' ? '' : tabelaViva(t, st)}</div>`;
+    const guia = pode && ((t.mao && !st.mexeu) || (t.modo === 'descobrir' && st.col < t.n && (st.erro || st.linha < 2 ** (t.n - 1))) || (t.modo === 'mexer' && st.mexeu >= 6)) ? dicaViva(t, st) : null;
+    corpo = instr(st.erro ? `Quase! ${t.modo === 'descobrir' ? `Da esquerda para a direita: agora é a coluna ${t.rot[st.col]}.` : t.porque(st.ents, st)}` : typeof t.instr === 'function' ? t.instr(st.ents) : t.instr) + `<div class="ppalco pviva"><div class="vcena">${desenharViva(t, st, { clicavel: pode, dica: guia, mao: st.mexeu >= t.n && t.modo === 'descobrir' ? null : maoEm })}${!livre && !estado.resp ? `<div class="vops">${[0, 1].map(v => `<button class="vbt" data-v="${v}" ${estado.bloqueio ? 'disabled' : ''}>${bitMini(v)}<b>${t.resp[v]}</b></button>`).join('')}</div>` : ''}</div>${t.modo === 'mexer' ? '' : tabelaViva(t, st)}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${livre ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar}` : t.modo === 'escrever' ? 'Escolha 0 ou 1 para a casa que brilha' : `${toqueTela ? 'Olhe a cena e toque' : 'Olhe a cena e clique'} na resposta`}</span><span class="pdica vconta">${t.modo === 'descobrir' ? `${st.prontas.size} de ${2 ** t.n} ${t.unidade || 'jeitos'}` : !livre ? (q => `falta${q > 1 ? 'm' : ''} ${q} ${t.modo === 'escrever' ? 'linha' : 'jeito'}${q > 1 ? 's' : ''}`)(Math.max(1, st.fila.length - st.i)) : ''}</span>`);
   } else if (t.tipo === 'falta') {
     corpo = instr(estado.fa.erro ? `Quase! Qual das duas contas ${estado.fa.j ? 'termina em' : 'dá'} ${estado.fa.chegar[estado.fa.j]}?` : t.instr) + `<div class="ppalco pcolwrap">${desenharFalta(t, estado.fa)}${estado.resp ? '' : botoesFalta(t, estado.fa)}</div>`;
@@ -1999,7 +1999,7 @@ function mexerEntViva(k) {
   mexerViva(t, st, k); tocar(st.ents[k] ? 'liga' : 'desliga');
   if (venceuViva(t, st)) { estado.bloqueio = true; render(); setTimeout(() => { if (estado && estado.vv === st) responder(true); }, 900); } else render();
 }
-// a tabela se escreve sozinha, casa por casa, até a próxima casa que depende do aluno
+// com a linha completa, a tabela mostra a saída e desce para a próxima linha
 let relogioTab = 0;
 function andarTabela() {
   const t = estado.t, st = estado.vv; clearTimeout(relogioTab); if (esperaViva(t, st)) return;

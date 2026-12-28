@@ -32,15 +32,17 @@ export function mexerViva(t, st, k) {
     if (venceuViva(t, st)) return false;
     if (k !== st.col) { if (!andando) st.erro = true; return false; }
   }
-  st.ents[k] = 1 - st.ents[k]; st.mexeu++; st.erro = false; return true;
+  st.mexeu++; st.erro = false;
+  if (t.modo === 'descobrir') st.ents[st.col++] = entsDe(st.linha, t.n)[k]; // a entrada da vez assume o valor que a linha pede, mesmo quando não muda
+  else st.ents[k] = 1 - st.ents[k];
+  return true;
 }
-// 'descobrir': a coluna da vez está diferente da linha pedida, então a tabela espera o aluno
-export const esperaViva = (t, st) => st.linha < 2 ** t.n && st.col < t.n && st.ents[st.col] !== entsDe(st.linha, t.n)[st.col];
-// 'descobrir': anda uma casa. Escreve a entrada que já está certa, depois a saída, depois desce para a próxima linha
+// 'descobrir': toda linha espera o aluno passar por cada entrada, começando pela da esquerda
+export const esperaViva = (t, st) => st.linha < 2 ** t.n && st.col < t.n;
+// 'descobrir': com as entradas prontas, escreve a saída e depois desce para a próxima linha
 export function andarViva(t, st) {
   if (st.linha >= 2 ** t.n || esperaViva(t, st)) return;
-  if (st.col < t.n) { st.col++; st.nova = null; }
-  else if (!st.prontas.has(st.linha)) { st.prontas.add(st.linha); st.nova = st.linha; }
+  if (!st.prontas.has(st.linha)) { st.prontas.add(st.linha); st.nova = st.linha; }
   else { st.linha++; st.col = 0; st.nova = null; }
 }
 export const venceuViva = (t, st) => (t.modo === 'mexer' ? t.alvo(st.ents, t.f(st.ents)) : t.modo === 'descobrir' ? st.prontas.size === 2 ** t.n : st.i >= st.fila.length);
@@ -163,8 +165,8 @@ const MAO = { radio: [[166, 220], [474, 220]], cinto: [[74, 236], [566, 236]], c
 // na cantina as cestas mudam de lugar conforme a quantidade
 const maoCantina = (n, k) => [164 - (n - 1) * (n > 2 ? 100 : 128) / 2 + k * (n > 2 ? 100 : 128), 214];
 export function desenharViva(t, st, op = {}) {
-  const esconde = t.modo === 'descobrir' ? !st.prontas.has(st.linha) : t.modo !== 'mexer' && !st.mostra, sai = esconde ? null : t.f(st.ents), idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
-  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k]}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, st.ents), sai, { ...op, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...(t.cena === 'cantina' ? maoCantina(t.n + (t.cenaOp?.sempre ? 1 : 0), idx) : MAO[t.cena][idx])) : ''}${faixa(t, st.ents, sai, t.conta && !st.ents.includes(null) && t.conta(st.ents))}</svg>`;
+  const esconde = t.modo === 'descobrir' ? !st.prontas.has(st.linha) : t.modo !== 'mexer' && !st.mostra, sai = esconde ? null : t.f(st.ents), ve = t.modo === 'descobrir' && !st.prontas.has(st.linha) ? st.ents.map((v, k) => (k < st.col ? v : null)) : st.ents, idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
+  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k]}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, t.cena === 'cinema' ? ve : st.ents), sai, { ...op, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...(t.cena === 'cantina' ? maoCantina(t.n + (t.cenaOp?.sempre ? 1 : 0), idx) : MAO[t.cena][idx])) : ''}${faixa(t, ve, sai, t.conta && !ve.includes(null) && t.conta(ve))}</svg>`;
 }
 export function tabelaViva(t, st) {
   const bit = v => `<span class="bmini b${v}">${v}</span>`, vaz = '<span class="bmini vaz"></span>', monta = t.modo === 'descobrir' || t.modo === 'escrever', atual = monta ? st.linha : linhaDe(st.ents);

@@ -33,18 +33,19 @@ test('resposta errada não preenche a linha', () => {
 test('montar a tabela: linhas de cima para baixo, colunas da esquerda para a direita', () => {
   const t = telas.find(x => x.modo === 'descobrir'), st = novaViva(t), casas = [];
   while (!venceuViva(t, st)) {
-    if (esperaViva(t, st)) { mexerViva(t, st, st.col); continue; }
-    const antes = `${st.linha}${st.col}`; andarViva(t, st); if (st.nova !== null || st.col) casas.push(antes);
+    const antes = `${st.linha}${st.col}`;
+    if (esperaViva(t, st)) { mexerViva(t, st, st.col); casas.push(antes); } else { andarViva(t, st); if (st.nova !== null) casas.push(antes); }
   }
   assert.deepEqual(casas, Array.from({ length: 32 }, (_, i) => `${i >> 2}${i % 4}`));
 });
 
 test('montar a tabela: coluna fora da vez não muda a cena', () => {
   const t = telas.find(x => x.modo === 'descobrir'), st = novaViva(t);
-  while (!(st.linha === 2 && esperaViva(t, st))) esperaViva(t, st) ? mexerViva(t, st, st.col) : andarViva(t, st);
-  assert.deepEqual([st.ents, st.col], [[0, 0, 1], 1]); // 001 → 010: a Bia vem antes do Caio
-  assert.equal(mexerViva(t, st, 2), false); assert.equal(st.erro, true); assert.deepEqual(st.ents, [0, 0, 1]);
-  assert.equal(mexerViva(t, st, 1), true); assert.equal(st.erro, false);
+  while (!(st.linha === 1 && esperaViva(t, st))) esperaViva(t, st) ? mexerViva(t, st, st.col) : andarViva(t, st);
+  assert.equal(st.col, 0); // na linha 001 só o voto do Caio muda, mas ela começa pela Ana
+  assert.equal(mexerViva(t, st, 2), false); assert.equal(st.erro, true); assert.equal(st.col, 0);
+  for (const k of [0, 1, 2]) assert.equal(mexerViva(t, st, k), true);
+  assert.equal(st.erro, false); assert.deepEqual(st.ents, [0, 0, 1]);
 });
 
 test('as linhas já prontas ficam sempre no começo da tabela, para o aluno continuar para baixo', async () => {

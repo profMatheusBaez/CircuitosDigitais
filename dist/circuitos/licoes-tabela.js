@@ -46,7 +46,7 @@ export const MODULO_TAB3 = {
       ] },
       cine({ modo: 'mexer', instr: 'Mude os votos até eles irem ao cinema.', alvo: (e, s) => s === 1, mao: true, ok: 'Isso! Com 2 "quero", a maioria venceu.' }),
       { tipo: 'escolha', instr: 'Cada voto virou um número. "QUERO" virou qual?', figura: 'votos-110', emLinha: true, ops: [['<span class="bmini b1">1</span>', 'txt'], ['<span class="bmini b0">0</span>', 'txt']], certa: 0, ok: 'Isso! Quero = 1. Não quero = 0. Cada amigo é uma entrada.', erro: 'A plaquinha QUERO é laranja, como o fio com energia.' },
-      cine({ modo: 'descobrir', instr: 'Monte a tabela: da esquerda para a direita, de cima para baixo.', mao: true, ok: 'São 8 jeitos de votar. Em ordem, nenhum fica de fora!' }),
+      cine({ modo: 'descobrir', ondeClicar: 'no amigo da vez: primeiro a Ana, depois a Bia e o Caio', instr: 'Monte a tabela: da esquerda para a direita, de cima para baixo.', mao: true, ok: 'São 8 jeitos de votar. Em ordem, nenhum fica de fora!' }),
       { tipo: 'conceito', titulo: 'Você anotou todos os jeitos de votar!', nome: 'TABELA VERDADE (lista de todos os jeitos)', frase: 'Cada linha é <b>um jeito de votar</b> e o que acontece com ele.', figura: 'tabviva' },
     ] },
     { nome: 'Faça igual', micro: 'Uma linha de cada vez', ganho: 'Você completou a tabela da maioria', telas: [
