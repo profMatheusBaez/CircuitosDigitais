@@ -99,17 +99,20 @@ export const MODULO_VASSIGN = {
   id: 'vassign', titulo: 'assign com & | ~ ^', historia: 'A regra em uma linha', capa: 'verilog',
   fases: [
     { nome: 'Conheça', micro: 'O E vira &', ganho: 'Você testou o assign', telas: [
-      Z([['Na mensagem para o Caio: led = a E b.', 'zapTecla', 'No Verilog, o E é uma tecla: &.']]),
+      Z([['Na mensagem para o Caio: led = a E b.', 'zapTecla', 'No Verilog, o E é uma tecla: &.'], ['A mesma regra, escrita de três jeitos.', 'ideiaE', 'A ideia é a mesma. Só muda o sinal.']]),
       T('Teste o código: acenda o LED.', COD.and, (st, led) => led === 1, '& é a porta AND: precisa dos dois botões.', { zonas: true }),
       G('<code>assign</code> (liga o LED à regra)', 'A regra vale o <b>tempo todo</b>, como um fio com uma porta.', 'codcirc-and'),
     ] },
     { nome: 'Faça igual', micro: 'Cada porta, uma tecla', ganho: 'Você escreveu AND e OR', telas: [
+      Z([['O OU também ganha uma tecla.', 'ideiaOu', 'O + da expressão vira uma barra em pé: |.']]),
       G('CADA PORTA É UMA TECLA', 'São as <b>mesmas portas</b> do módulo 1.', 'simbolos'),
       Q('O LED só pode acender com os dois botões. Qual símbolo faz isso?', porta('a ▢ b'), ['|', '&'], '&', '& é a porta AND.', 'Escolha um símbolo e teste os botões.', { zonas: true }),
-      Q('Agora qualquer botão acende o LED. Qual símbolo faz isso?', porta('a ▢ b'), ['&', '^', '|'], '|', '| é a porta OR.', 'Teste: precisa acender com um e também com os dois.', { zonas: true }),
+      Q('Um botão ou os dois acendem o LED. Qual símbolo?', porta('a ▢ b'), ['&', '^', '|'], '|', '| é a porta OR.', 'Teste: precisa acender com um e também com os dois.', { zonas: true }),
     ] },
     { nome: 'Varie', micro: 'O contrário e os diferentes', ganho: 'Você usou NOT e XOR', telas: [
+      Z([['O NÃO também ganha uma tecla.', 'ideiaNao', 'O teclado não escreve barra em cima da letra.']]),
       T('O ~ é o NOT (contrário). Acenda o LED.', COD.not, (st, led) => led === 1, 'Com a em 0, o contrário é 1.', { inicio: { a: 1 }, zonas: true }),
+      Z([['O sinal da XOR vira um chapeuzinho.', 'ideiaXor', 'O ⊕ da expressão vira ^ no teclado.']]),
       Q('O LED só acende com botões diferentes. Qual símbolo faz isso?', porta('a ▢ b'), ['^', '&', '|'], '^', '^ é a porta XOR.', 'Teste os dois em 1: o LED tem que apagar.', { zonas: true }),
     ] },
     { nome: 'Sem ajuda', micro: 'Ler a regra', ganho: 'Você lê regras', telas: [
@@ -132,11 +135,12 @@ export const MODULO_VALWAYS = {
   id: 'valways', titulo: 'always e o clock', historia: 'A cada pulso do clock', capa: 'verilog',
   fases: [
     { nome: 'Conheça', micro: 'O contador vira código', ganho: 'Você escreveu um contador', telas: [
-      Z([['Lembra da catraca? Passou um, soma um.', 'catracaDepois', 'Como escrever "a cada pulso" em Verilog?']]),
+      Z([['Lembra da catraca? Passou um, soma um.', 'catracaDepois', 'Como escrever "a cada pulso" em Verilog?'], ['A frase vira uma linha de código.', 'ideiaPulso', 'O que a frase diz, a linha diz também.']]),
       N('Pressione a peça que pisca e veja a linha dela.', COD.conta, 'O contador inteiro em 9 linhas!', PASSOS_CONTA),
       G('<code>always @(posedge clk)</code> (a cada pulso)', '<b>always</b> é sempre. <b>posedge</b> é a subida do pulso.', 'codcirc-conta'),
     ] },
     { nome: 'Faça igual', micro: 'Quem soma?', ganho: 'Você achou o +1', telas: [
+      Z([['E o "soma um"? Também vira código.', 'ideiaSoma', 'A setinha <= quer dizer: recebe no pulso.']]),
       T('Dê pulsos até o cont chegar em 3.', COD.conta, st => st.cont === 3, 'A cada pulso, cont ganhou mais 1.', { zonas: true }),
       L('Qual linha soma 1?', COD.conta, 6, 'cont recebe cont + 1.', 'Procure o + 1.', { zonas: true }),
       G('<code><=</code> (recebe no pulso)', 'No pulso, <b>cont</b> recebe o valor novo.', 'cod-conta'),

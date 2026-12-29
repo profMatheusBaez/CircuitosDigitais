@@ -59,26 +59,29 @@ export const MODULO_INSTR = {
   id: 'instr', titulo: 'Instruções LDA, LDB, ADD, OUT, JMP', historia: 'As palavras da CPU', capa: 'cpu',
   fases: [
     { nome: 'Conheça', micro: 'Anote no A', ganho: 'Você rodou o LDA', telas: [
-      Z([['Na lista da Bia: anote 2 no A.', 'gin0', 'Na CPU, a mesma linha se escreve LDA 2.']]),
+      Z([['Na lista da Bia: anote 2 no A.', 'gin0', 'Bia lê a frase. A CPU lê um código curto.'], ['A mesma linha, no jeito da CPU.', 'ideiaLda', 'Cada pedaço da frase vira um pedaço do código.']]),
       P('Dê pulsos até o A mostrar 2.', ['LDA 2'], st => st.a === 2, 'LDA 2 pôs o 2 no A.', 'O A muda no terceiro pulso.', { mao: true }),
       C('<code>LDA 2</code> (ponha 2 no A)', '<b>LD</b> vem de load, que é carregar em inglês.', 'cpu-lda'),
     ] },
     { nome: 'Faça igual', micro: 'Anote no B', ganho: 'Você rodou o LDB', telas: [
+      Z([['E para anotar no bilhete B?', 'ideiaLdb', 'Só muda a última letra.']]),
       P('Agora a linha 1: dê pulsos até o B mostrar 3.', ['LDA 2', 'LDB 3'], st => st.b === 3, 'LDB 3 pôs o 3 no B.', 'Continue dando pulsos.', { ini: { a: 2, pc: 1 } }),
       E('Bia anotou 4 no bilhete B. Qual linha faz isso na CPU?', ['LDA 4', 'LDB 4', 'LDB 3'], 1, 'LDB põe no B. O número é 4.', 'Olhe o nome do bilhete e o número.', { cenario: gin({ a: 2, b: 4, foco: ['b'], l: 1, lin: ['anote 2 no A', 'anote 4 no B', 'some no A', 'mostre o A'] }) }),
       C('<code>LDB 3</code> (ponha 3 no B)', 'A <b>última letra</b> diz onde guardar: A ou B.', 'cpu-ldb'),
     ] },
     { nome: 'Varie', micro: 'Some', ganho: 'Você somou', telas: [
+      Z([['A linha da soma fica bem curta.', 'ideiaAdd', 'O A recebe A + B.']]),
       P('Linha 2: dê pulsos até o A mostrar a soma.', ['LDA 2', 'LDB 3', 'ADD'], st => st.a === 5, '2 + 3 = 5 foi para o A.', 'Continue até o ADD executar.', { ini: { a: 2, b: 3, pc: 2 } }),
       E('A = 1 e B = 3. Depois do ADD, o A fica com...', ['1', '3', '4'], 2, 'O A recebe 1 + 3.', 'ADD: o A recebe A + B.', { figura: 'cpu-somar13' }),
       C('<code>ADD</code> (some)', 'A ULA soma, e o <b>A</b> recebe o resultado.', 'cpu-add'),
     ] },
     { nome: 'Sem ajuda', micro: 'Mostre', ganho: 'Você mostrou o resultado', telas: [
+      Z([['Falta mostrar o resultado.', 'ideiaOut', 'O número do A aparece no display.']]),
       P('Rode as 4 linhas até o display mostrar a soma.', ['LDA 1', 'LDB 3', 'ADD', 'OUT'], st => st.out === 4, '1 + 3 = 4 no display.', 'Continue até o OUT executar.'),
       C('<code>OUT</code> (mostre)', 'O display copia o número do <b>A</b>.', 'cpu-out'),
     ] },
     { nome: 'Desafio', micro: 'Volte', ganho: 'Medalha das instruções', telas: [
-      Z([['E se a lista mandar voltar?', 'ginVolta', 'Na CPU, voltar à linha 0 se escreve JMP 0.']]),
+      Z([['E se a lista mandar voltar?', 'ginVolta', 'Ela recomeça da linha 0.'], ['Voltar também tem um código.', 'ideiaJmp', 'JMP 0: a próxima linha é a linha 0.']]),
       P('Dê pulsos até o PC voltar para a linha 0.', ['ADD', 'OUT', 'JMP 0'], st => st.saltos >= 1, 'O programa recomeçou! É um loop, como no Arduino.', 'Continue até o JMP executar.', { ini: { a: 1, b: 1 } }),
       C('<code>JMP 0</code> (pule para a linha 0)', '<b>JMP</b> vem de jump, que é pular em inglês.', 'cpu-jmp', 'Guarde isso!'),
     ] },

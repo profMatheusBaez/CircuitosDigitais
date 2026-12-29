@@ -11,12 +11,13 @@ const srC = (q = 0, rot = ['S', 'R', 'aviso'], cores = ['#1fa463', '#e2467f']) =
 // memória com dado, enable, pulso e reset
 const memC = (q = 0, dado = 0, en = 0, rot = 'guardado') => ({ nos: [ch('d', dado, 75, 'dado', 0.6), ch('en', en, 150, 'enable', 0.6), { ...bot('clk', 228, '', 'pulso', '#0097a7'), s: 0.6 }, { ...bot('rst', 306, '', 'reset', '#e2467f'), s: 0.6 }, { id: 'm', tipo: 'bloco', bloco: 'memo', x: 470, y: 190, q, h: 250 }, L(rot)], fios: [['d', 'm', 0], ['en', 'm', 1], ['clk', 'm', 2], ['rst', 'm', 3], ['m', 'l']] });
 
-// ---------- cenas: o tambor (bloco 2), o ônibus (bloco 3) e a aula de dança com permissão (bloco 4) ----------
+// ---------- cenas: o tambor (bloco 2), o ônibus (bloco 3) e o videogame pausado (bloco 4) ----------
 const noOnibus = ({ val, e, toca, guia }) => ['onibus', [val.s, val.r], val.l, { toca, guia, onda: e.hist, linhas: [['PARE', 's', '#1fa463'], ['porta', 'r', '#e2467f'], ['aviso', 'l', '#1fa463']] }];
 const pergOnibus = (ents, sai) => ({ visto }) => ['onibus', ents, visto ? sai : null, {}];
 const BUS = [['PARE', 'porta', 'aviso'], ['#1fa463', '#e2467f']];
-const naDanca = ({ val, e, toca, guia }) => ['danca', [val.d, val.l], 1, { pode: val.en, zera: val.rst, bate: val.clk, toca, guia, onda: e.hist, linhas: [['tambor', 'clk', '#0097a7'], e.hist.some(h => h.rst) || e.t.apito ? ['apito', 'rst', '#e2467f'] : ['placa', 'en', '#8b4fd8'], ['Bia', 'l', '#1fa463']] }];
-const pergDanca = (antes, depois, op, opDepois = op) => ({ visto }) => ['danca', visto ? depois : antes, visto ? 1 : null, visto ? opDepois : op];
+// o herói do jogo: dado = boné escolhido, pulso = botão A, enable = jogo rodando (0 = pausado), reset = reiniciar
+const noJogo = ({ val, e, toca, guia }) => ['heroi', [val.d, val.l], 1, { pode: val.en, zera: val.rst, bate: val.clk, toca, guia, onda: e.hist, linhas: [['botão A', 'clk', '#0097a7'], e.hist.some(h => h.rst) || e.t.reinicia ? ['reiniciar', 'rst', '#e2467f'] : ['jogando', 'en', '#8b4fd8'], ['herói', 'l', '#1fa463']] }];
+const pergJogo = (antes, depois, op, opDepois = op) => ({ visto }) => ['heroi', visto ? depois : antes, visto ? 1 : null, visto ? opDepois : op];
 
 export const MODULO_FREQ = {
   id: 'freq', titulo: 'Frequência', historia: 'O ritmo do tambor', capa: 'tempo',
@@ -89,35 +90,36 @@ export const MODULO_SR = {
 };
 
 export const MODULO_ENRST = {
-  id: 'enrst', titulo: 'Enable e reset', historia: 'Dançar com permissão', capa: 'tempo',
+  id: 'enrst', titulo: 'Enable e reset', historia: 'O videogame pausado', capa: 'tempo',
   fases: [
-    { nome: 'Conheça', micro: 'Pode ou não pode?', ganho: 'Você usou o enable', telas: [
+    { nome: 'Conheça', micro: 'Pausado ou jogando?', ganho: 'Você usou o enable', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'A aula ganhou uma placa: NÃO.', cena: 'dancaPode', legenda: 'O tambor bateu, mas a Bia não copiou. Falta permissão.' },
-        { titulo: 'Agora a placa diz PODE.', cena: 'dancaPode1', legenda: 'O tambor bateu e ela copiou.' },
+        { titulo: 'O jogo está pausado.', cena: 'jogoPausado', legenda: 'O botão A foi pressionado, mas o herói não pôs o boné.' },
+        { titulo: 'Agora o jogo está rodando.', cena: 'jogoRodando', legenda: 'O botão A foi pressionado e o herói pôs o boné.' },
       ] },
-      { tipo: 'toque', soCena: true, instr: e => (e.circ.nos.find(n => n.id === 'en').v ? 'Agora bata o tambor.' : 'Vire a placa para PODE.'), ondeClicar: 'na placa e no tambor', circ: memC(0, 1, 0), mao: e => (e.circ.nos.find(n => n.id === 'en').v ? 'clk' : 'en'), alvo: e => e.val.l === 1, sol: ['en', 'clk'], cenario: naDanca, ok: 'Com permissão, a batida vale.' },
-      { tipo: 'conceito', nome: 'ENABLE (permissão para copiar)', frase: '<b>1</b>: a memória copia no pulso. <b>0</b>: ela ignora o pulso.', figura: 'cena-dancaPode' },
+      { tipo: 'toque', soCena: true, instr: e => (e.circ.nos.find(n => n.id === 'en').v ? 'Agora pressione o botão A.' : 'O jogo está pausado. Continue o jogo!'), ondeClicar: 'na pausa e no botão A', circ: memC(0, 1, 0), mao: e => (e.circ.nos.find(n => n.id === 'en').v ? 'clk' : 'en'), alvo: e => e.val.l === 1, sol: ['en', 'clk'], cenario: noJogo, ok: 'Com o jogo rodando, o botão funciona.' },
+      { tipo: 'conceito', nome: 'ENABLE (permissão para copiar)', frase: '<b>1</b>: a memória copia no pulso. <b>0</b>: ela ignora o pulso.', figura: 'cena-jogoPausado' },
     ] },
-    { nome: 'Faça igual', micro: 'Sem permissão', ganho: 'Você viu o enable bloquear', telas: [
-      { tipo: 'toque', instr: 'O enable está em 0. Dê um pulso e observe a Bia.', circ: memC(1, 0, 0), mao: 'clk', alvo: e => e.ultimo === 'clk' && e.val.en === 0 && e.val.l === 1, cenario: naDanca, ok: 'Nada mudou: ela ignorou a batida.' },
-      E('A placa diz NÃO. O tambor vai bater. A Bia vai copiar?', ['Sim, vai levantar o braço', 'Não, vai continuar igual'], 1, 'Isso! Sem permissão, nada muda.', 'O que a placa está dizendo?', { cenario: pergDanca([1, 0], [1, 0], { pode: 0 }, { pode: 0, bate: true }) }),
+    { nome: 'Faça igual', micro: 'O botão que não faz nada', ganho: 'Você viu o enable bloquear', telas: [
+      { tipo: 'zoom', camadas: [{ titulo: 'O jogo vira circuito.', cena: 'ideiaMemo', legenda: 'Cada parte do jogo é um fio da memória.' }] },
+      { tipo: 'toque', instr: 'O enable está em 0. Dê um pulso e observe o herói.', circ: memC(1, 0, 0), mao: 'clk', alvo: e => e.ultimo === 'clk' && e.val.en === 0, cenario: noJogo, ok: 'Nada mudou: com o jogo pausado, o botão não funciona.' },
+      E('Com o jogo pausado, o botão A põe o boné no herói?', ['Sim, ele põe o boné', 'Não, ele continua igual'], 1, 'Isso! Com o jogo pausado, nada muda.', 'O jogo está rodando ou pausado?', { cenario: pergJogo([1, 0], [1, 0], { pode: 0 }, { pode: 0, bate: true }) }),
     ] },
-    { nome: 'Varie', micro: 'O apito', ganho: 'Você usou o reset', telas: [
+    { nome: 'Varie', micro: 'Reiniciar', ganho: 'Você usou o reset', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Piiii! O apito faz abaixar o braço.', cena: 'dancaZera', legenda: 'Não importa a placa nem o tambor: ela volta para 0 na hora.' },
+        { titulo: 'Reiniciar: o herói volta ao começo, sem boné.', cena: 'jogoReinicia', legenda: 'Funciona até com o jogo pausado: volta para 0 na hora.' },
       ] },
-      { tipo: 'toque', soCena: true, apito: true, instr: 'Use o apito.', ondeClicar: 'no apito', circ: memC(1, 1, 0), mao: 'rst', alvo: e => e.val.l === 0, cenario: naDanca, ok: 'Voltou para 0, mesmo com a placa em NÃO.' },
+      { tipo: 'toque', soCena: true, reinicia: true, instr: 'Reinicie o jogo.', ondeClicar: 'em REINICIAR', circ: memC(1, 1, 0), mao: 'rst', alvo: e => e.val.l === 0, cenario: noJogo, ok: 'Voltou para 0, mesmo com o jogo pausado.' },
       { tipo: 'conceito', nome: 'RESET (volta para 0)', frase: 'O <b>reset</b> apaga a memória na hora.', figura: memC(0, 1, 0) },
     ] },
     { nome: 'Sem ajuda', micro: 'Guarde e apague', ganho: 'Você guardou sem ajuda', telas: [
-      { tipo: 'toque', instr: 'Guarde o 1 na memória.', circ: memC(0, 0, 0), alvo: e => e.val.l === 1, sol: ['d', 'en', 'clk'], cenario: naDanca, ok: 'Você usou dado 1, enable 1 e um pulso.' },
-      { tipo: 'toque', instr: 'Agora guarde o 0 sem usar o reset.', circ: memC(1, 1, 1), alvo: e => e.val.l === 0 && e.ultimo === 'clk', sol: ['d', 'clk'], cenario: naDanca, ok: 'Você usou dado 0 e um pulso.' },
-      E('Qual funciona mesmo com o enable em 0?', ['O pulso', 'O dado', 'O reset'], 2, 'Isso! O reset não pede permissão.', 'Lembre do apito.', { emLinha: true, cenario: () => ['danca', [1, 1], 1, { pode: 0 }] }),
+      { tipo: 'toque', instr: 'Guarde o 1 na memória.', circ: memC(0, 0, 0), alvo: e => e.val.l === 1, sol: ['d', 'en', 'clk'], cenario: noJogo, ok: 'Você usou dado 1, enable 1 e um pulso.' },
+      { tipo: 'toque', instr: 'Agora guarde o 0 sem usar o reset.', circ: memC(1, 1, 1), alvo: e => e.val.l === 0 && e.ultimo === 'clk', sol: ['d', 'clk'], cenario: noJogo, ok: 'Você usou dado 0 e um pulso.' },
+      E('Qual funciona mesmo com o enable em 0?', ['O pulso', 'O dado', 'O reset'], 2, 'Isso! O reset não pede permissão.', 'Lembre do REINICIAR.', { emLinha: true, cenario: () => ['heroi', [1, 1], 1, { pode: 0 }] }),
     ] },
-    { nome: 'Desafio', micro: 'A aula completa', ganho: 'Medalha do enable e reset', telas: [
-      { tipo: 'toque', instr: 'Faça a Bia levantar o braço.', cenario: naDanca, circ: memC(0, 0, 0), alvo: e => e.val.l === 1, sol: ['d', 'en', 'clk'], ok: 'Foi preciso ter o dado, a permissão e a batida.' },
-      { tipo: 'toque', instr: 'Fim da aula! Abaixe o braço da Bia com um toque só.', apito: true, cenario: naDanca, circ: memC(1, 1, 1), alvo: e => e.val.l === 0 && e.ultimo === 'rst', sol: ['rst'], ok: 'O reset resolve com um toque.' },
+    { nome: 'Desafio', micro: 'O jogo completo', ganho: 'Medalha do enable e reset', telas: [
+      { tipo: 'toque', instr: 'Faça o herói pôr o boné.', cenario: noJogo, circ: memC(0, 0, 0), alvo: e => e.val.l === 1, sol: ['d', 'en', 'clk'], ok: 'Foi preciso ter o dado, o jogo rodando e o botão.' },
+      { tipo: 'toque', instr: 'Volte ao começo do jogo com um toque só.', reinicia: true, cenario: noJogo, circ: memC(1, 1, 1), alvo: e => e.val.l === 0 && e.ultimo === 'rst', sol: ['rst'], ok: 'O reset resolve com um toque.' },
       { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'CLOCK, ENABLE E RESET', frase: '<b>Clock</b>: quando. <b>Enable</b>: se pode. <b>Reset</b>: apaga.', figura: memC(1, 1, 1) },
     ] },
   ],

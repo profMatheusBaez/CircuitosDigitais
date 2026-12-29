@@ -1,6 +1,7 @@
 // A regra da tabela vira uma figurinha: ela aparece grande na cena, cola no quadro REGRA e espera o clique.
 // O clique abre a regra num popup, com a condição acontecendo passo a passo; só então a tabela começa.
 // Aqui ficam a frase e os passos de cada regra (sem tela, para poder ser testado) e os desenhos.
+import { luva } from './luva.js';
 import { COR } from './arte.js';
 import { barraSvg } from './viva.js';
 
@@ -14,7 +15,7 @@ const VOTOS = {
 const CENAS = {
   alarme: () => ['Com o alarme ligado, basta abrir a porta OU a janela.', [[[0, 1, 1], 'O alarme está desligado: mesmo com a casa aberta, a sirene não toca.'], [[1, 0, 0], 'Primeiro, o alarme ligado. Agora falta abrir a porta OU a janela.'], [[1, 1, 0], 'Só a porta abriu: já basta, a sirene toca!'], [[1, 0, 1], 'Só a janela abriu: também basta, a sirene toca!'], [[1, 1, 1], 'As duas abriram: a sirene também toca!']]],
   cinto: () => ['Se faltar um cinto, o aviso acende.', [[[1, 1], 'Os dois cintos estão presos: o aviso fica apagado.'], [[1, 0], 'O Caio soltou o cinto: o aviso acende!']]],
-  radio: () => ['Só dá para ouvir quando uma pessoa fala por vez.', [[[1, 1], 'Os dois falam juntos: não dá para ouvir ninguém.'], [[1, 0], 'Só a Ana fala: agora dá para ouvir!']]],
+  chamada: () => ['Só dá para ouvir quando uma pessoa fala por vez.', [[[1, 1], 'Os dois falam juntos: não dá para ouvir ninguém.'], [[1, 0], 'Só a Ana fala: agora dá para ouvir!']]],
   tv: () => ['O controle escolhe qual aparelho aparece na tela.', [[[1, 0, 0], 'O controle está em 0: a tela mostra o videogame.'], [[1, 0, 1], 'O controle está em 1: a tela mostra a antena, que está desligada.'], [[0, 1, 1], 'A antena ligou: a imagem dela aparece na tela!']]],
   elevador: t => {
     const k = [0, 1, 2, 3].find(r => t.f([r >> 1, r & 1])), par = r => [r >> 1, r & 1], o = k ? k - 1 : 1, diz = r => `Os bits ${r >> 1} e ${r & 1} formam o número ${r}`;
@@ -29,10 +30,10 @@ const CENAS = {
 };
 const CONTAS = {
   'C + B': ['O portão abre com o controle OU com o botão da parede.', [[[0, 0], 'Ninguém pressionou nada: o portão fica fechado.'], [[1, 0], 'O controle foi pressionado: já basta, o portão abre!'], [[0, 1], 'O botão da parede foi pressionado: também basta, o portão abre!'], [[1, 1], 'Os dois foram pressionados: o portão também abre!']]],
-  'P · ~N': ['O cão sai com a porta aberta E quando NÃO é noite.', [[[1, 1], 'A porta está aberta, mas é noite: o cão dorme.'], [[1, 0], 'A porta está aberta e é dia: o cão sai!']]],
-  'P · N + B': ['A luz acende com a porta aberta E noite, OU com o botão.', [[[1, 0, 0], 'A porta está aberta, mas é dia: a luz fica apagada.'], [[1, 1, 0], 'A porta está aberta e é noite: a luz acende!'], [[0, 0, 1], 'O botão foi pressionado: a luz também acende!']]],
+  'L · ~S': ['O celular vibra com ligação E quando NÃO tem som.', [[[1, 1], 'Chegou uma ligação, mas o som está ligado: o celular não vibra.'], [[1, 0], 'Chegou uma ligação e está sem som: o celular vibra!']]],
+  'L · S + A': ['O celular toca com ligação E som, OU com o alarme.', [[[1, 0, 0], 'Chegou uma ligação, mas está sem som: o celular não toca.'], [[1, 1, 0], 'Chegou uma ligação e o som está ligado: o celular toca!'], [[0, 0, 1], 'Deu a hora do alarme: o celular toca mesmo sem som!']]],
   '(C + B) · M': ['Com o motor ligado, basta o controle OU o botão.', [[[1, 0, 0], 'O motor está desligado: mesmo com o controle, o portão não abre.'], [[0, 0, 1], 'O motor ligou. Agora falta o controle OU o botão.'], [[1, 0, 1], 'Só o controle foi pressionado: já basta, o portão abre!'], [[0, 1, 1], 'Só o botão foi pressionado: também basta, o portão abre!']]],
-  '~P + ~S': ['A Bia aceita a bandeja se faltar o pão OU o suco.', [[[1, 1], 'A bandeja tem pão e suco: a Bia recusa.'], [[1, 0], 'O suco saiu da bandeja: a Bia aceita!']]],
+  '~C + ~T': ['Falta peça sem o controle OU sem a TV.', [[[1, 1], 'Tem controle e tem TV: não falta nada.'], [[1, 0], 'Sem a TV, já falta peça para jogar!']]],
   '~P · ~S': ['A Bia só aceita a bandeja sem pão E sem suco.', [[[1, 0], 'A bandeja tem pão: a Bia recusa.'], [[0, 0], 'A bandeja está sem pão e sem suco: a Bia aceita!']]],
   'P + P · S': ['O lanche sai com pão, OU com pão E suco.', [[[0, 1], 'A bandeja tem só suco: o lanche não sai.'], [[1, 1], 'A bandeja tem pão e suco: o lanche sai!'], [[1, 0], 'A bandeja tem só pão: o lanche também sai!']]],
 };
@@ -46,7 +47,7 @@ const PORTAS = {
   nor: L => [[`${L.A} só acende com`, 'as duas entradas em 0'], [[[1, 0], `Uma entrada está em 1: ${L.a} fica apagad${L.x}.`], [[0, 0], `As duas entradas estão em 0: ${L.a} acende!`]]],
   buffer: () => [['A saída é sempre', 'igual à entrada'], [[[0], 'A entrada está em 0: a saída é 0.'], [[1], 'A entrada está em 1: a saída também é 1!']]],
   not: () => [['A saída é sempre', 'o contrário da entrada'], [[[1], 'A entrada está em 1: a saída é 0.'], [[0], 'A entrada está em 0: a saída é 1!']]],
-  tri: () => [['O recado só passa', 'com “falar” em 1'], [[[0, 1], 'O “falar” está em 0: o recado não passa e o fio fica livre.'], [[1, 1], 'O “falar” está em 1: o recado passa pelo fio!']]],
+  tri: () => [['O recado só passa', 'com o microfone em 1'], [[[0, 1], 'O microfone está em 0: o recado não passa e o fio fica livre.'], [[1, 1], 'O microfone está em 1: o recado passa pelo fio!']]],
 };
 export const linhasDaPorta = (porta, rot) => PORTAS[porta](rot === 'aviso' ? { A: 'O aviso', a: 'o aviso', x: 'o' } : { A: 'A luz', a: 'a luz', x: 'a' });
 const semRegra = t => !['linha', 'escrever'].includes(t.modo);
@@ -73,7 +74,7 @@ export function figurinha(cx, cy, w, h, corpo, { selo, de = [0, -200], grande = 
     <path d="M${-x},${-y - dobra} L${-x - dobra},${-y} V${-y - dobra + 7} a7,7 0 0 1 7,-7z" fill="#d9c8f3" stroke="#b79ae6" stroke-width="1.5" stroke-linejoin="round"/>
     <g transform="translate(${-x - 9},${y + 9})"><circle r="15" fill="#8b4fd8" stroke="#fff" stroke-width="3"/><circle cx="-2" cy="-2" r="5.5" fill="none" stroke="#fff" stroke-width="3"/><path d="M2.5,2.5 l5,5" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>
     ${selo === 'gira' ? `<g class="vadgiro" style="--t:-${Date.now() % 24000}ms">${['fundo', 'risco'].map(c => `<rect class="${c}" x="${x - 8}" y="${y - 8}" width="${w + 16}" height="${h + 16}" rx="21" pathLength="240" fill="none"/>`).join('')}</g>` : ''}
-    ${nova ? `<rect class="vadanel" x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" rx="20" fill="none" stroke="#ffcc13" stroke-width="7"/><g class="vadmao" transform="translate(${w * 0.2},${h * 0.18})"><g><circle r="22" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g></g>` : ''}</g></g></g>`;
+    ${nova ? `<rect class="vadanel" x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" rx="20" fill="none" stroke="#ffcc13" stroke-width="7"/><g class="vadmao" transform="translate(${w * 0.2},${h * 0.18})"><g><circle r="22" class="mao-anel"/>${luva()}</g></g>` : ''}</g></g></g>`;
 }
 // a figurinha das tabelas com circuito: só a frase
 export const textoRegra = (linhas, w, h) => { const tam = Math.min(20, (w - 34) / (Math.max(...linhas.map(l => l.length)) * 0.56)); return `<rect x="-40" y="${-h / 2 - 9}" width="80" height="20" rx="10" fill="#8b4fd8"/>${tx(0, -h / 2 + 6, 'REGRA', 13, '#fff')}` + linhas.map((l, i) => tx(0, (i ? 27 : 3) + (h > 80 ? 0 : -2), l, tam, '#5b2ea6')).join(''); };

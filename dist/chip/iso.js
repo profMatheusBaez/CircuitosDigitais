@@ -1,4 +1,5 @@
 // Cenas do "Conheca", vistas de frente e um pouco de cima: os textos ficam retos e legiveis. Sao ilustracoes: o estado real do chip aparece no diagrama (die.js), nao aqui.
+import { luvaSvg } from "../circuitos/luva.js";
 const K = innerWidth < 821 ? 1.15 : .85, INK = "#16232e", P = (x, y, z = 0) => [x, y * K - z], pt = a => a.map(p => P(...p).map(n => n.toFixed(1)).join()).join(" ");
 const tom = (c, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 const parado = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -8,7 +9,7 @@ const bloco = (id, x, y, z, w, d, a, cor, txt = "", tam = 24, tinta = INK, k = "
 // nome escrito na face da frente do bloco
 const frente = (x, y, z, s, tam = 19) => { const p = P(x, y, z); return `<text transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})" text-anchor="middle" dominant-baseline="central" font-size="${tam}" fill="${s === "visor" || s === "soma" ? "#fff" : INK}">${s}</text>`; };
 const chip = (x, y, z, w, d, txt) => { let p = ""; for (let i = 8; i < w; i += 17) p += `<polygon points="${pt([[x + i, y + d, z + 5], [x + i + 7, y + d, z + 5], [x + i + 7, y + d + 11, z], [x + i, y + d + 11, z]])}" fill="#d9b25a"/>`; for (let i = 8; i < d; i += 17) p += `<polygon points="${pt([[x + w, y + i, z + 5], [x + w, y + i + 7, z + 5], [x + w + 11, y + i + 7, z + 5], [x + w + 11, y + i, z + 5]])}" fill="#d9b25a"/><polygon points="${pt([[x, y + i, z + 5], [x, y + i + 7, z + 5], [x - 11, y + i + 7, z + 5], [x - 11, y + i, z + 5]])}" fill="#d9b25a"/>`; return p + bloco("chip", x, y, z + 3, w, d, 18, "#2b2f4a", txt, 27, "#ffffff"); };
-export const MAO = `<svg class="mao" viewBox="0 0 26 32" width="34" height="42" aria-hidden="true"><path d="M9 21V5.500a2.500 2.500 0 0 1 5 0V14l6 1.600a3 3 0 0 1 2.200 3.400L21 26a4 4 0 0 1-4 3.400h-5a5 5 0 0 1-4-2L3 20.500a2.200 2.200 0 0 1 3.400-2.700z" fill="#fff" stroke="#16232e" stroke-width="1.800" stroke-linejoin="round"/></svg>`;
+export const MAO = luvaSvg("mao", 46, 54);
 const TK = ["7", "8", "9", "−", "4", "5", "6", "+", "1", "2", "3", "=", "0"];
 const calculadora = vis => bloco("corpo", 0, 0, 0, 240, 330, 36, "#4a3f52") + bloco("vis", 18, 16, 36, 204, 66, 8, "#1c0f0f", vis, 50, "#ff6b4f") + TK.map((k, i) => bloco("k" + i, 20 + i % 4 * 52, 102 + (i >> 2) * 55, 36, 44, 44, 12, "#d9cfc0", k, 27, INK, k)).join("");
 const LINHAS = ["Guarde 5", "Guarde 3", "Some", "Mostre"];

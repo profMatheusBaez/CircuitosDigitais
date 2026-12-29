@@ -168,7 +168,6 @@ pre{background:#f4f9fd;color:#19344d;border:1px solid var(--borda);padding:14px;
 .balanca{animation:balanca .3s ease-in-out infinite alternate;transform-origin:0 -30px}@keyframes balanca{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
 .pisca-sirene{animation:sirene .5s steps(2) infinite}@keyframes sirene{50%{opacity:.45}}
 .term-pisca{animation:pisca-term .7s infinite}
-.mao{fill:#fff;stroke:var(--txt);stroke-width:1.6;overflow:visible}
 .slide-rodape{background:var(--teal);color:#fff;font-weight:600;text-align:center;padding:10px 16px;font-size:14.5px}
 .slide-rodape:empty{display:none}
 .slide-nav{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:10px 14px 12px;background:#fff;border-top:1px solid var(--borda)}
