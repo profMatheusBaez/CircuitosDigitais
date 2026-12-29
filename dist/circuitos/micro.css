@@ -256,9 +256,9 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .vcab .aponta::before{top:-26px;left:50%;margin-left:-13px;clip-path:polygon(0 0,100% 0,50% 100%);animation:vpbaixo .7s ease-in-out infinite alternate}@keyframes vpbaixo{to{translate:0 6px}}
 .kaponta{fill:#e2467f;stroke:#fff;stroke-width:3;pointer-events:none}.kaponta.dir{animation:vpdir .7s ease-in-out infinite alternate}.kaponta.baixo{animation:vpbaixo .7s ease-in-out infinite alternate}
 /* mãozinha de luva branca (luva.js): aponta uma vez para cada resposta e some; a ponta do dedo fica no ponto left/top */
-.vluva{position:absolute;z-index:4;pointer-events:none;opacity:0;translate:-43.3% -9.2%;rotate:-14deg;transform-origin:43.3% 9.2%;transition:left .42s cubic-bezier(.4,0,.2,1),top .42s cubic-bezier(.4,0,.2,1),opacity .28s}.vluva.visivel{opacity:1}
-.vluva svg{display:block;height:100%;overflow:visible}.lumao{fill:#fff;stroke:#103765;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;transform-origin:52px 14px;transform:translate(9px,16px);transition:transform .16s ease-out}.vluva.aperta .lumao{transform:none}
-.luanel{fill:#ffc83d55;stroke:#ffc83d;stroke-width:5;opacity:0;transform-origin:52px 14px}.vluva.aperta .luanel{animation:luanel .5s .1s ease-out}@keyframes luanel{from{transform:scale(.5);opacity:1}to{transform:scale(2.4);opacity:0}}
+.vluva{position:absolute;z-index:4;pointer-events:none;opacity:0;translate:-40.3% -6%;rotate:-14deg;transform-origin:40.3% 6%;transition:left .42s cubic-bezier(.4,0,.2,1),top .42s cubic-bezier(.4,0,.2,1),opacity .28s}.vluva.visivel{opacity:1}
+.vluva svg{display:block;height:100%;overflow:visible}.lumao{transform:translate(9px,16px);transition:transform .16s ease-out}.vluva.aperta .lumao{transform:none}
+.luanel{fill:#ffc83d55;stroke:#ffc83d;stroke-width:5;opacity:0;transform-origin:54px 12px}.vluva.aperta .luanel{animation:luanel .5s .1s ease-out}@keyframes luanel{from{transform:scale(.5);opacity:1}to{transform:scale(2.4);opacity:0}}
 .vops{position:relative;display:flex;gap:18px}.vbt{display:flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:18px;background:#fff;border:3px solid #cfe0ee;box-shadow:0 6px 0 #cfe0ee;font:800 clamp(18px,1.4vw,26px) var(--ui);color:#103765;cursor:pointer}.vbt:disabled{opacity:.45;cursor:default}
 .vcena .mao-fantasma{pointer-events:none}
 .vconta{font-weight:900;color:#0097a7}
