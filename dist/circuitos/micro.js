@@ -18,7 +18,7 @@ import { MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA } from './lic
 import { MODULO_FREQ, MODULO_SR, MODULO_ENRST } from './licoes-tempo2.js';
 import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mux.js';
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
-import { novaViva, mexerViva, venceuViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, cenaDaRegra, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
+import { novaViva, mexerViva, venceuViva, seloViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, cenaDaRegra, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
 import { regraDe, tempoDe, figurinha as adesivo, textoRegra, linhasDaPorta, painelRegra, tituloRegra } from './regra-viva.js';
 import { cenaCasa } from './cenas.js';
 import { CAMADAS_CINTO } from './cena-cinto.js';
@@ -2131,19 +2131,23 @@ function responderCasa(v) { // mapa: responde a casa da vez e passa para a próx
   estado.kerro = false; estado.kv[estado.ku] = v; estado.bloqueio = true; tocar(v ? 'liga' : 'desliga'); render();
   setTimeout(() => { if (!estado || estado.t !== t) return; estado.bloqueio = false; const k = casaDaVez(t, estado.kv); if (k === undefined) return responder(true); estado.ku = k; render(); }, 900);
 }
-// ---------- a regra da tabela: figurinha colada no circuito e popup de tela inteira
+// ---------- a regra da tabela: figurinha colada no circuito e popup com a animação
 function comRegra(t, st, svg) {
   const pe = emPe(), [zx, zy] = pe ? escala() : [1, 1], w = 268, h = 70, tri = t.porta === 'tri', esc = Math.min(1, 272 * zx / w) * (tri ? 0.84 : 1), cy = tri ? 350 * zy - 34 : 350 * zy - 2 - h * esc / 2;
-  return svg.replace(/<\/svg>\s*$/, adesivo(450 * zx, cy, w, h, textoRegra(linhasDaPorta(t.porta, t.rot[t.n])[0], w, h), { selo: st.selo, esc, de: [0, (170 * zy - cy) / esc], grande: pe ? 1.9 : 2.4 }) + '</svg>');
+  return svg.replace(/<\/svg>\s*$/, adesivo(450 * zx, cy, w, h, textoRegra(linhasDaPorta(t.porta, t.rot[t.n])[0], w, h), { selo: seloViva(t, st), esc, de: [0, (170 * zy - cy) / esc], grande: pe ? 1.9 : 2.4 }) + '</svg>');
 }
 function abrirRegra() {
   const t = estado.t, st = estado.vv, r = regraDe(t); if (!r || $('.vpop')) return;
   const primeira = st.selo === 'nova', de = $('.vadesivo').getBoundingClientRect(), pop = document.createElement('div');
   pop.className = 'vpop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-label', 'Regra da tabela');
-  // cresce a partir do lugar da figurinha
-  pop.style.cssText = `--x:${de.x + de.width / 2 - innerWidth / 2}px;--y:${de.y + de.height / 2 - innerHeight / 2}px;--sx:${de.width / innerWidth};--sy:${de.height / innerHeight}`;
-  pop.innerHTML = `<div class="vpfolha"><header><span class="vptag">REGRA</span><h2>${tituloRegra(t, r)}</h2><button class="corviva vpx" aria-label="Fechar a regra"><svg viewBox="0 0 40 40"><path d="M11,11 L29,29 M29,11 L11,29" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/></svg><span class="vpxmao" aria-hidden="true"><svg viewBox="-36 -36 90 104"><circle r="30" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></svg></span></button></header><div class="vpcena"></div><div class="corviva vppainel"></div><footer><p class="vpfala" aria-live="polite"></p><button class="vpdenovo">VER DE NOVO</button></footer></div>`;
+  pop.innerHTML = `<div class="vpfolha${t.circDe ? ' circ' : ''}"><header><span class="vptag">REGRA</span><h2>${tituloRegra(t, r)}</h2><button class="corviva vpx" aria-label="Fechar a regra"><svg viewBox="0 0 40 40"><path d="M11,11 L29,29 M29,11 L11,29" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/></svg><span class="vpxmao" aria-hidden="true"><svg viewBox="-36 -36 90 104"><circle r="30" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></svg></span></button></header><div class="vpcena"></div><div class="corviva vppainel"></div><footer><p class="vpfala" aria-live="polite"></p><button class="vpdenovo">VER DE NOVO</button></footer></div>`;
   app.append(pop); $('.pjogo').inert = true; tocar('zoom');
+  // o popup fica embaixo da pergunta e, no computador, ao lado da tabela: o aluno não perde o exercício de vista. Ele cresce a partir da figurinha
+  const folha = $('.vpfolha'), arrumar = () => {
+    const emCima = innerWidth < innerHeight, topo = $('.pinstr').getBoundingClientRect().bottom + 8, dir = emCima ? innerWidth : $('.vtab').getBoundingClientRect().left, L = emCima ? innerWidth - 24 : Math.min(dir - 36, innerWidth * 0.57), H = Math.min(innerHeight - topo - 14, emCima ? 470 : innerHeight * 0.69), x0 = Math.max(12, (dir - L) / 2), y0 = topo + (innerHeight - topo - H) / 2;
+    folha.style.cssText = `left:${x0}px;top:${y0}px;width:${L}px;height:${H}px;--x:${de.x + de.width / 2 - x0 - L / 2}px;--y:${de.y + de.height / 2 - y0 - H / 2}px;--sx:${de.width / L};--sy:${de.height / H}`;
+  };
+  arrumar(); new ResizeObserver(() => { if (pop.isConnected) arrumar(); }).observe(pop);
   const cena = $('.vpcena'), painel = $('.vppainel'), fala = $('.vpfala'), viva = () => pop.isConnected && estado && estado.vv === st;
   let vez = 0; // muda a cada reprise, para a anterior parar
   const mostrar = (k, minha) => {
@@ -2158,7 +2162,7 @@ function abrirRegra() {
   const comecar = () => { vez++; mostrar(-1, vez); };
   const fechar = () => { if (!viva() || !pop.classList.contains('pronta') || pop.classList.contains('sai')) return; vez++; pop.classList.add('sai'); tocar('clique'); setTimeout(() => { if (!viva()) return; pop.remove(); st.selo = 'lida'; render(); }, 280); };
   if (!primeira) pop.classList.add('pronta'); // quem abre de novo pode fechar quando quiser
-  $('.vpx').addEventListener('click', fechar); $('.vpdenovo').addEventListener('click', comecar); pop.fechar = fechar;
+  $('.vpx').addEventListener('click', fechar); pop.addEventListener('click', e => { if (e.target === pop) fechar(); }); $('.vpdenovo').addEventListener('click', comecar); pop.fechar = fechar;
   setTimeout(() => comecar(), 420);
 }
 // tabela verdade: um clique preenche uma casa da coluna (entradas) ou a saída da linha da vez

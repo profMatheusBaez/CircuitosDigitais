@@ -34,6 +34,8 @@ export function novaViva(t) {
 }
 export function mexerViva(t, st, k) { st.mexeu++; st.erro = false; st.ents[k] = 1 - st.ents[k]; st.chegou = k; return true; }
 export const venceuViva = (t, st) => (t.modo === 'mexer' ? t.alvo(st.ents, t.f(st.ents)) : t.modo === 'contar' ? st.linha === 2 ** t.n - 1 : !colunasViva(st) && st.i >= st.fila.length);
+// a figurinha 'gira' da primeira à última saída: é a hora de usar a regra
+export const seloViva = (t, st) => (st.selo === 'lida' && st.etapa === 'saida' && !venceuViva(t, st) ? 'gira' : st.selo);
 // a resposta certa de agora: o 0 ou 1 da casa da vez, ou a saída da linha da vez
 export const certaViva = (t, st) => (t.modo === 'contar' ? 1 : colunasViva(st) ? entsDe(st.casa, t.n)[st.col] : t.f(st.ents));
 export function responderViva(t, st, v) {
@@ -206,9 +208,9 @@ const maoNaCena = (t, st, k) => (t.cena === 'cantina' ? maoCantina(t.n + (t.cena
 export function desenharViva(t, st, op = {}) {
   // montando as colunas, só aparece a entrada da coluna da vez; no cinema os outros amigos ficam sem plaquinha
   const naTela = t.cena === 'cinema' ? st.ents : st.ents.map(v => v ?? 0), sai = colunasViva(st) || (t.modo !== 'mexer' && !st.mostra) ? null : t.f(st.ents), idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
-  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k] ?? '?'}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, naTela), sai, { ...op, chegou: st.chegou, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...maoNaCena(t, st, idx)) : ''}${faixa(t, st.ents, sai, t.conta && !st.ents.includes(null) && t.conta(st.ents), st.chegou, regraDe(t) && st.selo)}</svg>`;
+  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k] ?? '?'}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, naTela), sai, { ...op, chegou: st.chegou, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...maoNaCena(t, st, idx)) : ''}${faixa(t, st.ents, sai, t.conta && !st.ents.includes(null) && t.conta(st.ents), st.chegou, regraDe(t) && seloViva(t, st))}</svg>`;
 }
-// a regra na tela inteira usa a mesma cena, com as entradas de cada passo
+// o popup da regra usa a mesma cena, com as entradas de cada passo
 export const cenaDaRegra = (t, ents, sai, chegou) => soCena(t.cena, naCena(t, ents), sai, { chegou, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp });
 export function tabelaViva(t, st) {
   const cols = colunasViva(st), fim = venceuViva(t, st), agora = cols ? st.col : t.n, total = 2 ** t.n;

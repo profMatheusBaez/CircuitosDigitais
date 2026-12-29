@@ -1,5 +1,5 @@
 // A regra da tabela vira uma figurinha: ela aparece grande na cena, cola no quadro REGRA e espera o clique.
-// O clique abre a regra na tela inteira, com a condição acontecendo passo a passo; só então a tabela começa.
+// O clique abre a regra num popup, com a condição acontecendo passo a passo; só então a tabela começa.
 // Aqui ficam a frase e os passos de cada regra (sem tela, para poder ser testado) e os desenhos.
 import { COR } from './arte.js';
 import { barraSvg } from './viva.js';
@@ -61,6 +61,7 @@ export const tempoDe = passo => 1300 + passo.fala.length * 26;
 
 // ---------- figurinha ----------
 const tx = (x, y, t, tam, cor, anc = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anc}" style="font:900 ${tam}px var(--ui);fill:${cor}">${t}</text>`;
+// enquanto o aluno preenche as saídas, um tracejado gira e brilha em volta dela ('gira')
 // colada em (cx, cy). selo 'nova': aparece grande no meio da cena, desce e gruda; depois a seta pede o clique
 export function figurinha(cx, cy, w, h, corpo, { selo, de = [0, -200], grande = 2.2, esc = 1 }) {
   const x = -w / 2, y = -h / 2, nova = selo === 'nova', dobra = 22;
@@ -71,12 +72,13 @@ export function figurinha(cx, cy, w, h, corpo, { selo, de = [0, -200], grande = 
     ${corpo}
     <path d="M${-x},${-y - dobra} L${-x - dobra},${-y} V${-y - dobra + 7} a7,7 0 0 1 7,-7z" fill="#d9c8f3" stroke="#b79ae6" stroke-width="1.5" stroke-linejoin="round"/>
     <g transform="translate(${-x - 9},${y + 9})"><circle r="15" fill="#8b4fd8" stroke="#fff" stroke-width="3"/><circle cx="-2" cy="-2" r="5.5" fill="none" stroke="#fff" stroke-width="3"/><path d="M2.5,2.5 l5,5" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>
+    ${selo === 'gira' ? `<g class="vadgiro" style="--t:-${Date.now() % 24000}ms">${['fundo', 'risco'].map(c => `<rect class="${c}" x="${x - 8}" y="${y - 8}" width="${w + 16}" height="${h + 16}" rx="21" pathLength="240" fill="none"/>`).join('')}</g>` : ''}
     ${nova ? `<rect class="vadanel" x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" rx="20" fill="none" stroke="#ffcc13" stroke-width="7"/><g class="vadmao" transform="translate(${w * 0.2},${h * 0.18})"><g><circle r="22" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g></g>` : ''}</g></g></g>`;
 }
 // a figurinha das tabelas com circuito: só a frase
 export const textoRegra = (linhas, w, h) => { const tam = Math.min(20, (w - 34) / (Math.max(...linhas.map(l => l.length)) * 0.56)); return `<rect x="-40" y="${-h / 2 - 9}" width="80" height="20" rx="10" fill="#8b4fd8"/>${tx(0, -h / 2 + 6, 'REGRA', 13, '#fff')}` + linhas.map((l, i) => tx(0, (i ? 27 : 3) + (h > 80 ? 0 : -2), l, tam, '#5b2ea6')).join(''); };
 
-// ---------- tela inteira ----------
+// ---------- popup ----------
 export const PREMIO = {
   porta: '<rect x="-15" y="-20" width="30" height="40" rx="4" fill="#8e3148"/><rect x="-10" y="-15" width="20" height="35" rx="2" fill="#ffe9a8"/><circle cx="6" cy="4" r="2.5" fill="#8e3148"/>',
   ingresso: '<path d="M-22,-14 H22 V-5 a5,5 0 0 0 0,10 V14 H-22 V5 a5,5 0 0 0 0,-10z" fill="#ffcc13" stroke="#d97a00" stroke-width="2.5"/><path d="M0,-9 l2.8,5.8 6.4,.9 -4.6,4.5 1.1,6.3 -5.7,-3 -5.7,3 1.1,-6.3 -4.6,-4.5 6.4,-.9z" fill="#d97a00"/>',

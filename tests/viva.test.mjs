@@ -128,3 +128,12 @@ test('toda tabela tem a regra na figurinha: frase inteira e passos que terminam 
   }
   assert.ok(n > 25);
 });
+
+test('o tracejado gira em volta da regra só enquanto faltam saídas', () => {
+  const t = telas.find(x => x.modo === 'linha'), st = novaViva(t); st.selo = 'lida'; let giros = 0;
+  for (let k = 0; k < 99 && !venceuViva(t, st); k++) {
+    const svg = desenharViva(t, st); assert.equal(svg.includes('vadgiro'), !colunasViva(st)); giros += svg.includes('vadgiro');
+    responderViva(t, st, certaViva(t, st)); if (!colunasViva(st) || st.cheia) avancarViva(t, st);
+  }
+  assert.equal(giros, 2 ** t.n - (t.dadas || []).length); assert.ok(!desenharViva(t, st).includes('vadgiro'));
+});
