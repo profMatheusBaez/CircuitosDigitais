@@ -398,7 +398,7 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 
 /* NAND e NOR: o N e a bolinha que invertem a saída */
 .ninv{color:#e02020;fill:#e02020}.ninv.claro{color:#ff9a9a;fill:#ff9a9a}[data-tema=noturno] .ninv:not(.claro){color:#ff7070;fill:#ff7070}
-.xexc{color:#b07d00;fill:#b07d00}.xexc.claro{color:#ffe07a;fill:#ffe07a}[data-tema=noturno] .xexc:not(.claro){color:#f2c230;fill:#f2c230}[data-tema=noturno] .curva-x{stroke:#f2c230}
+.xexc{color:#c400a8;fill:#c400a8}.xexc.claro{color:#ffb3f7;fill:#ffb3f7}[data-tema=noturno] .xexc:not(.claro){color:#ff6bf0;fill:#ff6bf0}[data-tema=noturno] .curva-x{stroke:#ff6bf0}
 
 /* pensar com a porta (pensar.js): slider guiado no rodapé e a bolinha que esconde, volta e inverte */
 .psguia{flex:1 1 0;min-width:0;display:flex;gap:clamp(8px,1vw,18px);align-items:center}
