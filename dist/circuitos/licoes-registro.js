@@ -119,14 +119,14 @@ export const MODULO_CARGA = {
   fases: [
     { nome: 'Conheça', micro: 'O cadeado', ganho: 'Você usou a carga', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'O armário ganhou um cadeado.', cena: 'cadFechado', legenda: 'Trancado: veio o pulso e nada entrou. O 9 está protegido.' },
+        { titulo: 'O armário ganhou um cadeado.', cena: 'cadFechado', legenda: 'O armário está trancado: veio o pulso e nada entrou. O 9 está protegido.' },
         { titulo: 'Cadeado aberto.', cena: 'cadAberto', legenda: 'Agora o pulso funcionou: entrou o 6.' },
       ] },
       Cd(r => (r.load ? 'Agora guarde.' : 'Abra o cadeado.'), r => r.q === '0110', ['l', 'p'], 'Com o cadeado aberto e um pulso, entrou o 6.', { soCena: true, ondeClicar: 'no cadeado e em GUARDAR', inicio: { d: '0110' }, mao: r => (r.load ? 'p' : 'l') }),
       { tipo: 'conceito', nome: 'CARGA (deixa o número entrar)', frase: '<b>1</b>: o pulso guarda. <b>0</b>: o pulso não muda nada.', figura: 'cena-cadFechado' },
     ] },
     { nome: 'Faça igual', micro: 'Trancado', ganho: 'Você viu a carga bloquear', telas: [
-      Cd('A carga está em 0. Mude um bit e dê um pulso.', r => r.ultimo === 'p' && r.load === 0 && r.q === '0110' && r.d !== '0110', ['d0', 'p'], 'Trancado: o 6 continua lá.', { inicio: { d: '0110', q: '0110' } }),
+      Cd('A carga está em 0. Mude um bit e dê um pulso.', r => r.ultimo === 'p' && r.load === 0 && r.q === '0110' && r.d !== '0110', ['d0', 'p'], 'O armário está trancado: o 6 continua lá.', { inicio: { d: '0110', q: '0110' } }),
       E('O armário está trancado com o 6. Depois de um pulso, que número fica?', ['14', '0', '6'], 2, 'Isso! Nada entra com o cadeado fechado.', 'O cadeado está aberto?', { emLinha: true, cenario: cena('gavetas', [], { d: '1110', q: '0110', cad: 0 }, { bate: true }) }),
     ] },
     { nome: 'Varie', micro: 'Carregar o 9', ganho: 'Você carregou o 9', telas: [

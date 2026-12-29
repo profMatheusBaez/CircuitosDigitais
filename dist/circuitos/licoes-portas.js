@@ -133,7 +133,7 @@ export const MODULO_XOR = {
     { nome: 'Conheça', micro: 'A XOR liga quando as entradas são diferentes', ganho: 'Você conheceu a porta XOR', telas: [
       { tipo: 'historia', cena: 'escada', texto: 'Na escada tem um interruptor embaixo e outro em cima...', destaque: 'Bora fazer os dois mandarem na mesma luz?' },
       { tipo: 'zoom', camadas: [
-        { titulo: 'Zoom: a peça da regra', cena: 'escadaXor', legenda: 'Acende quando os interruptores estão DIFERENTES. É a porta XOR (OU exclusivo).' },
+        { titulo: 'Zoom: a peça da regra', cena: 'escadaXor', legenda: 'A luz acende quando os interruptores estão DIFERENTES. É a porta XOR (OU exclusivo).' },
       ] },
       { tipo: 'conceito', nome: 'PORTA XOR (OU exclusivo)', frase: 'Liga quando as entradas são <b>diferentes</b>.', figura: 'p-xor-10' },
       { tipo: 'toque', instr: 'Acenda a luz da escada.', circ: circ('xor', 0, 0, 'embaixo', 'em cima', 'escada'), alvo: e => e.val.l === 1, mao: 'a',

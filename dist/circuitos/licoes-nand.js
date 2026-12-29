@@ -25,7 +25,7 @@ export const MODULO_NAND = {
         ok: 'Isso! Basta faltar UM cinto para acender.', erro: 'Falta o cinto do Caio. O aviso só apaga com os DOIS.' },
       { tipo: 'zoom', camadas: [
         { titulo: 'Lembra da AND? Ela confere os dois.', cena: 'cintoAnd', legenda: 'Cada cinto vira uma chave. Falta o do Caio, então a AND dá 0.' },
-        { titulo: 'Mas o aviso é o contrário!', cena: 'cintoNot', legenda: 'A NOT vira o 0 em 1. Faltou cinto: o aviso acende.' },
+        { titulo: 'Mas o aviso é o contrário!', cena: 'cintoNot', legenda: 'A NOT vira o 0 em 1. Quando falta um cinto, o aviso acende.' },
       ] },
       { tipo: 'toque', instr: 'Agora é você: coloque o cinto do Caio.', circ: andNot(1, 0), alvo: e => e.val.l === 0, mao: 'b',
         ok: 'A AND deu 1, a NOT virou para 0: o aviso apagou.' },
@@ -42,8 +42,8 @@ export const MODULO_NAND = {
     ] },
     { nome: 'Faça igual', micro: 'NOR: o contrário do OR', ganho: 'Você conheceu a porta NOR', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Lembra da luz do carro?', cena: 'carroOr', legenda: 'Abriu QUALQUER porta, a luz de dentro acende. Isso é uma OR.' },
-        { titulo: 'Agora a luz "pode andar".', cena: 'carroNor', legenda: 'Ela só acende com NENHUMA porta aberta. É a OR com a SAÍDA invertida.' },
+        { titulo: 'Lembra da luz do carro?', cena: 'carroOr', legenda: 'Se QUALQUER porta abrir, a luz de dentro acende. Isso é uma OR.' },
+        { titulo: 'Agora a luz "pode andar".', cena: 'carroNor', legenda: 'Ela só acende quando NENHUMA porta está aberta. É a OR com a SAÍDA invertida.' },
       ] },
       { tipo: 'conceito', nome: 'NOR = OR COM A SAÍDA INVERTIDA', frase: 'O <b class="ninv">N</b> é de NOT. As entradas não mudam: a bolinha vermelha inverte só a <b>saída</b>.', figura: 'p-nor-00' },
       ...umaPorVez('or', 'nor', 'só a chave A', [1, 0]),

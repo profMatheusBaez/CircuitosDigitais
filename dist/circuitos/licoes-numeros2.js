@@ -11,7 +11,7 @@ export const MODULO_CONV = {
     { nome: 'Conheça', micro: 'A maior que cabe', ganho: 'Você aprendeu a converter', telas: [
       { tipo: 'zoom', camadas: [
         { titulo: 'Pagar 13 reais com notas.', cena: 'notas', legenda: 'Comece pela maior nota que cabe. Depois veja quanto falta. Repita.' },
-        { titulo: 'As notas viram lâmpadas.', cena: 'notasLuz', legenda: 'Nota usada = lâmpada acesa (1). Nota que não cabe = apagada (0).' },
+        { titulo: 'As notas viram lâmpadas.', cena: 'notasLuz', legenda: 'A nota usada vira lâmpada acesa (1). A nota que não cabe vira lâmpada apagada (0).' },
       ] },
       { tipo: 'conceito', nome: 'A MAIOR QUE CABE', frase: 'Para escrever um número em binário: acenda a <b>maior</b> lâmpada que cabe, veja quanto <b>falta</b> e repita.', figura: 'b-1101ps' },
       L(4, 6, 'Mostre o 6. Comece pela maior que cabe.'),

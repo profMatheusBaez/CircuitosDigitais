@@ -113,7 +113,7 @@ export const MODULO_SOMA4 = {
     { nome: 'Conheça', micro: 'Quatro casas', ganho: 'Você usou o somador de 4 bits', telas: [
       { tipo: 'zoom', camadas: [
         { titulo: 'A Ana tem 3 e a Bia tem 1.', cena: 'cofreQuatro', legenda: 'Cada moeda cai na casa do seu valor.' },
-        { titulo: 'Duas iguais mudam de casa.', cena: 'cofreAnda', legenda: 'Duas de 1 viram uma de 2. Duas de 2 viram uma de 4!' },
+        { titulo: 'Duas iguais mudam de casa.', cena: 'cofreAnda', legenda: 'Duas moedas de 1 viram uma de 2. Duas moedas de 2 viram uma de 4!' },
       ] },
       K4('Acenda a casa do 1 da Ana (A) e da Bia (B).', c => c.a === 1 && c.b === 1, { a: '0001', b: '0001' }, 'O vai-um passou para a casa do 2.'),
       { tipo: 'conceito', nome: 'SOMADOR DE 4 BITS (4 somadores em fila)', frase: 'Cada caixa <b>+</b> cuida de uma casa e passa o vai-um para a esquerda.', figura: 'calc-0011-0001' },

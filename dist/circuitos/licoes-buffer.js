@@ -22,7 +22,7 @@ export const MODULO_BUFFER = {
       naCena('wifi', 'O vídeo trava no quarto. Ponha o repetidor na tomada.', 'na tomada do corredor', 'O sinal chegou forte ao quarto: o vídeo roda!'),
       { tipo: 'zoom', camadas: [
         { titulo: 'O repetidor muda o recado?', cena: 'recado1', legenda: 'Não! Chegou um 1 fraco, saiu um 1 forte.' },
-        { titulo: 'E se o recado for 0?', cena: 'recado0', legenda: 'Continua 0. O repetidor só dá força ao sinal.' },
+        { titulo: 'E se o recado for 0?', cena: 'recado0', legenda: 'O recado continua 0. O repetidor só dá força ao sinal.' },
       ] },
       fioCresce,
       pecaNoMeio,
@@ -34,14 +34,14 @@ export const MODULO_BUFFER = {
     { nome: 'Faça igual', micro: 'Uma entrada, uma saída', ganho: 'Você aprendeu a ligar o BUFFER', telas: [
       { tipo: 'montar', instr: 'Ligue a chave no BUFFER.', circ: um(1, 0), alvoFios: [['c', 'b']], mao: true, ok: 'O bit chegou na peça.', erro: 'Comece no pino da DIREITA da chave e termine no da ESQUERDA do BUFFER.' },
       { tipo: 'montar', instr: 'Agora ligue o BUFFER na luz.', circ: um(1, 1), alvoFios: [['b', 'l']], mao: true, ok: 'Entrou 1, saiu 1: luz acesa!', erro: 'Saia do pino da DIREITA do BUFFER e vá até a luz.' },
-      { tipo: 'toque', instr: 'Teste: apague a luz.', circ: um(1), alvo: e => e.val.l === 0, mao: 'c', ok: 'Chave em 0, luz em 0.' },
+      { tipo: 'toque', instr: 'Teste: apague a luz.', circ: um(1), alvo: e => e.val.l === 0, mao: 'c', ok: 'A chave está em 0 e a luz também.' },
       { tipo: 'simnao', instr: 'A chave está em 1. A luz acende?', circ: um(1), esconde: 'l', revela: true, zona: 'saida', certa: true, ok: 'Acende! O BUFFER mantém o 1.', erro: 'O BUFFER entrega o mesmo bit. Entrou 1...' },
     ] },
     { nome: 'Varie', micro: 'Duas NOT fazem o papel de um BUFFER', ganho: 'Você sabe diferenciar NOT e BUFFER', telas: [
       { tipo: 'toque', instr: 'Lembra das duas NOT? Apague a luz.', circ: { nos: [C(1), N(380, 'n1', 0.75), N(520, 'n2', 0.75), L()], fios: [['c', 'n1'], ['n1', 'n2'], ['n2', 'l']] }, alvo: e => e.val.l === 0, mao: 'c', ok: 'Inverter duas vezes volta ao começo: a luz copia a chave.' },
       E('Qual peça sozinha faz o mesmo que duas NOT?', [['BUFFER', 'op-buffer'], ['NOT', 'op-not']], 0, 'Isso! O BUFFER também entrega o mesmo bit.', 'Duas NOT entregam o mesmo bit que entrou. Qual peça mantém igual?', { figura: 'notnot' }),
       E('O que o desenho da NOT tem a mais?', [['Um triângulo', 'txt'], ['Uma bolinha', 'txt']], 1, 'Isso! A bolinha quer dizer "inverte".', 'Os dois têm triângulo. Olhe a ponta.', { figura: 'not-buffer' }),
-      E('Entra 0. Qual peça ACENDE a luz?', [['NOT', 'op-not'], ['BUFFER', 'op-buffer']], 0, 'Isso! A NOT inverte: 0 vira 1.', 'O BUFFER deixaria o 0 igual. Quem inverte?'),
+      E('Se entra 0, qual peça ACENDE a luz?', [['NOT', 'op-not'], ['BUFFER', 'op-buffer']], 0, 'Isso! A NOT inverte: 0 vira 1.', 'O BUFFER deixaria o 0 igual. Quem inverte?'),
     ] },
     { nome: 'Sem ajuda', micro: 'Montar e completar a tabela', ganho: 'Você domina o BUFFER', telas: [
       { tipo: 'montar', instr: 'Monte o circuito inteiro.', circ: um(1, 0), alvoFios: [['c', 'b'], ['b', 'l']], mao: false, ok: 'Montado sem ajuda!', erro: 'O bit vai da chave para o BUFFER, e do BUFFER para a luz.' },
@@ -50,14 +50,14 @@ export const MODULO_BUFFER = {
     ] },
     { nome: 'Desafio', micro: 'Um botão, três luzes', ganho: 'Medalha da porta BUFFER', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Até onde o sinal vai num cabo USB?', cena: 'fioUsb', legenda: 'Uns 5 metros. Mais longe, um aparelho no meio refaz o sinal.' },
-        { titulo: 'E no cabo de rede da escola?', cena: 'fioRede', legenda: 'Até 100 metros. O aparelho de rede faz o papel do BUFFER.' },
+        { titulo: 'Até onde o sinal vai num cabo USB?', cena: 'fioUsb', legenda: 'Vai até uns 5 metros. Para ir mais longe, um aparelho no meio refaz o sinal.' },
+        { titulo: 'E no cabo de rede da escola?', cena: 'fioRede', legenda: 'Vai até 100 metros. O aparelho de rede faz o papel do BUFFER.' },
         { titulo: 'E dentro do chip da placa?', cena: 'fioChip', legenda: 'Num fio tão fino, o sinal enfraquece logo. Os BUFFERs refazem o sinal.' },
         { titulo: 'Existe uma distância certa?', cena: 'fioDepende', legenda: 'Não. Ela depende destas três coisas.' },
       ] },
       naCena('festa', 'Um botão só para 3 luzes: a força se divide. Ponha um BUFFER.', 'no espaço livre do fio', 'O BUFFER deu força ao sinal: as 3 luzes brilham!'),
       { tipo: 'montar', instr: 'Ligue o botão no BUFFER e o BUFFER nas 3 luzes.', circ: festa(0), alvoFios: [['c', 'b'], ['b', 'l1'], ['b', 'l2'], ['b', 'l3']], mao: false, ok: 'Um sinal forte, três caminhos!', erro: 'Primeiro botão → BUFFER. Depois, do BUFFER para cada luz.' },
-      E('Chave em 1. Quais luzes acendem?', [['Só o quarto', 'txt'], ['As duas luzes', 'txt'], ['Só a varanda', 'txt']], 2, 'Isso! O BUFFER mantém o 1, a NOT inverte.', 'A varanda passa pelo BUFFER. O quarto passa pela NOT.', { circ: dupla(1), esconde: 'vq', revela: true }),
+      E('Com a chave em 1, quais luzes acendem?', [['Só o quarto', 'txt'], ['As duas luzes', 'txt'], ['Só a varanda', 'txt']], 2, 'Isso! O BUFFER mantém o 1, a NOT inverte.', 'A varanda passa pelo BUFFER. O quarto passa pela NOT.', { circ: dupla(1), esconde: 'vq', revela: true }),
       { tipo: 'toque', instr: 'Agora acenda a luz do QUARTO.', circ: dupla(1), alvo: e => e.val.q === 1, mao: null, ok: 'Quarto aceso, varanda apagada. Desafio vencido!' },
     ] },
   ],

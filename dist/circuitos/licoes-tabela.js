@@ -29,9 +29,9 @@ const votos = e => e[0] + e[1] + e[2];
 const nVotos = e => `${votos(e)} "quero"`;
 const conte = e => `Conte as plaquinhas laranja: ${votos(e) === 0 ? 'nenhuma' : votos(e)}.`;
 const cine = extra => ({ tipo: 'viva', cena: 'cinema', n: 3, f: maioria, rot: [...AMIGOS, 'vão?'], regra: '2 ou mais', placa: ['HOJE NÃO', 'VÃO!'], pergunta: 'VÃO?', voto: ['NÃO', 'QUERO'], resp: ['Não vão', 'Vão'], conta: nVotos,
-  ondeClicar: 'nos amigos para mudar o voto', instr: e => `${quem(e)} Eles vão ao cinema?`, porque: e => `${conte(e)} São necessários 2 votos ou mais.`, ...extra });
-const todos = extra => cine({ f: e => e[0] & e[1] & e[2], rot: [...AMIGOS, 'ganha?'], regra: 'só com os 3', placa: ['SEM PROMOÇÃO', 'PROMOÇÃO!'], pergunta: 'PROMOÇÃO?', resp: ['Não ganha', 'Ganha'], instr: e => `A promoção só vale com os TRÊS votos. ${quem(e)} Ganha?`, porque: e => `${conte(e)} Todas as 3 precisam estar laranja.`, ...extra });
-const alguem = extra => cine({ f: e => e[0] | e[1] | e[2], rot: [...AMIGOS, 'compra?'], regra: 'basta 1', placa: ['SEM PIPOCA', 'PIPOCA!'], pergunta: 'PIPOCA?', resp: ['Não compra', 'Compra'], instr: e => `Para comprar pipoca, basta UM voto. ${quem(e)} Compram?`, porque: e => `${conte(e)} Basta uma plaquinha laranja para comprar.`, ...extra });
+  ondeClicar: 'nos amigos para mudar o voto', instr: e => `${quem(e)} Eles vão?`, porque: e => `${conte(e)} Precisa de 2 ou mais.`, ...extra });
+const todos = extra => cine({ f: e => e[0] & e[1] & e[2], rot: [...AMIGOS, 'ganha?'], regra: 'só com os 3', placa: ['SEM PROMOÇÃO', 'PROMOÇÃO!'], pergunta: 'PROMOÇÃO?', resp: ['Não ganha', 'Ganha'], instr: e => `Promoção: só com os TRÊS. ${quem(e)} Ganha?`, porque: e => `${conte(e)} Precisa das 3.`, ...extra });
+const alguem = extra => cine({ f: e => e[0] | e[1] | e[2], rot: [...AMIGOS, 'compra?'], regra: 'basta 1', placa: ['SEM PIPOCA', 'PIPOCA!'], pergunta: 'PIPOCA?', resp: ['Não compra', 'Compra'], instr: e => `Pipoca: basta UM voto. ${quem(e)} Compram?`, porque: e => `${conte(e)} Basta uma para comprar.`, ...extra });
 const casaAlarme = extra => ({ tipo: 'viva', cena: 'alarme', n: 3, f: e => e[0] & (e[1] | e[2]), rot: ['alarme', 'porta', 'janela', 'sirene'], regra: 'alarme E', conta: () => '(porta OU janela)', resp: ['Não toca', 'Toca'],
   ondeClicar: 'no alarme, na porta e na janela', instr: e => `Alarme ${e[0] ? 'ligado' : 'desligado'}, porta ${e[1] ? 'aberta' : 'fechada'}, janela ${e[2] ? 'aberta' : 'fechada'}. Toca?`,
   porque: e => (e[0] ? 'O alarme está ligado. Tem porta OU janela aberta?' : 'O alarme está desligado. Assim a sirene pode tocar?'), ...extra });
@@ -53,7 +53,7 @@ export const MODULO_TAB3 = {
       cine({ modo: 'linha', dadas: [0, 1, 2], ok: 'Tabela pronta! 4 jeitos dão "vão".' }),
       { tipo: 'viva', modo: 'contar', n: 3, rot: ['vale 4', 'vale 2', 'vale 1'], ok: 'De 0 até 7 são 8 linhas: todos os jeitos possíveis!' },
       { tipo: 'escolha', instr: 'Quantos 0 estão dentro do contorno rosa?', figura: 'tabquatro', emLinha: true, ops: [['1', 'txt'], ['2', 'txt'], ['4', 'txt']], certa: 2, ok: 'Isso! São 4 linhas em 0, porque essa coluna vale 4.', erro: 'Conte os 0 do contorno rosa, de cima para baixo.' },
-      { tipo: 'conceito', titulo: 'O valor da coluna é o ritmo dela!', nome: 'UMA COLUNA POR VEZ', frase: 'A que vale <b>1</b> troca de 1 em 1. A que vale <b>2</b>, de 2 em 2. A que vale <b>4</b>, de 4 em 4.', figura: 'tabconta' },
+      { tipo: 'conceito', titulo: 'O valor da coluna é o ritmo dela!', nome: 'UMA COLUNA POR VEZ', frase: 'A coluna que vale <b>1</b> troca de 1 em 1. A que vale <b>2</b> troca de 2 em 2. A que vale <b>4</b> troca de 4 em 4.', figura: 'tabconta' },
       { tipo: 'escolha', instr: 'Que número falta na primeira linha?', figura: 'tabzero', emLinha: true, ops: [['8', 'txt'], ['0', 'txt'], ['4', 'txt']], certa: 1, ok: 'Isso! O 0 vira 000: ninguém votou "quero". Toda tabela começa assim.', erro: 'Leia os números de baixo para cima: 3, 2, 1... Qual vem depois?' },
       cine({ modo: 'escrever', instr: 'Agora sem a legenda: monte as três colunas, da direita para a esquerda.', ok: 'As 8 linhas, sem faltar nem repetir nenhuma!' }),
       { tipo: 'escolha', instr: 'Entrou mais um amigo na votação. Quantas linhas agora?', figura: 'dobra', emLinha: true, ops: [['9', 'txt'], ['12', 'txt'], ['16', 'txt']], certa: 2, ok: 'Isso! Cada entrada nova dobra as linhas: 8 × 2 = 16.', erro: 'Siga as setas: 2, 4, 8... sempre dobra.' },
@@ -98,7 +98,7 @@ export const MODULO_EXPR = {
         { titulo: 'A luz da entrada tem uma regra.', cena: 'casaRegra', legenda: 'Ela acende se a porta estiver aberta E for noite.' },
         { titulo: 'Escrever isso toda hora cansa...', cena: 'casaCurta', legenda: 'Então a gente encurta: P é a porta aberta, N é a noite.' },
       ] },
-      casaV({ modo: 'mexer', instr: 'Acenda a luz da entrada.', regra: 'porta E noite', alvo: (e, s) => s === 1, mao: true, ok: 'Isso! Porta aberta E noite: acende.' }),
+      casaV({ modo: 'mexer', instr: 'Acenda a luz da entrada.', regra: 'porta E noite', alvo: (e, s) => s === 1, mao: true, ok: 'Isso! Com a porta aberta E de noite, a luz acende.' }),
       traduz('Troque cada pedaço da frase por um símbolo.', [['porta aberta', 'P', 'Porta começa com P.'], ['E', '·', 'Aqui o "E" vira um ponto.'], ['noite', 'N', 'Noite começa com N.']], ['·', 'N', 'P'], 'P · N: a frase inteira em 3 símbolos.', { cenario: cen(1, 1, null, 1) }),
       { tipo: 'conceito', nome: 'EXPRESSÃO (a regra escrita em símbolos)', frase: 'O <b>E</b> da peça AND vira <b>ponto</b>. É como na conta de vezes: <nobr>1 · 1 = 1.</nobr>', figura: 'cena-casaCurta' },
       E('A porta está aberta, mas é dia. Quanto dá 1 · 0?', ['1', '0'], 1, 'Isso! 1 × 0 = 0: a luz fica apagada.', 'É como na conta de vezes: 1 × 0.', { emLinha: true, cenario: ({ visto }) => ['casa', [1, 0, null], visto ? 0 : null] }),
@@ -106,7 +106,7 @@ export const MODULO_EXPR = {
     { nome: 'Faça igual', micro: 'OU vira mais', ganho: 'Você escreveu P + N', telas: [
       casaV({ modo: 'mexer', inicio: [1, 1], f: e => e[0] | e[1], regra: 'porta OU noite', instr: 'Regra nova: porta OU noite. Apague a luz.', alvo: (e, s) => s === 0, mao: true, ok: 'Isso! Só apaga com a porta fechada e de dia.' }),
       traduz('Escreva a regra nova.', [['porta aberta', 'P'], ['OU', '+', 'O "OU" vira mais.'], ['noite', 'N']], ['P', '·', 'N', '+'], 'P + N: lê-se "P ou N".', { cenario: cen(0, 1, null, 1) }),
-      casaV({ modo: 'linha', f: e => e[0] | e[1], regra: 'P + N', conta: e => `${sn(e[0])} + ${sn(e[1])}`, porque: () => 'Na regra do OU, basta um 1 para acender.', ok: '1 + 1 deu 1: a luz já está acesa, não acende duas vezes.' }),
+      casaV({ modo: 'linha', f: e => e[0] | e[1], regra: 'P + N', conta: e => `${sn(e[0])} + ${sn(e[1])}`, porque: () => 'Na OU, basta um 1 para acender.', ok: '1 + 1 deu 1: a luz já está acesa, não acende duas vezes.' }),
       E('É dia, a porta abriu e a luz acendeu. Qual é a regra?', [x('P + N'), x('P · N')], 0, 'Isso! Bastou a porta: é OU.', 'Com o ponto, os dois precisam ser 1. Aqui só a porta bastou.', { emLinha: true, cenario: cen(1, 0, null, 1) }),
     ] },
     { nome: 'Varie', micro: 'A barra é o NÃO', ganho: 'Você usou a barra em cima', telas: [

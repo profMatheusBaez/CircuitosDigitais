@@ -150,7 +150,7 @@ export const MODULO_CODCOMP = {
     { nome: 'Varie', micro: 'Subir ou descer?', ganho: 'Você usou o comparador', telas: [
       { tipo: 'zoom', camadas: [
         { titulo: 'Subir ou descer?', cena: 'elevSobe', legenda: 'Ele compara: o andar pedido (3) é maior que o andar atual (0). Sobe!' },
-        { titulo: 'Chegou!', cena: 'elevPara', legenda: '3 e 3 são iguais: ele para.' },
+        { titulo: 'Chegou!', cena: 'elevPara', legenda: 'O andar pedido e o atual são 3: ele para.' },
       ] },
       { tipo: 'toque', instr: 'Prédio de 2 andares. Faça a luz "sobe" acender.', circ: compC(0, 0), mao: 'a', alvo: e => e.val.g === 1, cenario: sobeDesce, ok: 'O pedido é 1 e ele está no 0: A é maior que B.' },
       { tipo: 'conceito', nome: 'COMPARADOR (diz quem é maior)', frase: 'Acende uma de três luzes: <nobr>A &gt; B</nobr> (sobe), <nobr>A = B</nobr> (para) ou <nobr>A &lt; B</nobr> (desce).', figura: 'cena-elevSobe' },
