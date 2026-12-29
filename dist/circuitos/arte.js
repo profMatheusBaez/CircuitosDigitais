@@ -3,7 +3,7 @@
 
 export const COR = {
   um: '#ff8a00', zero: '#3d7bff', teal: '#0097a7', tealEsc: '#007d8b',
-  not: '#e2467f', and: '#2f80ed', or: '#1fa463', xor: '#8b4fd8', nand: '#2f80ed', nor: '#1fa463', xnor: '#8b4fd8', buffer: '#0097a7', tri: '#a8452f', inverte: '#e02020', exclusivo: '#c400a8',
+  not: '#e2467f', and: '#2f80ed', or: '#1fa463', xor: '#8b4fd8', nand: '#2f80ed', nor: '#1fa463', xnor: '#8b4fd8', buffer: '#0097a7', tri: '#a8452f', inverte: '#e02020', exclusivo: '#5f8f00',
   mem: '#263445', texto: '#103765', suave: '#52749b',
 };
 export const NOME_PORTA = { not: 'NOT', and: 'AND', or: 'OR', xor: 'XOR', nand: 'NAND', nor: 'NOR', xnor: 'XNOR', buffer: 'BUFFER', tri: 'TRI-STATE' };
