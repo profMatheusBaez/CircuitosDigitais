@@ -1,5 +1,6 @@
 // Cenas do dia a dia que respondem aos 0 e 1. Cada uma desenha 640 x 340 a partir de (entradas, saída, opções).
 // Entrada null = não existe nesta tela. Saída null = escondida ("?").
+import { luva } from './luva.js';
 import { COR } from './arte.js';
 
 export const tx = (x, y, t, tam, cor = COR.texto, anc = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anc}" style="font:900 ${tam}px var(--ui);fill:${cor}">${t}</text>`;
@@ -23,7 +24,7 @@ export function cenaCasa([p, n, b], sai, op = {}) {
   // luz da entrada, em cima da porta
   if (!cao) c += `${luz ? '<circle cx="322" cy="150" r="66" fill="#ffd83d" opacity=".32"/><path d="M300,160 L236,304 H408 L344,160z" fill="#ffe680" opacity=".33"/>' : ''}<rect x="316" y="128" width="12" height="12" fill="#4a5663"/><path d="M302,140 h40 l8,14 h-56z" fill="#4a5663"/><ellipse cx="322" cy="158" rx="17" ry="11" fill="${sai === null ? '#cfd8e2' : luz ? '#ffe14d' : '#8d97a3'}" stroke="${luz ? '#d9a400' : '#5d6874'}" stroke-width="3"/>${sai === null ? tx(322, 165, '?', 20, '#148a32') : ''}`;
   // N: céu
-  if (n !== null) c += parte(op, 1, noite ? 'noite' : 'dia', `${alvo(20, 22, 128, 134, op, 1)}${noite ? '<circle cx="84" cy="74" r="36" fill="#f4f1c9"/><circle cx="72" cy="64" r="7" fill="#dcd8a4"/><circle cx="96" cy="84" r="9" fill="#dcd8a4"/>' : `${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M${84 + Math.cos(k * 0.785) * 42},${74 + Math.sin(k * 0.785) * 42} L${84 + Math.cos(k * 0.785) * 54},${74 + Math.sin(k * 0.785) * 54}" stroke="#f2a900" stroke-width="6" stroke-linecap="round"/>`).join('')}<circle cx="84" cy="74" r="33" fill="#ffd34d" stroke="#f2a900" stroke-width="4"/>`}${etiqueta(84, 142, noite ? 'noite' : 'dia', n)}`);
+  if (n !== null) c += parte(op, 1, noite ? 'noite' : 'dia', `${alvo(20, 22, 128, 134, op, 1)}${noite ? '<circle cx="84" cy="74" r="36" fill="#f4f1c9"/><circle cx="72" cy="64" r="7" fill="#dcd8a4"/><circle cx="96" cy="84" r="9" fill="#dcd8a4"/>' : `${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M${84 + Math.cos(k * 0.785) * 42},${74 + Math.sin(k * 0.785) * 42} L${84 + Math.cos(k * 0.785) * 54},${74 + Math.sin(k * 0.785) * 54}" stroke="#f2a900" stroke-width="6" stroke-linecap="round"/>`).join('')}<circle cx="84" cy="74" r="33" fill="#ffd34d" stroke="#f2a900" stroke-width="4"/>`}${etiqueta(84, 142, noite ? 'noite' : 'dia', op.diaUm ? 1 - n : n)}`);
   // P: porta
   if (p !== null) c += parte(op, 0, p ? 'porta aberta' : 'porta fechada', `${alvo(232, 170, 146, 166, op, 0)}<rect x="284" y="178" width="78" height="122" fill="#6e4a33"/>${p ? '<rect x="291" y="185" width="64" height="115" fill="#ffe08a"/><path d="M291,185 L252,197 V310 L291,300z" fill="#2f80ed" stroke="#1d5fc0" stroke-width="3"/><circle cx="260" cy="254" r="4" fill="#ffd34d"/>' : '<rect x="291" y="185" width="64" height="115" fill="#2f80ed"/><path d="M300,196 h46 v36 h-46z M300,244 h46 v44 h-46z" fill="none" stroke="#1d5fc0" stroke-width="4"/><circle cx="348" cy="240" r="4.5" fill="#ffd34d"/>'}${etiqueta(322, 320, p ? 'porta aberta' : 'porta fechada', p)}`);
   else c += '<rect x="284" y="178" width="78" height="122" fill="#6e4a33"/><rect x="291" y="185" width="64" height="115" fill="#2f80ed"/>';
@@ -194,7 +195,7 @@ export function ondaViva(x, y, W, amostras, linhas, passos = 14) {
   });
   return c;
 }
-export const maoCena = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="26" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
+export const maoCena = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="26" class="mao-anel"/>${luva()}</g>`;
 // parte da cena que o aluno pode pressionar: op.toca[k] traz a classe e o nome que o jogo escuta
 export const tocavel = (op, k, x, y, w, h, corpo) => { const t = op.toca && op.toca[k], g = op.guia === k; return `<g ${t || ''}>${g ? `<rect class="vdica" x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="#ff8a00" stroke-width="6" stroke-dasharray="14 8"/>` : ''}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>${corpo}</g>`; };
 

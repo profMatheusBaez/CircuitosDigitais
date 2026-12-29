@@ -1,5 +1,6 @@
 // Cena "a luz de dentro do carro" (porta OR), vista de dentro do carro, no traço da cena do cinema: cores chapadas, formas limpas, poucos detalhes.
 // O desenho sai de cenaCarro(); ligarCarro() dá vida: demonstra sozinha até o aluno tocar numa porta, depois é ele quem abre e fecha.
+import { luva } from './luva.js';
 import { COR } from './arte.js';
 
 // ---------- portas ----------
@@ -81,7 +82,7 @@ const interior = (f, t) => `<g transform="${QUADRO}">${rua}${claro}${desenhoPort
 ${espelho}${bancoTras}${cachorro}${painel}${bancoFrente}<rect x="200" y="40" width="1520" height="920" fill="#141c4a" class="cescuro"/>${brilhos}
 ${fio('M918,622 V306 L926,288', 'tras', 8)}${fio('M974,622 V306 L952,288', 'frente', 8)}${[['tras', 918], ['frente', 974]].map(([n, x]) => [0, 1].map(v => `<circle cx="${x}" cy="622" r="9" fill="${v ? COR.um : COR.zero}" class="cse-${n}${v}"/>`).join('')).join('')}
 <path d="M898,248 H978 L970,268 H906Z" fill="${ESCURO}"/>${lampada('#c9c1d4')}/>${lampada('#fff0a0')} class="cluz" style="--o:1"/></g>${mao}</g>`;
-const mao = `<g class="cmao" style="opacity:0"><g transform="scale(1.4)"><circle r="24" class="cmao-anel"/><path class="cmao-pele" d="M-9,2 q0,-10 9,-10 q9,0 9,10 V34 q3,-6 11,-5 q8,1 8,9 q3,-4 10,-3 q7,2 7,9 q4,-3 9,0 q6,3 5,11 V70 q0,24 -24,28 H12 q-14,0 -22,-13 L-28,58 q-5,-9 2,-13 q7,-4 13,3 L-9,53Z"/></g></g>`;
+const mao = `<g class="cmao" style="opacity:0"><g transform="scale(1.4)"><circle r="24" class="cmao-anel"/>${luva(0.62)}</g></g>`;
 const parado = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // cena larga (PC): 900 x 380
