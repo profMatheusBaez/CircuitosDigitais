@@ -39,4 +39,4 @@ test('só entra circuito de portas com tudo ligado', () => {
   assert.ok(!daParaPensar({ nos: [ch('a', 1), { id: 'm', tipo: 'bloco', bloco: 'mux' }], fios: [] })); assert.ok(!daParaPensar(null));
 });
 
-test('o N que inverte também fica separado na XNOR', () => { assert.deepEqual(pedacos('a XNOR'), [['a X', false], ['N', true], ['OR', false]]); assert.deepEqual(pedacos('XOR e NOR'), [['XOR e ', false], ['N', true], ['OR', false]]); });
+test('o N que inverte também fica separado na XNOR', () => { assert.deepEqual(pedacos('a XNOR'), [['a ', ''], ['X', 'x'], ['N', 'n'], ['OR', '']]); assert.deepEqual(pedacos('XOR e NOR'), [['X', 'x'], ['OR e ', ''], ['N', 'n'], ['OR', '']]); });
