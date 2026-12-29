@@ -189,7 +189,8 @@ export function tabelaViva(t, st) {
     const sabe = st.prontas.has(r), ents = entsDe(r, t.n);
     return `<div class="vl${r === atual ? ` agora${anda ? ' aponta' : ''}` : ''}${r === st.nova ? ' nova' : ''}">${t.numeros ? `<i>${r}</i>` : ''}${ents.map((v, k) => casa(r, v, k)).join('')}<b class="vsai">${sabe ? bit(t.f(ents)) : `<span class="bmini vaz${vezSai && r === atual ? ' vez' : ''}">?</span>`}</b></div>`;
   });
-  return `<div class="vtab rumo"><i class="vrumo vbaixo"></i><i class="vrumo vdir"></i><div class="vl vcab">${t.numeros ? '<i></i>' : ''}${t.rot.map((x, k) => `<span class="${k === t.n ? 'vsai' : ''}${anda && k === st.col ? ' aponta' : ''}">${x}</span>`).join('')}</div>${linhas.join('')}</div>`;
+  const larga = t.rot.slice(0, t.n).some(x => x.length > 6) ? ' larga' : ''; // nome comprido ("embaixo", "controle") pede coluna mais larga, senão os títulos encostam
+  return `<div class="vtab rumo${larga}"><i class="vrumo vbaixo"></i><i class="vrumo vdir"></i><div class="vl vcab">${t.numeros ? '<i></i>' : ''}${t.rot.map((x, k) => `<span class="${k === t.n ? 'vsai' : ''}${anda && k === st.col ? ' aponta' : ''}">${x}</span>`).join('')}</div>${linhas.join('')}</div>`;
 }
 
 // ---------- figuras paradas ----------
