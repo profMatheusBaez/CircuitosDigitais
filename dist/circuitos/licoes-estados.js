@@ -1,7 +1,7 @@
 // Módulo 12: máquina de estados (4 blocos de 5 fases). Uma cena por bloco: quarto com ventilador,
-// porta com tranca, rua com semáforo e baú com senha. Cada bolinha nasce de um momento da cena.
+// porta com tranca, rua com semáforo e celular com senha. Cada bolinha nasce de um momento da cena.
 import { MAQ } from './maquinas.js';
-const CENAS = { fan: 'quarto', porta: 'porta', sinal: 'rua', ped: 'rua', senha2: 'bau', senha3: 'bau' };
+const CENAS = { fan: 'quarto', porta: 'porta', sinal: 'rua', ped: 'rua', senha2: 'senha', senha3: 'senha' };
 const opDe = nome => ({ pede: nome === 'ped', n: nome === 'senha3' ? 3 : 2 });
 const naCena = nome => ({ e, toca, guia }) => { const s = e.maq; return [CENAS[nome], [], 1, { e: s.estado, nada: !!s.nada && !s.falta, cont: s.falta ? 3 - s.falta : 0, passos: s.passos, toca, guia, ...opDe(nome) }]; };
 // pergunta com a cena parada num estado; depois da resposta certa, mostra o estado novo
@@ -18,6 +18,7 @@ export const MODULO_ESTADO = {
     { nome: 'Conheça', micro: 'Um botão, três jeitos', ganho: 'Você viu o que é um estado', telas: [
       Z([['Que calor! O ventilador está parado.', 'quartoParado', 'Ele tem um botão só.'], ['Botão pressionado: vento fraco.', 'quartoFraco', 'E se pressionar o mesmo botão de novo?']]),
       M('fan', 'Pressione o botão até o vento ficar forte.', 'FO', ['botão', 'botão'], 'O mesmo botão fez coisas diferentes!', { soCena: true, ondeClicar: 'no botão do ventilador', mao: 'botão' }),
+      Z([['Cada jeito do ventilador vira uma bolinha.', 'bolinha1', 'Parado é uma bolinha. Vento fraco é outra.'], ['O botão vira uma seta.', 'bolinha2', 'A seta mostra para onde o ventilador vai.']]),
       G('ESTADO (como a máquina está agora)', 'Parado, fraco e forte são os 3 <b>estados</b> do ventilador.', 'cena-quartoForte'),
     ] },
     { nome: 'Faça igual', micro: 'Descubra as bolinhas', ganho: 'Você montou o mapa dos estados', telas: [
@@ -98,27 +99,27 @@ export const MODULO_SINAL = {
 };
 
 export const MODULO_SENHA = {
-  id: 'senha', titulo: 'Fechadura com senha', historia: 'O baú do jogo', capa: 'estados',
+  id: 'senha', titulo: 'Senha do celular', historia: 'Desbloquear o celular', capa: 'estados',
   fases: [
-    { nome: 'Conheça', micro: 'Cada acerto é um estado', ganho: 'Você abriu o baú', telas: [
-      Z([['Um baú com senha!', 'bauFechado', 'A senha tem 2 números: 3 e depois 7.']]),
+    { nome: 'Conheça', micro: 'Cada acerto é um estado', ganho: 'Você desbloqueou o celular', telas: [
+      Z([['O celular está bloqueado.', 'senhaBloqueada', 'A senha tem 2 números: 3 e depois 7.']]),
       M('senha2', 'Digite a senha: 3, depois 7.', 'AB', ['3', '7'], 'Cada tecla certa acendeu uma luz.', { soCena: true, ondeClicar: 'nas teclas', mao: '3' }),
-      G('A FECHADURA LEMBRA OS ACERTOS', 'Cada tecla certa leva para um <b>estado novo</b>.', 'maq-senha2-T3'),
+      G('O CELULAR LEMBRA OS ACERTOS', 'Cada tecla certa leva para um <b>estado novo</b>.', 'maq-senha2-T3'),
     ] },
     { nome: 'Faça igual', micro: 'Errou, volta', ganho: 'Você viu o erro voltar', telas: [
       M('senha2', 'Erre de propósito: digite 3 e depois 1.', r => r.ultimo === '1' && r.estado === 'I' && r.hist.includes('T3'), ['3', '1'], 'Errou a segunda tecla e voltou para o INÍCIO.', { mao: '3' }),
-      E('Você acertou o 3 e errou a próxima. Para onde a fechadura vai?', ['ABERTO', 'INÍCIO', 'Fica no TEM 3'], 1, 'Isso! Tem que começar de novo.', 'Lembre: 3 e depois 1. Para onde foi?', { cenario: quadro('senha2', 'T3', 'I') }),
+      E('Você acertou o 3 e errou a próxima. Para onde o celular vai?', ['LIVRE', 'INÍCIO', 'Fica no TEM 3'], 1, 'Isso! Tem que começar de novo.', 'Lembre: 3 e depois 1. Para onde foi?', { cenario: quadro('senha2', 'T3', 'I') }),
     ] },
-    { nome: 'Varie', micro: 'Abrir e fechar', ganho: 'Você usou a volta', telas: [
-      M('senha2', 'Abra o baú e depois feche.', r => r.hist.includes('AB') && r.estado === 'I' && r.ultimo === 'fechar', ['3', '7', 'fechar'], 'Fechar leva de volta ao INÍCIO.'),
-      E('Digitando 7, 3, 7, o baú abre?', ['Sim', 'Não'], 0, 'Isso! O primeiro 7 não conta. Depois, 3 e 7 abrem.', 'Siga uma tecla de cada vez nas bolinhas.', { emLinha: true, figura: 'maq-senha2-I' }),
+    { nome: 'Varie', micro: 'Desbloquear e bloquear', ganho: 'Você usou a volta', telas: [
+      M('senha2', 'Desbloqueie o celular e depois bloqueie.', r => r.hist.includes('AB') && r.estado === 'I' && r.ultimo === 'bloquear', ['3', '7', 'bloquear'], 'Bloquear leva de volta ao INÍCIO.'),
+      E('Digitando 7, 3, 7, o celular desbloqueia?', ['Sim', 'Não'], 0, 'Isso! O primeiro 7 não conta. Depois, 3 e 7 desbloqueiam.', 'Siga uma tecla de cada vez nas bolinhas.', { emLinha: true, figura: 'maq-senha2-I' }),
     ] },
-    { nome: 'Sem ajuda', micro: 'Senha de 3 números', ganho: 'Você abriu a senha longa', telas: [
-      M('senha3', 'Senha nova, com 3 números: 3, 7, 1. Abra!', 'AB', ['3', '7', '1'], 'Três acertos, baú aberto.'),
-      E('Já digitou 3 e 7. Falta o 1, mas você digita 7. E agora?', ['Abre', 'Fica no TEM 3 e 7', 'Volta para o INÍCIO'], 2, 'Isso! Perdeu os acertos e começa de novo.', 'Tecla errada volta para onde?', { cenario: quadro('senha3', 'T37', 'I') }),
+    { nome: 'Sem ajuda', micro: 'Senha de 3 números', ganho: 'Você acertou a senha longa', telas: [
+      M('senha3', 'Senha nova, com 3 números: 3, 7, 1. Desbloqueie!', 'AB', ['3', '7', '1'], 'Três acertos, celular desbloqueado.'),
+      E('Já digitou 3 e 7. Falta o 1, mas você digita 7. E agora?', ['Desbloqueia', 'Fica no TEM 3 e 7', 'Volta para o INÍCIO'], 2, 'Isso! Perdeu os acertos e começa de novo.', 'Tecla errada volta para onde?', { cenario: quadro('senha3', 'T37', 'I') }),
     ] },
     { nome: 'Desafio', micro: 'Quantos estados?', ganho: 'Medalha da máquina de estados', telas: [
-      M('senha3', 'Comece com uma tecla errada e abra mesmo assim.', r => r.estado === 'AB' && r.hist[0] === 'I', ['1', '3', '7', '1'], 'Errar no começo não atrapalha: é só começar de novo.'),
+      M('senha3', 'Comece com uma tecla errada e desbloqueie mesmo assim.', r => r.estado === 'AB' && r.hist[0] === 'I', ['1', '3', '7', '1'], 'Errar no começo não atrapalha: é só começar de novo.'),
       E('Esta senha tem 3 números e 4 estados. E uma senha de 4 números?', ['4', '10', '5'], 2, 'Isso! O INÍCIO e mais um para cada tecla certa.', 'Um número a mais, quantas bolinhas a mais?', { emLinha: true, figura: 'maq-senha3-T37' }),
       G('TUDO É ESTADO E SETA', 'Ventilador, porta, semáforo e senha: <b>o mesmo desenho</b> serve para todos.', 'maq-senha3-AB', 'Guarde isso!'),
     ] },

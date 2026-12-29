@@ -1,6 +1,6 @@
-// Cenas do sinal: o repetidor de Wi-Fi e as luzes da festa (porta BUFFER) e o rádio de conversa (Tri-state).
+// Cenas do sinal: o repetidor de Wi-Fi e as luzes da festa (porta BUFFER).
 import { COR } from './arte.js';
-import { tx, etiqueta, parte, alvo, tocavel, anaRosto } from './cenas.js';
+import { tx, etiqueta, tocavel } from './cenas.js';
 
 const em = (x, y, s, corpo) => `<g transform="translate(${x},${y}) scale(${s})">${corpo}</g>`;
 const bit = (x, y, v, s = 1) => em(x, y, s, `<rect x="-24" y="-24" width="48" height="48" rx="12" fill="${v ? COR.um : COR.zero}" stroke="#fff" stroke-width="3"/>${tx(0, 11, v, 31, '#fff')}`);
@@ -107,26 +107,4 @@ export function cenaFesta(_, __, op = {}) {
   c += `<rect x="38" y="152" width="84" height="88" rx="16" fill="#fff" stroke="#b9c7d5" stroke-width="4"/><circle cx="80" cy="196" r="26" fill="${COR.um}"/>${tx(80, 206, 1, 27, '#fff')}${etiqueta(80, 266, 'botão', null, 16)}`;
   c += tocavel(op, 'rep', 166, 118, 128, 170, b ? `<rect x="176" y="150" width="108" height="92" rx="16" fill="#fff" stroke="${COR.buffer}" stroke-width="5"/><path d="M208,166 L254,190 L208,214z" fill="#fff" stroke="${COR.buffer}" stroke-width="5" stroke-linejoin="round"/>${tx(230, 235, 'BUFFER', 17, COR.buffer)}` : `<rect x="176" y="150" width="108" height="92" rx="16" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>${tx(230, 260, 'espaço livre', 16, '#fff')}`);
   return c + etiqueta(484, 312, b ? 'luzes fortes' : 'luzes fracas', b ? 1 : null, 18);
-}
-
-// ---------- rádio de conversa: um canal, uma voz por vez ----------
-const caioRosto = '<path d="M-34,2 q-6,-46 34,-46 q40,0 34,46z" fill="#d08a2e"/><circle r="31" fill="#eebd93"/><path d="M-32,-4 q-2,-36 32,-37 q36,1 32,37 q-8,-14 -16,-18 q-20,8 -40,2 q-6,6 -8,16z" fill="#d08a2e"/><circle cx="-11" cy="3" r="4.5" fill="#263445"/><circle cx="11" cy="3" r="4.5" fill="#263445"/>';
-const boca = fala => (fala ? '<ellipse cy="16" rx="8" ry="6" fill="#8a2f2f"><animate attributeName="ry" values="2;7;3;7;2" dur=".8s" repeatCount="indefinite"/></ellipse>' : '<path d="M-8,15 Q0,21 8,15" fill="none" stroke="#263445" stroke-width="3" stroke-linecap="round"/>');
-// lado: de que lado fica o botão de falar
-const radio = (cor, on, lado = -1) => `<path d="M${lado * 15},-56 V-96" stroke="#263445" stroke-width="9" stroke-linecap="round"/><rect x="${lado > 0 ? 24 + (on ? 0 : 6) : -36 - (on ? 0 : 6)}" y="-30" width="12" height="40" rx="5" fill="${on ? COR.um : '#6b7690'}"/><rect x="-30" y="-60" width="60" height="118" rx="13" fill="${cor}" stroke="#fff" stroke-width="3"/><rect x="-20" y="-48" width="40" height="22" rx="5" fill="${on ? '#ffe9a8' : '#d9f5e4'}"/><circle cy="-12" r="7" fill="${on ? '#ff5b5b' : '#00000040'}"/>${[8, 20, 32, 44].map(y => `<path d="M-16,${y} H16" stroke="#00000055" stroke-width="4" stroke-linecap="round"/>`).join('')}`;
-const arvore = (x, y, s) => em(x, y, s, '<rect x="-8" y="-4" width="16" height="40" fill="#8a5a3c"/><path d="M0,-92 L42,-28 H22 L52,6 H-52 L-22,-28 H-42z" fill="#3f9a5a"/>');
-// quatro amigos no mesmo canal: quem fala?
-export const quatroRadios = () => `<rect width="640" height="320" rx="24" fill="#d3f0fb"/><path d="M0,250 q160,-30 320,-10 t320,-6 V320 H0z" fill="#7cc47c"/><path d="M80,66 H560 M80,66 V96 M240,66 V96 M400,66 V96 M560,66 V96" stroke="#7b8896" stroke-width="8" stroke-dasharray="2 14" stroke-linecap="round"/>${etiqueta(320, 34, 'um canal só', null, 20)}${[['Ana', '#8a3560'], ['Caio', '#23589c'], ['Bia', '#a8452f'], ['Leo', '#148a32']].map(([n, cor], i) => em(80 + i * 160, 196, 1.05, radio(cor, 0)) + etiqueta(80 + i * 160, 286, n, null, 20)).join('')}`;
-// ents: [botão da Ana, botão do Caio]
-export function cenaRadio([a, b], _, op = {}) {
-  const briga = a && b, fala = a ? 'Ana' : b ? 'Caio' : null;
-  let c = `<rect x="-140" y="-140" width="940" height="620" fill="#d3f0fb"/><circle cx="560" cy="30" r="22" fill="#ffd83d"/><path d="M-140,220 q160,-70 330,-20 t330,-10 t280,10 V480 H-140z" fill="#a9dca6"/>${arvore(238, 180, 0.8)}${arvore(424, 176, 0.9)}<path d="M-140,262 q200,-24 400,-4 t540,0 V480 H-140z" fill="#7cc47c"/>`;
-  c += parte(op, 0, `Rádio da Ana: ${a ? 'falando' : 'botão livre'}`, `${alvo(4, 60, 206, 262, op, 0)}<path d="M28,300 v-46 q0,-42 40,-42 h16 q40,0 40,42 v46z" fill="#e2467f"/>${em(76, 164, 1.25, anaRosto + boca(a))}${em(166, 214, 1, radio('#8a3560', a, -1))}<circle cx="150" cy="254" r="13" fill="#f6c9a0"/>${etiqueta(104, 300, `Ana: ${a ? 'falando' : 'botão livre'}`, a, 15)}`);
-  c += parte(op, 1, `Rádio do Caio: ${b ? 'falando' : 'botão livre'}`, `${alvo(430, 60, 206, 262, op, 1)}<path d="M516,300 v-46 q0,-42 40,-42 h16 q40,0 40,42 v46z" fill="#0097a7"/>${em(564, 164, 1.25, caioRosto + boca(b))}${em(474, 214, 1, radio('#23589c', b, 1))}<circle cx="490" cy="254" r="13" fill="#eebd93"/>${etiqueta(536, 300, `Caio: ${b ? 'falando' : 'botão livre'}`, b, 15)}`);
-  if (a) c += ondas(204, 130, 3, 1, 1, briga ? '#e23b3b' : COR.um);
-  if (b) c += ondas(436, 130, 3, 1, -1, briga ? '#e23b3b' : COR.um);
-  // o rádio do aluno, no meio
-  c += `<path d="M352,108 V62" stroke="#263445" stroke-width="11" stroke-linecap="round"/><rect x="262" y="104" width="116" height="180" rx="22" fill="#6a3fb5" stroke="#fff" stroke-width="4"/><rect x="274" y="118" width="92" height="66" rx="9" fill="${briga ? '#ffd6d6' : fala ? '#ffe9a8' : '#e3edf5'}"/>`;
-  c += briga ? `<path d="M282,142 l9,-14 l9,24 l9,-26 l10,28 l10,-28 l9,26 l10,-22 l8,12" fill="none" stroke="#d42f2f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${tx(320, 176, 'CHIADO!', 17, '#b51f1f')}` : fala ? tx(320, 145, fala, 21) + tx(320, 170, '"oi!"', 20, '#b35c00') : tx(320, 145, 'canal', 18, '#52749b') + tx(320, 167, 'livre', 18, '#52749b');
-  return c + [204, 220, 236, 252, 268].map(y => `<path d="M290,${y} H350" stroke="#ffffff66" stroke-width="5" stroke-linecap="round"/>`).join('') + etiqueta(320, 308, 'seu rádio', null, 15);
 }

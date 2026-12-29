@@ -12,7 +12,8 @@ const escreve = (bits, de = '0000') => [...bits].flatMap((b, i) => (b !== de[i] 
 
 // ---------- cenas ----------
 const naFoto = ({ e, toca, guia }) => { const r = e.reg; return ['foto', [r.d[0], r.q[0]], 1, { bate: r.bate, toca, guia, onda: r.fotos.length ? r.fotos : [{ p: 0, d: r.d[0], q: r.q[0] }], linhas: [['cachorro', 'd', '#8b4fd8'], ['clique', 'p', '#0097a7'], ['foto', 'q', '#1fa463']] }]; };
-const nasGavetas = ({ e, toca, guia }) => { const r = e.reg; return ['gavetas', [], 1, { d: r.d, q: r.q, bate: r.bate, toca, guia, ...(e.t.modo === 'carga' ? { cad: r.load } : {}) }]; };
+const nasGavetas = ({ e, toca, guia }) => { const r = e.reg; return ['gavetas', [], 1, { d: r.d, q: r.q, bate: r.bate, toca, guia }]; };
+const noSalvar = ({ e, toca, guia }) => { const r = e.reg; return ['salvar', [], 1, { d: r.d, q: r.q, bate: r.bate, toca, guia, carga: r.load }]; };
 const noLetreiro = ({ e, toca, guia }) => { const r = e.reg; return ['letreiro', [], 1, { q: r.q, ent: r.ent, bate: r.bate, toca, guia }]; };
 const cena = (nome, ents, op = {}, depois = {}) => ({ visto }) => [nome, ents, visto ? 1 : null, visto ? { ...op, ...depois } : op];
 const aberta = (nome, ents, op = {}) => () => [nome, ents, 1, op];
@@ -113,34 +114,34 @@ export const MODULO_DESLOCA = {
   ],
 };
 
-const Cd = (instr, alvo, sol, ok, extra = {}) => C4(instr, alvo, sol, ok, { cenario: nasGavetas, ...extra });
+const Cd = (instr, alvo, sol, ok, extra = {}) => C4(instr, alvo, sol, ok, { cenario: noSalvar, ...extra });
 export const MODULO_CARGA = {
-  id: 'carga', titulo: 'Carregar só quando mandar', historia: 'O armário com cadeado', capa: 'flipflop',
+  id: 'carga', titulo: 'Carregar só quando mandar', historia: 'Salvar o jogo', capa: 'flipflop',
   fases: [
-    { nome: 'Conheça', micro: 'O cadeado', ganho: 'Você usou a carga', telas: [
+    { nome: 'Conheça', micro: 'Salvar? Sim ou não', ganho: 'Você usou a carga', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'O armário ganhou um cadeado.', cena: 'cadFechado', legenda: 'Trancado: veio o pulso e nada entrou. O 9 está protegido.' },
-        { titulo: 'Cadeado aberto.', cena: 'cadAberto', legenda: 'Agora o pulso funcionou: entrou o 6.' },
+        { titulo: 'Salvar por cima? NÃO.', cena: 'salvarNao', legenda: 'Veio o pulso e nada entrou. As 9 moedas salvas continuam lá.' },
+        { titulo: 'Salvar por cima? SIM.', cena: 'salvarSim', legenda: 'Agora o pulso funcionou: ficaram salvas 6 moedas.' },
       ] },
-      Cd(r => (r.load ? 'Agora guarde.' : 'Abra o cadeado.'), r => r.q === '0110', ['l', 'p'], 'Aberto + pulso: entrou o 6.', { soCena: true, ondeClicar: 'no cadeado e em GUARDAR', inicio: { d: '0110' }, mao: r => (r.load ? 'p' : 'l') }),
-      { tipo: 'conceito', nome: 'CARGA (deixa o número entrar)', frase: '<b>1</b>: o pulso guarda. <b>0</b>: o pulso não muda nada.', figura: 'cena-cadFechado' },
+      Cd(r => (r.load ? 'Agora confirme.' : 'Quero salvar 6 moedas. Mude para SIM.'), r => r.q === '0110', ['l', 'p'], 'SIM e um pulso: o 6 ficou salvo.', { soCena: true, ondeClicar: 'em SALVAR e em CONFIRMAR', inicio: { d: '0110' }, mao: r => (r.load ? 'p' : 'l') }),
+      { tipo: 'conceito', nome: 'CARGA (deixa o número entrar)', frase: '<b>SALVAR</b> em SIM é carga <b>1</b>: o pulso guarda. Em NÃO é carga <b>0</b>: nada muda.', figura: 'cena-salvarNao' },
     ] },
-    { nome: 'Faça igual', micro: 'Trancado', ganho: 'Você viu a carga bloquear', telas: [
-      Cd('A carga está em 0. Mude um bit e dê um pulso.', r => r.ultimo === 'p' && r.load === 0 && r.q === '0110' && r.d !== '0110', ['d0', 'p'], 'Trancado: o 6 continua lá.', { inicio: { d: '0110', q: '0110' } }),
-      E('Trancado, com o 6 dentro. Dou um pulso. Que número fica?', ['14', '0', '6'], 2, 'Isso! Nada entra com o cadeado fechado.', 'O cadeado está aberto?', { emLinha: true, cenario: cena('gavetas', [], { d: '1110', q: '0110', cad: 0 }, { bate: true }) }),
+    { nome: 'Faça igual', micro: 'Sem salvar', ganho: 'Você viu a carga bloquear', telas: [
+      Cd('A carga está em 0. Mude um bit e dê um pulso.', r => r.ultimo === 'p' && r.load === 0 && r.q === '0110' && r.d !== '0110', ['d0', 'p'], 'Sem a carga, o 6 continua salvo.', { inicio: { d: '0110', q: '0110' } }),
+      E('Tem 6 salvo e SALVAR está em NÃO. Depois do pulso, fica...', ['14', '0', '6'], 2, 'Isso! Com a carga em 0, nada entra.', 'SALVAR está em SIM ou em NÃO?', { emLinha: true, cenario: cena('salvar', [], { d: '1110', q: '0110', carga: 0 }, { bate: true }) }),
     ] },
     { nome: 'Varie', micro: 'Carregar o 9', ganho: 'Você carregou o 9', telas: [
       Cd('Carregue o 9.', r => r.n === 9, [...escreve('1001'), 'l', 'p'], '8 + 1 = 9, com a carga em 1.'),
-      E('Quem decide se o pulso vai guardar?', ['A carga', 'Os bits de cima', 'O número guardado'], 0, 'Isso! A carga é a permissão, como o enable.', 'O que muda quando você abre o cadeado?', { cenario: aberta('gavetas', [], { d: '1001', q: '1001', cad: 1 }) }),
+      E('Quem decide se o pulso vai guardar?', ['A carga', 'Os bits de cima', 'O número guardado'], 0, 'Isso! A carga é a permissão, como o enable.', 'O que muda quando SALVAR está em SIM?', { cenario: aberta('salvar', [], { d: '1001', q: '1001', carga: 1 }) }),
     ] },
     { nome: 'Sem ajuda', micro: 'Guardar e proteger', ganho: 'Você protegeu o número', telas: [
-      Cd('Carregue o 12. Depois tranque.', r => r.n === 12 && r.load === 0, [...escreve('1100'), 'l', 'p', 'l'], 'O 12 está protegido.'),
-      E('O que precisa para um número novo entrar?', ['Só o pulso', 'Carga em 1 e um pulso', 'Só a carga em 1'], 1, 'Isso! Permissão e momento.', 'Abrir o cadeado já guarda?', { cenario: aberta('gavetas', [], { d: '0011', q: '1100', cad: 0 }) }),
+      Cd('Carregue o 12. Depois volte a carga para 0.', r => r.n === 12 && r.load === 0, [...escreve('1100'), 'l', 'p', 'l'], 'O 12 está protegido.'),
+      E('O que precisa para um número novo entrar?', ['Só o pulso', 'Carga em 1 e um pulso', 'Só a carga em 1'], 1, 'Isso! Permissão e momento.', 'Mudar para SIM já salva, sem confirmar?', { cenario: aberta('salvar', [], { d: '0011', q: '1100', carga: 0 }) }),
     ] },
     { nome: 'Desafio', micro: 'A ordem da CPU', ganho: 'Medalha da carga', telas: [
       Cd('A CPU deu uma ordem: "carregue o 5".', r => r.n === 5, [...escreve('0101'), 'l', 'p'], 'Ordem cumprida: 5 guardado.'),
-      Cd('Troque o 5 pelo 10 e tranque.', r => r.n === 10 && r.load === 0, ['d0', 'd1', 'd2', 'd3', 'l', 'p', 'l'], '1010 = 10, protegido.', { inicio: { d: '0101', q: '0101' } }),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'DADO + CARGA + PULSO', frase: 'É assim que a CPU guarda um número. Você vai usar no <b>módulo 15</b>.', figura: 'cena-cadAberto' },
+      Cd('Troque o 5 pelo 10. Depois volte a carga para 0.', r => r.n === 10 && r.load === 0, ['d0', 'd1', 'd2', 'd3', 'l', 'p', 'l'], '1010 = 10, protegido.', { inicio: { d: '0101', q: '0101' } }),
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'DADO + CARGA + PULSO', frase: 'É assim que a CPU guarda um número. Você vai usar no <b>módulo 15</b>.', figura: 'cena-salvarSim' },
     ] },
   ],
 };

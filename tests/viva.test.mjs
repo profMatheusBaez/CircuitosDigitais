@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { livreViva, novaViva, mexerViva, venceuViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, entsDe, linhaDe } from '../dist/circuitos/viva.js';
+import { novaViva, mexerViva, venceuViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, entsDe, linhaDe } from '../dist/circuitos/viva.js';
 import { regraDe } from '../dist/circuitos/regra-viva.js';
 import { MODULO_TAB3 } from '../dist/circuitos/licoes-tabela.js';
 
@@ -62,7 +62,7 @@ test('telas "traduz": todo símbolo certo está entre as opções', async () => 
   const L = await import('../dist/circuitos/licoes-tabela.js');
   for (const u of [L.MODULO_EXPR, L.MODULO_C2E, L.MODULO_E2C]) for (const f of u.fases) for (const t of f.telas) {
     if (t.tipo !== 'traduz') continue;
-    for (const [, s] of t.frase) assert.ok(t.ops.includes(s), `${u.id}: falta ${s}`);
+    for (const [, s, , pronto] of t.frase) assert.ok(pronto || t.ops.includes(s), `${u.id}: falta ${s}`);
     assert.equal(new Set(t.ops).size, t.ops.length);
   }
 });
