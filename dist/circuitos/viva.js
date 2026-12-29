@@ -221,15 +221,16 @@ export function figViva(nome) {
     const p = nome === 'ordemp', cx = p ? 350 : 185, fora = p ? tx(100, 112, 'P', 60) + tx(175, 112, '·', 60, '#148a32') : tx(370, 112, '+', 60, '#148a32') + tx(455, 112, 'B', 60), larg = p ? 270 : 230;
     return `<svg viewBox="0 0 560 230" class="vfig" role="img" aria-label="${p ? 'primeiro N mais B, depois P vezes' : 'primeiro P ponto N, depois mais B'}"><rect width="560" height="230" rx="26" fill="#f3ebff"/><rect x="${cx - larg / 2}" y="46" width="${larg}" height="92" rx="22" fill="#fff3c4" stroke="#ffcc13" stroke-width="5"/>${tx(cx, 112, p ? '(N + B)' : 'P · N', 60)}${fora}${tx(cx, 180, '1º', 32, '#d97a00')}${tx(p ? 135 : 410, 180, '2º', 32, '#148a32')}</svg>`;
   }
-  const tb = /^tab(viva|conta|erro)$/.exec(nome);
+  const tb = /^tab(viva|conta|erro|quatro|zero)$/.exec(nome);
   if (!tb) return null;
-  const x0 = tb[1] === 'conta' ? 84 : 40;
-  let c = `<rect width="400" height="${tb[1] === 'conta' ? 412 : 372}" rx="22" fill="#fff" stroke="#d6e2ee" stroke-width="3"/>${['Ana', 'Bia', 'Caio', 'vão?'].map((r, k) => tx(x0 + 28 + k * 72 + (k === 3 ? 24 : 0), 34, r, 18, k === 3 ? '#148a32' : '#2f80ed')).join('')}`;
+  // 'quatro': contorno parado nos quatro 0 da coluna que vale 4; 'zero': a primeira linha está vazia
+  const valores = ['conta', 'quatro'].includes(tb[1]), vazia = tb[1] === 'zero', x0 = valores || vazia ? 84 : 40;
+  let c = `<rect width="400" height="${valores ? 412 : 372}" rx="22" fill="#fff" stroke="#d6e2ee" stroke-width="3"/>${['Ana', 'Bia', 'Caio', 'vão?'].map((r, k) => tx(x0 + 28 + k * 72 + (k === 3 ? 24 : 0), 34, r, 18, k === 3 ? '#148a32' : '#2f80ed')).join('')}`;
   if (tb[1] === 'viva') c += `<rect x="8" y="44" width="356" height="38" rx="10" fill="#fff3c4" stroke="#ffcc13" stroke-width="3"><animate attributeName="y" calcMode="discrete" dur="8s" repeatCount="indefinite" values="${Array.from({ length: 8 }, (_, r) => 44 + r * 40).join(';')}"/></rect>`;
   // 'conta': um contorno passa grupo por grupo, da coluna da direita para a da esquerda (1 em 1, 2 em 2, 4 em 4)
   const grupos = [2, 1, 0].flatMap(k => { const q = 4 >> k; return Array.from({ length: 8 / q }, (_, g) => [x0 + 8 + k * 72, 43 + g * q * 40, q * 40]); });
-  const contorno = tb[1] !== 'conta' ? '' : `<rect width="40" height="40" rx="11" fill="none" stroke="#e2467f" stroke-width="5">${['x', 'y', 'height'].map((a, j) => `<animate attributeName="${a}" calcMode="discrete" dur="11.2s" repeatCount="indefinite" values="${grupos.map(q => q[j]).join(';')}"/>`).join('')}</rect>`;
-  for (let r = 0; r < 8; r++) { const e = entsDe(r, 3), y = 63 + r * 40; if (x0 > 40) c += tx(52, y + 8, r, 24, '#d97a00'); c += e.map((b, k) => chip(x0 + 28 + k * 72, y, b, 32)).join('') + chip(x0 + 28 + 240, y, tb[1] === 'erro' && r === 5 ? 0 : VOTO(e), 32); }
-  if (contorno) c += tx(38, 398, 'vale', 17, '#d97a00') + [4, 2, 1].map((v, k) => tx(x0 + 28 + k * 72, 400, v, 28, '#d97a00')).join('');
-  return `<svg viewBox="0 0 400 ${contorno ? 412 : 372}" class="vfig vfigtab" role="img" aria-label="tabela verdade da votação">${c}${contorno}</svg>`;
+  const contorno = tb[1] === 'quatro' ? `<rect x="${x0 + 8}" y="43" width="40" height="160" rx="11" fill="none" stroke="#e2467f" stroke-width="5"/>` : tb[1] !== 'conta' ? '' : `<rect width="40" height="40" rx="11" fill="none" stroke="#e2467f" stroke-width="5">${['x', 'y', 'height'].map((a, j) => `<animate attributeName="${a}" calcMode="discrete" dur="11.2s" repeatCount="indefinite" values="${grupos.map(q => q[j]).join(';')}"/>`).join('')}</rect>`;
+  for (let r = 0; r < 8; r++) { const e = entsDe(r, 3), y = 63 + r * 40, falta = vazia && r === 0; if (falta) c += `<rect x="28" y="43" width="352" height="40" rx="10" fill="#fff3c4" stroke="#ffcc13" stroke-width="3"/>`; if (x0 > 40) c += tx(52, y + 8, falta ? '?' : r, 24, falta ? '#148a32' : '#d97a00'); c += e.map((b, k) => chip(x0 + 28 + k * 72, y, falta ? null : b, 32)).join('') + chip(x0 + 28 + 240, y, falta ? null : tb[1] === 'erro' && r === 5 ? 0 : VOTO(e), 32); }
+  if (valores) c += tx(38, 398, 'vale', 17, '#d97a00') + [4, 2, 1].map((v, k) => tx(x0 + 28 + k * 72, 400, v, 28, '#d97a00')).join('');
+  return `<svg viewBox="0 0 400 ${valores ? 412 : 372}" class="vfig vfigtab" role="img" aria-label="tabela verdade da votação">${c}${contorno}</svg>`;
 }
