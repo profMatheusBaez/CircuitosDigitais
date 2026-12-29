@@ -113,7 +113,13 @@ test('NAND, fase 1: o aviso do cinto segue a NAND e as telas chegam ao fim', asy
 
 test('NAND e NOR: o N é marcado e, com as mesmas entradas, a saída é sempre a invertida', async () => {
   const { pedacos } = await import('../dist/circuitos/inversa.js');
-  assert.deepEqual(pedacos('a NAND e a NOR'), [['a ', false], ['N', true], ['AND e a ', false], ['N', true], ['OR', false]]);
-  assert.deepEqual(pedacos('O N é de NOT'), [['O ', false], ['N', true], [' é de NOT', false]]);
-  for (const t of ['XOR', 'NOT', 'ANDNOR', 'NENHUMA', 'NORTE']) assert.deepEqual(pedacos(t), [[t, false]]);
+  assert.deepEqual(pedacos('a NAND e a NOR'), [['a ', ''], ['N', 'n'], ['AND e a ', ''], ['N', 'n'], ['OR', '']]);
+  assert.deepEqual(pedacos('O N é de NOT'), [['O ', ''], ['N', 'n'], [' é de NOT', '']]);
+  for (const t of ['OR', 'NOT', 'ANDNOR', 'NENHUMA', 'NORTE', 'XORTE']) assert.deepEqual(pedacos(t), [[t, '']]);
+});
+
+test('XOR e XNOR: o X tem cor própria, no nome e no "OU exclusivo", e o N da XNOR continua marcado', async () => {
+  const { pedacos } = await import('../dist/circuitos/inversa.js');
+  assert.deepEqual(pedacos('XNOR'), [['X', 'x'], ['N', 'n'], ['OR', '']]);
+  assert.deepEqual(pedacos('PORTA XOR (OU exclusivo)'), [['PORTA ', ''], ['X', 'x'], ['OR (OU e', ''], ['x', 'x'], ['clusivo)', '']]);
 });

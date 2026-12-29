@@ -3,7 +3,7 @@
 
 export const COR = {
   um: '#ff8a00', zero: '#3d7bff', teal: '#0097a7', tealEsc: '#007d8b',
-  not: '#e2467f', and: '#2f80ed', or: '#1fa463', xor: '#8b4fd8', nand: '#2f80ed', nor: '#1fa463', xnor: '#8b4fd8', buffer: '#0097a7', tri: '#a8452f', inverte: '#e02020',
+  not: '#e2467f', and: '#2f80ed', or: '#1fa463', xor: '#8b4fd8', nand: '#2f80ed', nor: '#1fa463', xnor: '#8b4fd8', buffer: '#0097a7', tri: '#a8452f', inverte: '#e02020', exclusivo: '#5f8f00',
   mem: '#263445', texto: '#103765', suave: '#52749b',
 };
 export const NOME_PORTA = { not: 'NOT', and: 'AND', or: 'OR', xor: 'XOR', nand: 'NAND', nor: 'NOR', xnor: 'XNOR', buffer: 'BUFFER', tri: 'TRI-STATE' };
@@ -71,6 +71,8 @@ export function simbolo(tipo, cor, preenchimento = '#fff') {
   const s = `fill="${preenchimento}" stroke="${cor}" stroke-width="3.5" stroke-linejoin="round"`;
   // a bolinha é sempre vermelha: é ela que inverte a saída (o N de NAND, NOR e XNOR também, ver inversa.js)
   const inverte = x => `<circle class="bola-inv" cx="${x}" cy="0" r="5.5" fill="${COR.inverte}" stroke="${COR.inverte}" stroke-width="2.5"/>`;
+  // a curva extra é o que separa a XOR da OR: tem a mesma cor do X do nome
+  const curva = `<path class="curva-x" d="M-33,-19 Q-22,0 -33,19" fill="none" stroke="${COR.exclusivo}" stroke-width="3.5" stroke-linecap="round"/>`;
   const and = `<path d="M-24,-19 H2 A19,19 0 0 1 2,19 H-24 Z" ${s}/>`;
   const or = `<path d="M-26,-19 Q2,-19 22,0 Q2,19 -26,19 Q-15,0 -26,-19 Z" ${s}/>`;
   switch (tipo) {
@@ -81,8 +83,8 @@ export function simbolo(tipo, cor, preenchimento = '#fff') {
     case 'nand': return `<g transform="translate(-4,0)">${and}${inverte(27)}</g>`;
     case 'or': return or;
     case 'nor': return `<g transform="translate(-4,0)">${or}${inverte(29)}</g>`;
-    case 'xor': return `<g transform="translate(3,0)">${or}<path d="M-33,-19 Q-22,0 -33,19" fill="none" stroke="${cor}" stroke-width="3.5" stroke-linecap="round"/></g>`;
-    case 'xnor': return `<g transform="translate(-1,0)">${or}<path d="M-33,-19 Q-22,0 -33,19" fill="none" stroke="${cor}" stroke-width="3.5" stroke-linecap="round"/>${inverte(27)}</g>`;
+    case 'xor': return `<g transform="translate(3,0)">${or}${curva}</g>`;
+    case 'xnor': return `<g transform="translate(-1,0)">${or}${curva}${inverte(27)}</g>`;
     default: return `<rect x="-22" y="-18" width="44" height="36" rx="6" ${s}/>`;
   }
 }

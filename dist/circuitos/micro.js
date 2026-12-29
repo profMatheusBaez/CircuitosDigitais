@@ -37,7 +37,7 @@ const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_BUFFER, MODULO_AND, MODULO_OR, 
 const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_TRI, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA, MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA, MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA, MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA, MODULO_PECAS, MODULO_INSTR, MODULO_CICLO, MODULO_PROGR];
 import { tocar, sons, alternarMudo } from './sons.js';
 import { encaixar, aoMudarJanela } from './encaixe.js';
-import { marcaN } from './inversa.js';
+import { marcaLetras } from './inversa.js';
 import { daParaPensar, preparar, novoPensar, passoAtual, acabou, responderPasso, andar, irPara, titulo as tituloPensar, aparencia, opcoes as opcoesPensar, guia, tipoDe } from './pensar.js';
 import { botaoTema, cuidarDosDesenhos } from '../noturno.js';
 
@@ -107,7 +107,7 @@ function home() {
       <span class="mbt" style="background:${m.breve ? '#a9b6c3' : m.cor}">${bt}${icone('dir')}</span></a>`;
   }).join('')}</section>`;
   ligarSom();
-  marcaN(app);
+  marcaLetras(app);
 }
 
 function modulo(id) {
@@ -123,7 +123,7 @@ function modulo(id) {
         <div class="noinfo"><b>Fase ${i + 1} · ${f.nome}</b><small>${f.micro}</small>${atual ? `<a class="mbt pequeno" href="#f/${u.id}/${i}" style="background:${m.cor}">Começar${icone('dir')}</a>` : ''}</div></li>`;
     }).join('')}</ol></section>`;
   });
-  app.innerHTML = html; marcaN(app); ligarSom();
+  app.innerHTML = html; marcaLetras(app); ligarSom();
   $('.no.atual')?.focus();
 }
 
@@ -144,7 +144,7 @@ const FAZ = { and: (a, b) => a & b, or: (a, b) => a | b, xor: (a, b) => a ^ b, n
 const NOME = { and: 'AND', or: 'OR', xor: 'XOR', not: 'NOT', nand: 'NAND', nor: 'NOR', xnor: 'XNOR' };
 const kDe = f => f[2] || 0;
 // o símbolo cabe inteiro no cartão da porta: os que têm bolinha ou curva a mais são mais largos
-const simboloNoCartao = t => em(...{ nand: [0, 0, 1.4], nor: [0, 0, 1.4], xor: [2, 0, 1.4], xnor: [1, 0, 1.3] }[t] || [-2, 0, 1.5], simbolo(t, COR[t]));
+const simboloNoCartao = t => em(...{ nand: [0, 0, 1.4], nor: [0, 0, 1.4], xor: [2, 0, 1.4], xnor: [2, 0, 1.2] }[t] || [-2, 0, 1.5], simbolo(t, COR[t]));
 // blocos prontos (caixas com várias entradas e saídas). Um fio que sai da saída j de um bloco usa a origem 'id:j'.
 const BLOCOS = {
   meio: { nome: 'MEIO-SOMADOR', ents: ['A', 'B'], sais: ['S', 'Vai'], f: ([a, b]) => [a ^ b, a & b] },
@@ -1273,7 +1273,7 @@ const notBox = `<rect x="-44" y="-34" width="88" height="68" rx="14" fill="#fff"
 // respostas da casa da vez: a seta-guia passa por todas, uma de cada vez, para mostrar onde clicar sem dar a resposta
 const botoesBit = (vs, nomes, espera) => vs.map((v, k) => `<button class="vbt" data-v="${v}" ${espera ? 'disabled' : ''}>${bitMini(v)}<b>${nomes[v]}</b>${espera ? '' : `<span class="vguia de${vs.length}" style="--k:${k}" aria-hidden="true"><svg viewBox="-36 -36 90 104"><circle r="30" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></svg></span>`}</button>`).join('');
 const bitMini = v => `<span class="bmini b${v}">${v}</span>`;
-const portaBox = (tipo, s = 1) => em(0, 0, s, `<rect x="-46" y="-40" width="92" height="80" rx="14" fill="#fff" stroke="${COR[tipo]}" stroke-width="3"/>` + em(-2, 0, 1.4, simbolo(tipo, COR[tipo])));
+const portaBox = (tipo, s = 1) => em(0, 0, s, `<rect x="-46" y="-40" width="92" height="80" rx="14" fill="#fff" stroke="${COR[tipo]}" stroke-width="3"/>` + em(...{ xor: [3, 0, 1.25], xnor: [2, 0, 1.15] }[tipo] || [-2, 0, 1.4], simbolo(tipo, COR[tipo]))); // XOR e XNOR são mais largas: a curva do X fica dentro da caixa
 // mapa de Karnaugh: a tabela arrumada em grade. n=2: 2x2; n=3: 2x4 (colunas BC na ordem 00 01 11 10)
 const COLS_K = { 2: [0, 1], 3: [0, 1, 3, 2] };
 const celulasK = n => [0, 1].flatMap(a => COLS_K[n].map((c, j) => ({ a, j, idx: (a << (n - 1)) | c })));
@@ -1936,7 +1936,7 @@ function render() {
   }
   app.innerHTML = `<div class="pjogo${estiloNovo() ? ' novo' : ''}">${barra()}${corpo}${rod}</div>`;
   if (t.tipo === 'viva') { estado.vv.chegou = null; estado.vv.entrou = false; } // cada chegada se mexe uma vez só
-  const chaveTela = estado.ps ? estado.ps.circ : t; marcaN(app); encaixar(app, chaveTela); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, chaveTela); });
+  const chaveTela = estado.ps ? estado.ps.circ : t; marcaLetras(app); encaixar(app, chaveTela); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, chaveTela); });
   ligarTela();
 }
 // as peças da cena também podem ser pressionadas: elas usam as mesmas classes do circuito
