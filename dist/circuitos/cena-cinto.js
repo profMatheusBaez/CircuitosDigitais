@@ -1,12 +1,18 @@
 // O aviso do cinto (porta NAND): dois amigos no banco de trás e a luz vermelha no teto.
 // A luz só apaga quando os DOIS estão de cinto. Entradas: [Ana de cinto, Caio de cinto]. Saída: aviso aceso.
-// Desenho no mesmo estilo e na mesma cidade do cinema (viva.js): formas chapadas, poucas cores, os mesmos amigos.
+// O carro é visto por dentro, no mesmo traço da cena do cinema (viva.js): formas chapadas, poucas cores, olhos de pontinho.
 import { COR, fioArte, simbolo, chaveArte } from './arte.js';
 import { tx, etiqueta, parte } from './cenas.js';
-import { GENTE, cabeloAtras, rosto } from './gente.js';
 
-// lado: -1 = a janela fica à esquerda, 1 = à direita
-const AMIGOS = [{ p: GENTE.find(g => g.nome === 'Ana'), x: 192, lado: -1 }, { p: GENTE.find(g => g.nome === 'Caio'), x: 448, lado: 1 }];
+// lado: -1 = o cinto sai da janela da esquerda, 1 = da direita. cabelo: [atrás da cabeça, na frente da testa]
+const AMIGOS = [
+  { nome: 'Ana', x: 180, lado: -1, pele: '#f6c9a0', camisa: '#f9c440', manga: '#f07a35', gola: '#f07a35', calca: '#3f5fa8', cabelo: '#6b3a1e', forma: [
+    '<path d="M-60,118 Q-60,56 0,56 Q60,56 60,118 V176 q-12,14 -26,4 H-34 q-14,10 -26,-4z"/>',
+    '<path d="M-45,114 Q-44,68 0,68 Q44,68 45,114 Q18,106 0,80 Q-18,106 -45,114z"/><path d="M-51,86 Q-34,57 0,57 Q34,57 51,86" fill="none" stroke="#f2b632" stroke-width="8" stroke-linecap="round"/>'] },
+  { nome: 'Caio', x: 460, lado: 1, pele: '#a9714b', camisa: '#1fae9a', manga: '#fff', gola: '#fff', calca: '#4a5563', cabelo: '#2a1a14', forma: [
+    '<path d="M-47,120 Q-52,62 0,62 Q52,62 47,120z"/>',
+    '<path d="M-46,112 Q-52,74 -28,66 Q-22,50 -4,56 Q10,46 22,58 Q42,58 44,76 Q54,86 46,112 Q38,96 26,92 Q-8,98 -30,90 Q-42,98 -46,112z"/>'] },
+];
 // lembra quem estava de cinto no desenho anterior, para animar só o cinto que acabou de ser colocado
 let antes = [0, 0];
 
@@ -14,52 +20,50 @@ let antes = [0, 0];
 const iconeCinto = cor => `<circle cy="-15" r="8" fill="${cor}"/><path d="M-14,20 V6 q0,-10 10,-10 h8 q10,0 10,10 V20z" fill="${cor}"/><path d="M-10,-2 L12,18" stroke="#1b2431" stroke-width="5" stroke-linecap="round"/>`;
 export const luzCinto = (aceso, s = 1) => `<g class="corviva" transform="scale(${s})">${aceso ? '<circle r="50" fill="#ff3b3b" opacity=".25"/>' : ''}<circle r="35" fill="#1b2431" stroke="${aceso ? '#ff3b3b' : '#5d6874'}" stroke-width="5"/>${aceso === null ? tx(0, 14, '?', 40, '#fff') : `<g class="${aceso ? 'cintopisca' : ''}">${iconeCinto(aceso ? '#ff4b4b' : '#5d6874')}</g>`}</g>`;
 
-// amigo sentado de frente, com o meio do corpo em x
-// colo: a parte do cinto que passa na cintura, por baixo dos braços
-const sentado = ({ p, x }, preso, colo) => `<g transform="translate(${x},345) scale(1.4)">${cabeloAtras(p)}
-    <path d="M-17,-52 V-26 M17,-52 V-26" stroke="${p.calca}" stroke-width="27" stroke-linecap="round"/>
-    <path d="M-32,-100 q0,-18 18,-18 h28 q18,0 18,18 l3,48 h-70z" fill="${p.camisa}"/>${colo}
-    <path d="M-26,-106 Q-44,-84 -31,-62 M26,-106 Q44,-84 31,-62" fill="none" stroke="${p.camisa}" stroke-width="17" stroke-linecap="round"/><circle cx="-27" cy="-54" r="8.5" fill="${p.pele}"/><circle cx="27" cy="-54" r="8.5" fill="${p.pele}"/>
-    <path d="M-11,-119 q11,14 22,0z" fill="${p.pele}"/><rect x="-9" y="-134" width="18" height="18" fill="${p.pele}"/>${rosto(p, preso)}</g>`;
-// posições do cinto, contadas do lado da janela para o meio do carro
-const X = (a, dx) => a.x + a.lado * dx;
-const faixaDe = a => `M${X(a, 74)},146 L${X(a, -50)},274`;
-const fita = (d, extra = '', w = 13) => `<path d="${d}" fill="none" stroke="#263445" stroke-width="${w * 1.55}" stroke-linecap="round" ${extra}/><path d="${d}" fill="none" stroke="#dfe6ee" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
-const puxaDe = novo => (novo ? 'pathLength="100" class="cintopuxa"' : '');
-const colo = (a, novo) => fita(`M${a.lado * 30},-54 H${a.lado * -34}`, puxaDe(novo), 9); // na escala do amigo
-function cinto(a, preso, novo) {
-  const topo = `<circle cx="${X(a, 74)}" cy="146" r="11" fill="#263445"/>`, puxa = puxaDe(novo);
-  const fecho = `<g transform="translate(${X(a, -54)},280)"><rect x="-13" y="-14" width="26" height="32" rx="6" fill="#263445"/><rect x="-7" y="-8" width="14" height="10" rx="3" fill="${preso ? '#1fa463' : '#ff4b4b'}"/></g>`;
-  if (preso) return fita(faixaDe(a), puxa) + topo + fecho;
-  return fita(`M${X(a, 74)},146 V276`) + topo + `<g transform="translate(${X(a, 74)},212)"><rect x="-9" y="8" width="18" height="20" rx="3" fill="#ffd34d" stroke="#263445" stroke-width="3"/><rect x="-14" y="-12" width="28" height="24" rx="6" fill="#263445"/></g>` + fecho;
-}
+// amigo sentado de frente. O cinto preso passa por cima da camisa e por baixo da mão
+const amigo = (p, preso, cinto) => {
+  const braco = l => `<path d="M${l * 64},244 Q${l * 74},282 ${l * 58},312" fill="none" stroke="${p.pele}" stroke-width="22" stroke-linecap="round"/><circle cx="${l * 56}" cy="314" r="13" fill="${p.pele}"/>`;
+  const manga = l => `<path d="M${l * 34},188 Q${l * 62},190 ${l * 82},242 q${l * 2},9 ${l * -7},11 l${l * -29},4z" fill="${p.manga}"/>`;
+  return `<g transform="translate(${p.x},0)"><g fill="${p.cabelo}">${p.forma[0]}</g>
+    <path d="M-48,330 L-50,210 Q-50,187 -26,186 H26 Q50,187 50,210 L48,330z" fill="${p.camisa}"/>${manga(-1)}${manga(1)}
+    <rect x="-14" y="150" width="28" height="38" fill="${p.pele}"/><path d="M-19,186 Q0,202 19,186" fill="${p.pele}" stroke="${p.gola}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-82,350 Q-68,300 -34,300 Q2,300 -4,350z M82,350 Q68,300 34,300 Q-2,300 4,350z" fill="${p.calca}"/>
+    <circle cx="-44" cy="120" r="9" fill="${p.pele}"/><circle cx="44" cy="120" r="9" fill="${p.pele}"/><circle cy="118" r="44" fill="${p.pele}"/><g fill="${p.cabelo}">${p.forma[1]}</g>
+    <g fill="#263445"><circle cx="-16" cy="121" r="5.5"/><circle cx="16" cy="121" r="5.5"/></g><g fill="#e2467f" opacity=".25"><circle cx="-28" cy="135" r="7"/><circle cx="28" cy="135" r="7"/></g>
+    ${preso ? '<path d="M-14,137 Q0,158 14,137z" fill="#fff" stroke="#263445" stroke-width="4" stroke-linejoin="round"/>' : '<path d="M-9,143 H9" stroke="#263445" stroke-width="4.5" stroke-linecap="round"/>'}</g>
+    ${cinto}<g transform="translate(${p.x},0)">${braco(-1)}${braco(1)}</g>`;
+};
+// x = distância do meio do amigo, para o lado da janela dele
+const X = (p, d) => p.x + p.lado * d;
+const faixa = p => `M${X(p, 102)},160 L${X(p, -66)},312`;
+const tira = (d, extra = '') => `<path d="${d}" fill="none" stroke="#263445" stroke-width="17" stroke-linecap="round" ${extra}/>`;
+const suporte = p => `<rect x="${X(p, 102) - 10}" y="148" width="20" height="25" rx="7" fill="#4a5563"/>`;
+const fecho = (p, preso) => `<rect x="${X(p, -70) - 9}" y="308" width="18" height="34" rx="4" fill="#263445"/><rect x="${X(p, -70) - 5}" y="313" width="10" height="8" rx="2" fill="${preso ? '#1fa463' : '#ff4b4b'}"/>`;
+const solto = p => `${tira(`M${X(p, 102)},162 V326`)}<rect x="${X(p, 102) - 13}" y="246" width="26" height="17" rx="4" fill="#4a5563"/><rect x="${X(p, 102) - 8}" y="263" width="16" height="19" rx="2" fill="#dfe6ee"/>`;
 
-const janelas = l => l.map(([x, y]) => `<rect x="${x}" y="${y}" width="18" height="22" rx="3" fill="#ffd98a" opacity=".75"/>`).join('');
-// a rua à noite e o carro aberto na frente, mostrando o banco de trás
-const carro = () => `<rect width="640" height="340" fill="#2a3566"/><rect y="120" width="640" height="190" fill="#3d4a86"/>
-    ${[[24, 40], [70, 84], [600, 30], [572, 92], [618, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#fff" opacity=".8"/>`).join('')}
-    <rect x="-10" y="140" width="84" height="170" fill="#232c55"/><rect x="572" y="156" width="80" height="154" fill="#232c55"/>${janelas([[8, 160], [8, 206], [606, 178], [606, 224]])}
-    <rect y="306" width="640" height="34" fill="#8a94a6"/><rect y="306" width="640" height="6" fill="#b9c1cf"/>
-    <rect x="72" y="300" width="58" height="40" rx="9" fill="#263445"/><rect x="510" y="300" width="58" height="40" rx="9" fill="#263445"/>
-    <path d="M50,316 V178 q0,-12 6,-24 L102,38 Q112,12 142,12 H498 Q528,12 538,38 L584,154 q6,12 6,24 V316 q0,12 -12,12 H62 q-12,0 -12,-12z" fill="#f2b632"/>
-    <path d="M80,298 V180 L126,50 Q132,34 150,34 H490 Q508,34 514,50 L560,180 V298z" fill="#4a1626"/>
-    <path d="M156,136 L168,58 q2,-10 12,-10 H460 q10,0 12,10 L484,136z" fill="#7d93b5"/><path d="M250,136 L282,48 h20 L270,136z M356,136 L388,48 h34 L390,136z" fill="#fff" opacity=".25"/>
-    ${AMIGOS.map(({ x }) => `<rect x="${x - 34}" y="92" width="68" height="60" rx="18" fill="#6f2337"/><rect x="${x - 92}" y="146" width="184" height="170" rx="30" fill="#8e3148"/>`).join('')}
-    <rect x="292" y="190" width="56" height="112" rx="14" fill="#6f2337"/><path d="M80,284 H560 V300 H80z" fill="#6f2337"/>`;
+// o carro por dentro: paredes, janela de trás com a rua, bancos e portas
+const casa = (x, y, w, cor) => `<rect x="${x}" y="${y}" width="${w}" height="50" fill="${cor}"/><path d="M${x - 5},${y} l7,-18 h${w - 4} l7,18z" fill="#e8593c"/><rect x="${x + w - 24}" y="${y + 13}" width="13" height="13" rx="2" fill="#5db4e6"/>`;
+const banco = p => `<rect x="${p.x - 46}" y="72" width="92" height="80" rx="18" fill="#5f7087"/><rect x="${p.x - 90}" y="126" width="180" height="230" rx="22" fill="#71839b"/><path d="M${p.x - 60},172 V340 M${p.x + 60},172 V340" stroke="#5f7087" stroke-width="5" stroke-linecap="round"/>`;
+const porta = l => { const x = d => 320 + l * d; return `<path d="M${x(320)},166 L${x(236)},160 V340 H${x(320)}z" fill="#a9b6c6"/><path d="M${x(320)},162 L${x(236)},156 V166 L${x(320)},176z" fill="#4a5563"/><path d="M${x(320)},244 L${x(278)},232" stroke="#71839b" stroke-width="18" stroke-linecap="round"/>`; };
+const carro = () => `<rect width="640" height="340" fill="#e6dcc8"/><path d="M36,0 H78 V162 H30z M604,0 H562 V162 H610z" fill="#f3ecdd"/>
+    <clipPath id="cintovidro"><path d="M134,154 Q134,24 190,22 Q320,12 450,22 Q506,24 506,154z"/></clipPath>
+    <g clip-path="url(#cintovidro)"><rect width="640" height="200" fill="#8fcdf2"/><ellipse cx="335" cy="150" rx="120" ry="52" fill="#6cc04a"/><rect y="130" width="640" height="40" fill="#8a94a6"/><path d="M130,130 H510" stroke="#b9c1cf" stroke-width="5"/>${casa(236, 86, 48, '#f2c66a')}${casa(384, 88, 40, '#fff4dd')}</g>
+    <path d="M134,154 Q134,24 190,22 Q320,12 450,22 Q506,24 506,154" fill="none" stroke="#263445" stroke-width="8"/>
+    <rect y="154" width="640" height="190" fill="#8b9bb0"/>${porta(-1)}${porta(1)}${AMIGOS.map(banco).join('')}<rect x="296" y="168" width="48" height="162" rx="14" fill="#a9b6c6"/>`;
 
 export function cenaCinto(ents, sai, op = {}) {
   const aceso = sai === null ? null : sai === 1;
   let c = carro();
-  AMIGOS.forEach((a, k) => {
-    const preso = ents[k] === 1, novo = preso && !antes[k], t = `${a.p.nome}: ${preso ? 'com cinto' : 'sem cinto'}`;
-    const dica = op.dica !== k ? '' : preso ? `<path class="vdica" d="${faixaDe(a)}" fill="none" stroke="#ffcc13" stroke-width="7" stroke-linecap="round" stroke-dasharray="14 12"/>` : `<rect class="vdica" x="${X(a, 74) - 21}" y="128" width="42" height="164" rx="16" fill="none" stroke="#ffcc13" stroke-width="7" stroke-dasharray="14 8"/>`;
-    c += parte(op, k, t, `${sentado(a, preso, preso ? colo(a, novo) : '')}${cinto(a, preso, novo)}${dica}<rect x="${k * 320}" y="60" width="320" height="280" fill="transparent"/>`);
+  AMIGOS.forEach((p, k) => {
+    const preso = ents[k] === 1, novo = preso && !antes[k], t = `${p.nome}: ${preso ? 'com cinto' : 'sem cinto'}`;
+    const dica = op.dica !== k ? '' : preso ? `<path class="vdica" d="${faixa(p)}" fill="none" stroke="#ffcc13" stroke-width="7" stroke-linecap="round" stroke-dasharray="14 12"/>` : `<rect class="vdica" x="${X(p, 102) - 20}" y="140" width="40" height="196" rx="16" fill="none" stroke="#ffcc13" stroke-width="7" stroke-dasharray="14 8"/>`;
+    const corpo = amigo(p, preso, fecho(p, preso) + (preso ? tira(faixa(p), novo ? 'pathLength="100" class="cintopuxa"' : '') : solto(p)) + suporte(p));
+    c += parte(op, k, t, `${corpo}${dica}<rect x="${k * 320}" y="60" width="320" height="280" fill="transparent"/>${etiqueta(p.x, 322, t, ents[k], 18)}`);
   });
   antes = [...ents];
-  c += '<rect x="50" y="298" width="540" height="30" rx="12" fill="#f2b632"/>' + AMIGOS.map((a, k) => etiqueta(a.x, 314, `${a.p.nome}: ${ents[k] ? 'com cinto' : 'sem cinto'}`, ents[k], 18)).join('');
   // luz de aviso no teto, com o "pim pim" enquanto está acesa
-  c += `<path d="M262,30 H378 V66 q0,18 -18,18 H280 q-18,0 -18,-18z" fill="#4a4152"/><g transform="translate(320,54)">${aceso ? [42, 56, 70].map((r, i) => `<circle class="vonda" style="animation-delay:${i * 0.2}s" r="${r}" fill="none" stroke="#ff5b5b" stroke-width="5"/>`).join('') : ''}${luzCinto(aceso, 0.84)}</g>
-    <g transform="translate(320,106)"><rect x="-74" y="-16" width="148" height="32" rx="16" fill="${aceso ? '#e02f2f' : '#fff'}" stroke="#fff" stroke-width="2.5"/>${tx(0, 6.5, aceso === null ? 'aviso: ?' : aceso ? 'aviso: PIM PIM!' : 'aviso: apagado', 17.5, aceso ? '#fff' : COR.texto)}</g>`;
+  c += `<path d="M258,0 H382 V56 q0,18 -18,18 H276 q-18,0 -18,-18z" fill="#4a5563"/><g transform="translate(320,36)">${aceso ? [42, 56].map((r, i) => `<circle class="vonda" style="animation-delay:${i * 0.3}s" r="${r}" fill="none" stroke="#ff5b5b" stroke-width="5"/>`).join('') : ''}${luzCinto(aceso, 0.84)}</g>
+    <g transform="translate(320,87)"><rect x="-74" y="-16" width="148" height="32" rx="16" fill="${aceso ? '#e02f2f' : '#fff'}" stroke="#fff" stroke-width="2.5"/>${tx(0, 6.5, aceso === null ? 'aviso: ?' : aceso ? 'aviso: PIM PIM!' : 'aviso: apagado', 17.5, aceso ? '#fff' : COR.texto)}</g>`;
   return c;
 }
 
