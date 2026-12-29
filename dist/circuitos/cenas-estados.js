@@ -67,19 +67,19 @@ export function cenaRua(_, sai, op = {}) {
   return c;
 }
 
-// ---------- baú do jogo com senha: cada tecla certa acende uma luz ----------
-export function cenaBau(_, sai, op = {}) {
-  const [x0, W, f] = fundo(op, '#3a2b57'), n = op.n || 2, ok = { I: 0, T3: 1, T37: 2, AB: n }[op.e] || 0, ab = op.e === 'AB', esc = op.esconde;
-  let c = f + `<rect x="${x0}" y="276" width="${W}" height="210" fill="#5a4478"/>${[[40, 50], [250, 30], [330, 70], [-70, 60], [720, 40]].map(([x, y]) => `<path d="M${x},${y} l5,12 l12,5 l-12,5 l-5,12 l-5,-12 l-12,-5 l12,-5z" fill="#ffd83d" opacity=".5"/>`).join('')}`;
-  // baú
-  c += ab ? `<ellipse cx="186" cy="150" rx="150" ry="90" fill="#ffd83d" opacity=".25"/><path d="M76,140 L92,56 q94,-38 188,0 L296,140z" fill="#8a4b22" stroke="#d9a400" stroke-width="7"/><ellipse cx="186" cy="168" rx="100" ry="34" fill="#ffcc13"/>${[[120, 158], [160, 144], [206, 146], [248, 158], [186, 162]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17" fill="#ffd83d" stroke="#d9a400" stroke-width="4"/>`).join('')}<path d="M186,104 l22,22 l-22,26 l-22,-26z" fill="#4fd8e8"/>`
-    : `<path d="M76,172 V130 q0,-56 56,-56 h108 q56,0 56,56 V172z" fill="#a35a2a" stroke="#d9a400" stroke-width="7"/>`;
-  c += `<rect x="70" y="172" width="232" height="122" rx="10" fill="#a35a2a" stroke="#d9a400" stroke-width="7"/><path d="M120,172 V294 M252,172 V294" stroke="#d9a400" stroke-width="9"/><rect x="154" y="160" width="64" height="60" rx="10" fill="${ab ? '#1fa463' : '#e0475a'}" stroke="#fff" stroke-width="4"/><path d="M186,180 v18" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`;
-  c += etiqueta(186, 318, esc ? 'baú: ?' : ab ? 'baú aberto' : 'baú fechado', null, 16);
-  // teclado e luzes dos acertos
-  c += `<rect x="350" y="16" width="270" height="286" rx="22" fill="#263445" stroke="#8fb0d6" stroke-width="5"/>${tx(485, 44, 'teclas certas seguidas', 16, '#cfe2f3')}`;
-  c += Array.from({ length: n }, (_, i) => { const x = 485 + (i - (n - 1) / 2) * 60, on = !esc && i < ok; return `${on ? `<circle cx="${x}" cy="76" r="26" fill="#20d34a" opacity=".3"/>` : ''}<circle cx="${x}" cy="76" r="18" fill="${esc ? '#eafff0' : on ? '#20d34a' : '#4a5868'}" stroke="#fff" stroke-width="3"/>${esc ? tx(x, 84, '?', 22, '#148a32') : on ? `<path d="M${x - 8},76 l6,7 l11,-13" fill="none" stroke="#fff" stroke-width="5"/>` : ''}`; }).join('');
-  [['3', 386, 112, 62], ['7', 454, 112, 62], ['1', 522, 112, 62], ['fechar', 386, 206, 198]].forEach(([k, x, y, w]) => { c += tocavel(op, k, x - 4, y - 4, w + 8, 82, `<rect x="${x}" y="${y + 6}" width="${w}" height="68" rx="14" fill="#0b7285"/><rect x="${x}" y="${y}" width="${w}" height="68" rx="14" fill="#0097a7"/>${tx(x + w / 2, y + (k.length > 1 ? 43 : 48), k, k.length > 1 ? 26 : 38, '#fff')}`); });
-  if (op.guia) { const p = { 3: [420, 150], 7: [488, 150], 1: [556, 150], fechar: [500, 244] }[op.guia]; if (p) c += maoCena(...p); }
+// ---------- celular com senha: cada tecla certa acende uma bolinha ----------
+export function cenaSenha(_, sai, op = {}) {
+  const [x0, W, f] = fundo(op, '#d9ecf8'), n = op.n || 2, ok = { I: 0, T3: 1, T37: 2, AB: n }[op.e] || 0, ab = op.e === 'AB', esc = op.esconde;
+  let c = f + `<rect x="${x0}" y="286" width="${W}" height="200" fill="#d9a566"/><rect x="${x0}" y="286" width="${W}" height="10" fill="#b9803f"/>`;
+  // o celular: tela bloqueada com a hora e o cadeado, ou a tela com os aplicativos
+  c += `<ellipse cx="186" cy="302" rx="96" ry="9" fill="#000" opacity=".15"/><rect x="104" y="12" width="164" height="288" rx="26" fill="#263445"/>`;
+  c += ab && !esc ? `<rect x="116" y="28" width="140" height="252" rx="14" fill="#58b7f0"/><path d="M116,220 q60,-40 140,-8 V266 a14,14 0 0 1 -14,14 H130 a14,14 0 0 1 -14,-14z" fill="#3fb56b"/>${[['#e2467f', 0], ['#ffb020', 1], ['#8b4fd8', 2], ['#1fa463', 3], ['#ff7043', 4], ['#0097a7', 5]].map(([k, i]) => `<g class="vpula"><rect x="${128 + (i % 3) * 42}" y="${88 + Math.floor(i / 3) * 48}" width="32" height="32" rx="9" fill="${k}" stroke="#fff" stroke-width="2.5"/></g>`).join('')}${tx(186, 66, '15:30', 28, '#fff')}`
+    : `<rect x="116" y="28" width="140" height="252" rx="14" fill="#3d4a86"/>${tx(186, 78, '15:30', 38, '#fff')}<g transform="translate(186,164)"><path d="M-22,0 V-16 a22,22 0 0 1 44,0 V0" fill="none" stroke="#fff" stroke-width="10"/><rect x="-36" y="-4" width="72" height="56" rx="12" fill="#fff"/>${esc ? tx(0, 38, '?', 40, '#148a32') : '<circle cy="19" r="8" fill="#3d4a86"/><rect x="-3.5" y="19" width="7" height="18" fill="#3d4a86"/>'}</g>`;
+  c += etiqueta(186, 318, esc ? 'celular: ?' : ab ? 'desbloqueado' : 'bloqueado', null, 16);
+  // o teclado da tela, ampliado, e as bolinhas dos acertos
+  c += `<path d="M256,90 L350,34 V284 L256,240z" fill="#263445" opacity=".12"/><rect x="350" y="16" width="270" height="286" rx="22" fill="#3d4a86" stroke="#fff" stroke-width="5"/>${tx(485, 44, 'digite a senha', 17, '#dfe6fb')}`;
+  c += Array.from({ length: n }, (_, i) => { const x = 485 + (i - (n - 1) / 2) * 60, on = !esc && i < ok; return `${on ? `<circle cx="${x}" cy="76" r="26" fill="#20d34a" opacity=".3"/>` : ''}<circle cx="${x}" cy="76" r="18" fill="${esc ? '#eafff0' : on ? '#20d34a' : '#2b3568'}" stroke="#fff" stroke-width="3"/>${esc ? tx(x, 84, '?', 22, '#148a32') : on ? `<path d="M${x - 8},76 l6,7 l11,-13" fill="none" stroke="#fff" stroke-width="5"/>` : ''}`; }).join('');
+  [['3', 386, 112, 62], ['7', 454, 112, 62], ['1', 522, 112, 62], ['bloquear', 386, 206, 198]].forEach(([k, x, y, w]) => { c += tocavel(op, k, x - 4, y - 4, w + 8, 82, `<rect x="${x}" y="${y + 6}" width="${w}" height="68" rx="${k.length > 1 ? 20 : 31}" fill="#25306a"/><rect x="${x}" y="${y}" width="${w}" height="68" rx="${k.length > 1 ? 20 : 31}" fill="${k.length > 1 ? '#0097a7' : '#6d7cc4'}"/>${tx(x + w / 2, y + (k.length > 1 ? 43 : 48), k, k.length > 1 ? 26 : 38, '#fff')}`); });
+  if (op.guia) { const p = { 3: [420, 150], 7: [488, 150], 1: [556, 150], bloquear: [500, 244] }[op.guia]; if (p) c += maoCena(...p); }
   return c;
 }
