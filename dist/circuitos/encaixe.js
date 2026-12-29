@@ -196,8 +196,6 @@ export function encaixar(app, chave) {
   ultimo = { app, chave }; jogo.classList.add('encaixa');
   const cel = innerWidth <= 760; palco.style.minHeight = ''; titulo(app, cel); rodape(app);
   const cs = getComputedStyle(palco), mx = parseFloat(cs.paddingLeft), my = parseFloat(cs.paddingTop), W = palco.clientWidth - 2 * mx; let H = palco.clientHeight - 2 * my;
-  const c3 = palco.querySelector('.c3d');
-  if (c3) { const leg = c3.querySelector('.c3leg'), R = cel ? 1 / 1.08 : 900 / 400; c3.style.width = px(Math.min(W, Math.max(280, (H - leg.offsetHeight - 14) * R))); return; }
   const cartao = palco.querySelector('.pcartao'); let dx = mx, dy = my, w = W, pad = 0;
   if (cartao) { cartao.querySelector('.petq')?.parentElement.classList.add('ptexto'); pad = cel ? 16 : Math.min(48, H * 0.06); w = W - 2 * pad - 6; H -= 2 * pad + 16; }
   palco.classList.toggle('comfig', !!palco.querySelector('.popfig'));

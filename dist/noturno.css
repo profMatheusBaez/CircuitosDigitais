@@ -41,7 +41,7 @@ html[data-tema=noturno]{color-scheme:dark;
 [data-tema=noturno] .prod.erro{background:#40212a;border-color:#7a3540}[data-tema=noturno] .erro .pmsg{color:#ffa9ad}
 [data-tema=noturno] .pbt.cinza,[data-tema=noturno] .pbt.cinza:hover{background:#26384f;color:#8ea5c2;box-shadow:0 6px 0 #182538}
 [data-tema=noturno] .petq{background:#33265a;color:#cdb2f7}
-[data-tema=noturno] .mleg.tem{background:#22395c}[data-tema=noturno] .c3leg{background:#22395c}
+[data-tema=noturno] .mleg.tem{background:#22395c}
 [data-tema=noturno] .pganho{background:#22395c}
 /* conta, tabela viva, símbolos, mapa */
 [data-tema=noturno] .pcbalao{background:#2a2147}

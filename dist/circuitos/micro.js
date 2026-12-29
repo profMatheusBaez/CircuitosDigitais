@@ -22,7 +22,7 @@ import { livreViva, novaViva, mexerViva, venceuViva, seloViva, responderViva, ce
 import { regraDe, tempoDe, figurinha as adesivo, textoRegra, linhasDaPorta, painelRegra, tituloRegra } from './regra-viva.js';
 import { comCena, contaParenteses, miniCirc, PASSO_IDEIA, quebraBarra, contaPartes, mesmaIdeia, gradeLinha, viraBolinha } from './ponte-simbolo.js';
 import { CAMADAS_CINTO } from './cena-cinto.js';
-import { cenaCarro, cenaCarroCel, ligarCarro, moldura3D, iconePorta, iconeLuz } from './cena-carro.js';
+import { cenaCarro, cenaCarroCel, ligarCarro, iconePorta, iconeLuz } from './cena-carro.js';
 import { novoPacote, fechar, contar, passoPronto, avancar, pergunta, proximo, divide, simbolo as simboloHex } from './pacote.js';
 import { inicioLamp, contaPacotes } from './lampadas.js';
 import { novoPainel, desenharPainel, desenharMistura, ligarPainel, errada, erroPainel } from './painel.js';
@@ -1076,12 +1076,12 @@ ${etiq(450, 345, 'só liga com as DUAS coisas', '#8b4fd8')}</g>`,
 function desenharZoomCel(nome, legenda, i, n, cls) {
   const linhas = []; legenda.split(/[ \n]+/).forEach(p => { const u = linhas.length - 1; if (u >= 0 && (linhas[u] + ' ' + p).length <= 30) linhas[u] += ' ' + p; else linhas.push(p); });
   const H = 470 + linhas.length * 32 + 24;
-  return `<svg viewBox="0 0 460 ${H + 4}" class="mcirc mzoom mzoomcel" role="img" aria-label="${legenda}"><rect x="2" y="2" width="456" height="450" rx="22" fill="#fff" stroke="#d6e2ee" stroke-width="3"/><g class="zcena ${cls}" style="transform-origin:230px 225px">${CAMADA[nome + 'Cel']()}</g>${n > 1 ? `<rect x="318" y="414" width="132" height="32" rx="16" fill="#fff"/><text x="440" y="436" text-anchor="end" style="font:800 18px var(--ui);fill:#2f80ed">passo ${i + 1} de ${n}</text>` : ''}<rect x="2" y="466" width="456" height="${H - 466}" rx="14" fill="#103765"/>${linhas.map((l, k) => `<text x="230" y="${500 + k * 32}" text-anchor="middle" style="font:800 24px var(--ui);fill:#fff">${l}</text>`).join('')}</svg>`;
+  return `<svg viewBox="0 0 460 ${H + 4}" class="mcirc mzoom mzoomcel" role="img" aria-label="${legenda}"><rect x="2" y="2" width="456" height="450" rx="22" fill="#fff" stroke="#d6e2ee" stroke-width="3"/><g class="zcena ${cls}" style="transform-origin:230px 225px">${CAMADA[nome + 'Cel']()}</g>${n > 1 ? `<rect x="318" y="${CAMADA[nome].seloEmCima ? 12 : 414}" width="132" height="32" rx="16" fill="#fff"/><text x="440" y="${CAMADA[nome].seloEmCima ? 34 : 436}" text-anchor="end" style="font:800 18px var(--ui);fill:#2f80ed">passo ${i + 1} de ${n}</text>` : ''}<rect x="2" y="466" width="456" height="${H - 466}" rx="14" fill="#103765"/>${linhas.map((l, k) => `<text x="230" y="${500 + k * 32}" text-anchor="middle" style="font:800 24px var(--ui);fill:#fff">${l}</text>`).join('')}</svg>`;
 }
 function desenharZoom(nome, legenda, i, n, foco, cls = '') {
   if (CAMADA[nome + 'Cel'] && matchMedia('(max-width:760px)').matches) return desenharZoomCel(nome, legenda, i, n, cls);
   let c = `<rect width="900" height="380" rx="26" fill="#ffffff" stroke="#d6e2ee" stroke-width="3"/><clipPath id="zclip"><rect width="900" height="380" rx="26"/></clipPath><g clip-path="url(#zclip)"><g class="zcena ${cls}" style="transform-origin:${(foco || [450, 190])[0]}px ${(foco || [450, 190])[1]}px">${CAMADA[nome]()}</g></g>`;
- if (n > 1) c += `<g transform="translate(${CAMADA[nome].esq ? `78,340` : `812,330`})"><rect x="-74" y="0" width="150" height="34" rx="17" fill="#e8f1ff"/><circle cx="-54" cy="15" r="8" fill="none" stroke="#2f80ed" stroke-width="3.5"/><path d="M-48,21 l7,7" stroke="#2f80ed" stroke-width="4" stroke-linecap="round"/><text x="14" y="23" text-anchor="middle" style="font:800 16px var(--ui);fill:#2f80ed">passo ${i + 1} de ${n}</text></g>`;
+ if (n > 1) c += `<g transform="translate(${CAMADA[nome].esq ? `78,340` : CAMADA[nome].seloEmCima ? `812,14` : `812,330`})"><rect x="-74" y="0" width="150" height="34" rx="17" fill="#e8f1ff"/><circle cx="-54" cy="15" r="8" fill="none" stroke="#2f80ed" stroke-width="3.5"/><path d="M-48,21 l7,7" stroke="#2f80ed" stroke-width="4" stroke-linecap="round"/><text x="14" y="23" text-anchor="middle" style="font:800 16px var(--ui);fill:#2f80ed">passo ${i + 1} de ${n}</text></g>`;
   let H = 460;
   if (legenda) {
     let linhas = [legenda];
@@ -1917,7 +1917,7 @@ function render() {
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no botão verde de enviar' : `Clique no botão de enviar ou aperte ${kbd('Enter')}`}</span>`);
   } else if (t.tipo === 'zoom') {
     const k = estado.etapa, cam = t.camadas[k], ultima = k === t.camadas.length - 1;
-    corpo = instr(cam.titulo) + `<div class="ppalco">${cam.tresD ? moldura3D(cam.legenda, k, t.camadas.length) : desenharZoom(cam.cena, cam.legenda, k, t.camadas.length, cam.foco, estado.zchega ? 'zchega' : '')}</div>`;
+    corpo = instr(cam.titulo) + `<div class="ppalco">${desenharZoom(cam.cena, cam.legenda, k, t.camadas.length, cam.foco, estado.zchega ? 'zchega' : '')}</div>`;
     estado.zchega = false;
     rod = rodape((cam.dica ? `<span class="pdica" style="margin-right:1.2em">${toqueTela ? 'Toque' : 'Clique'} ${cam.dica}</span>` : '') + `<span class="pdica">${toqueTela ? '' : `Aperte ${kbd('→')} para ${ultima ? 'continuar' : cam.foco ? 'dar zoom' : 'ver o próximo passo'}`}</span>` + botaoP(ultima ? 'CONTINUAR' : cam.foco ? 'ZOOM 🔍' : 'PRÓXIMO PASSO', 'chama'));
   } else if (t.tipo === 'maq') {
@@ -2248,11 +2248,6 @@ function ligarTela() {
     g.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); mexerLuz(Number(g.dataset.i)); } });
   });
   else if (pn && !estado.resp) ligarPainel(pn, estado.pn, opPainel(), mudouPainel);
-  const c3 = app.querySelector('.c3d');
-  if (c3) import('./carro3d.js').then(m => { if (c3.isConnected) m.montarCarro3D(c3, tocar); }).catch(() => {
-    if (!c3.isConnected) return; // aparelho sem 3D: entra a cena desenhada
-    const cam = estado.t.camadas[estado.etapa]; c3.outerHTML = desenharZoom(cam.cena, cam.legenda, estado.etapa, estado.t.camadas.length, cam.foco); ligarCarro(app, tocar);
-  });
   app.querySelectorAll('.interruptor.clicavel').forEach(g => g.addEventListener('click', mexerInterruptor));
   app.querySelectorAll('.no-chave.clicavel').forEach(g => g.addEventListener('click', () => mexerChave(g.dataset.id)));
   app.querySelectorAll('.pop[data-psv]').forEach(b => b.addEventListener('click', () => clicarPensar(b.dataset.psv === 'null' ? null : Number(b.dataset.psv))));
