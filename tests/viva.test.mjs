@@ -50,7 +50,7 @@ test('montar a tabela: coluna fora da vez não muda a cena', () => {
 });
 
 test('modo linha: as entradas chegam uma a uma, da esquerda para a direita, e só depois o aluno responde', () => {
-  const t = { modo: 'linha', n: 2, f: e => e[0] & e[1], dadas: [0], rot: ['A', 'B', 'sai'], cena: 'cinema' }, st = novaViva(t);
+  const t = { modo: 'linha', n: 2, f: e => e[0] & e[1], dadas: [0], rot: ['A', 'B', 'saída'], cena: 'cinema' }, st = novaViva(t);
   assert.deepEqual(entradasVistas(t, st), [null, null]);
   assert.equal(responderViva(t, st, 0), false); assert.equal(st.erro, false); assert.equal(st.mostra, false); // cedo demais não conta como erro
   chegarViva(t, st); assert.deepEqual(entradasVistas(t, st), [0, null]); assert.equal(st.chegou, 0);
