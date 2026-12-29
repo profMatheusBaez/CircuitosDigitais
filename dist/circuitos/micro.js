@@ -20,7 +20,7 @@ import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mu
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
 import { livreViva, novaViva, mexerViva, venceuViva, seloViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, cenaDaRegra, soCena, desenhaCena, figConta, barraHtml, barraSvg } from './viva.js';
 import { regraDe, tempoDe, figurinha as adesivo, textoRegra, linhasDaPorta, painelRegra, tituloRegra } from './regra-viva.js';
-import { comCena, contaParenteses, miniCirc, PASSO_IDEIA, quebraBarra, contaPartes, mesmaIdeia, gradeLinha, viraBolinha } from './ponte-simbolo.js';
+import { comCena, contaParenteses, ordemColunas, miniCirc, PASSO_IDEIA, quebraBarra, contaPartes, mesmaIdeia, gradeLinha, viraBolinha } from './ponte-simbolo.js';
 import { CAMADAS_CINTO } from './cena-cinto.js';
 import { cenaCarro, cenaCarroCel, ligarCarro, moldura3D, iconePorta, iconeLuz } from './cena-carro.js';
 import { novoPacote, fechar, contar, passoPronto, avancar, pergunta, proximo, divide, simbolo as simboloHex } from './pacote.js';
@@ -1505,6 +1505,7 @@ for (const k of [1, 2, 3]) {
 }
 for (const k of [1, 2]) doisJeitos(`bolinha${k}`, cel => viraBolinha(k, cel));
 doisJeitos('gradeLinha', gradeLinha);
+for (const k of [1, 2]) doisJeitos(`colunas${k}`, cel => comCena(desenhaCena('cantina', [1, 1, 0], 1, { pedidos: [ped('2 ou mais', () => 1, 'combo')] }), ordemColunas(k), 0, 200, cel));
 for (const [nome, linhas, cena] of [
   ['ideiaE', [['nas palavras', ['a', 'E', 'b']], ['na expressão', ['a', '·', 'b']], ['no Verilog', ['a', '&amp;', 'b'], 1]], () => miniCirc('and', 1, 1, 1)],
   ['ideiaOu', [['nas palavras', ['a', 'OU', 'b']], ['na expressão', ['a', '+', 'b']], ['no Verilog', ['a', '|', 'b'], 1]], () => miniCirc('or', 0, 1, 1)],
@@ -1515,6 +1516,13 @@ for (const [nome, linhas, cena] of [
   ['ideiaP1', [['nas palavras', ['pão', 'E', 'aberta']], ['na expressão', ['P', '·', '1']]], () => desenhaCena('cantina', [1], 1, { sempre: { v: 1, tipo: 'placa' }, pedidos: [ped('P · 1', e => e[0], 'pão E aberta')] })],
   ['ideiaPulso', [['nas palavras', ['sempre', 'que o pulso subir']], ['no Verilog', ['always', '@(posedge clk)'], 1]], () => desenhaCena('catraca', [], 1, { q: '0100', bate: true })],
   ['ideiaSoma', [['nas palavras', ['cont', 'recebe', 'cont mais 1']], ['no Verilog', ['cont', '&lt;=', 'cont + 1'], 1]], () => desenhaCena('catraca', [], 1, { q: '0101', bate: true })],
+  ['ideiaEntra', [['nas palavras', ['entra', 'botão a']], ['no Verilog', ['input', 'a'], 1]], () => miniCirc('and', 1, 1, 1)],
+  ['ideiaSai', [['nas palavras', ['sai', 'para o led']], ['no Verilog', ['output', 'led'], 1]], () => miniCirc('and', 1, 1, 1)],
+  ['ideiaLiga', [['nas palavras', ['o led segue', 'a E b']], ['no Verilog', ['assign led =', 'a &amp; b'], 1]], () => miniCirc('and', 1, 1, 1)],
+  ['ideiaCaixa', [['nas palavras', ['abre a caixa', 'fecha a caixa']], ['no Verilog', ['module', 'endmodule'], 1]], () => miniCirc('and', 1, 1, 1)],
+  ['ideiaBits', [['na catraca', ['vale 8', 'vale 4', 'vale 2', 'vale 1']], ['no Verilog', ['cont[3]', 'cont[2]', 'cont[1]', 'cont[0]'], 1]], () => desenhaCena('catraca', [], 1, { q: '0101' })],
+  ['ideiaReg', [['nas palavras', ['memória', 'bits 3 a 0', 'nome: cont']], ['no Verilog', ['reg', '[3:0]', 'cont'], 1]], () => desenhaCena('catraca', [], 1, { q: '0101' })],
+  ['ideiaCodigo', [['o estado', ['PARADO', 'FRACO', 'FORTE']], ['em bits', ['00', '01', '10'], 1]], () => desenhaCena('quarto', [], 1, { e: 'FR' })],
   ['ideiaLda', [['na lista da Bia', ['anote', 'no A', 'o 2']], ['na CPU', ['LD', 'A', '2'], 1]], () => desenhaCena('gincana', [], 1, { l: 0, a: 2, foco: ['a'] })],
   ['ideiaLdb', [['na lista da Bia', ['anote', 'no B', 'o 3']], ['na CPU', ['LD', 'B', '3'], 1]], () => desenhaCena('gincana', [], 1, { l: 1, a: 2, b: 3, foco: ['b'] })],
   ['ideiaAdd', [['na lista da Bia', ['some no A']], ['na CPU', ['ADD'], 1]], () => desenhaCena('gincana', [], 1, { l: 2, a: 5, b: 3, foco: ['a'] })],
@@ -2048,7 +2056,7 @@ function mexerChave(id) {
   const n = estado.circ.nos.find(x => x.id === id); if (!n || n.fixa || estado.resp || estado.bloqueio) return;
   const combo = () => estado.circ.nos.filter(x => x.tipo === 'chave').map(x => x.v).join('');
   if (n.botao) { if (n.v) return; n.v = 1; estado.mexeu++; estado.ultimo = id; tocar('clique'); avaliar(estado.circ); anotar(); render();
-    setTimeout(() => { if (!estado || estado.resp || !estado.circ.nos.includes(n)) return; n.v = 0; const val = avaliar(estado.circ); anotar(); tocar(val.l ? 'liga' : 'desliga');
+    setTimeout(() => { if (!estado || estado.resp || !estado.circ?.nos.includes(n)) return; n.v = 0; const val = avaliar(estado.circ); anotar(); tocar(val.l ? 'liga' : 'desliga');
       if (estado.t.alvo({ mexeu: estado.mexeu, val, vistos: estado.vistos.size, ultimo: id })) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 350); } else render(); }, 380);
     return; }
   estado.ultimo = id;

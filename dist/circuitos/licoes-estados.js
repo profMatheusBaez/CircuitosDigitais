@@ -35,7 +35,8 @@ export const MODULO_ESTADO = {
     ] },
     { nome: 'Desafio', micro: 'O modo turbo', ganho: 'Medalha do estado', telas: [
       E('Um ventilador novo tem também o TURBO. Quantos estados ele tem?', ['3', '4', '5'], 1, 'Isso! PARADO, FRACO, FORTE e TURBO.', 'Conte as bolinhas e some o TURBO.', { emLinha: true, figura: 'maq-fan-P' }),
-      E('Onde o circuito guarda o estado de agora?', ['Numa porta AND', 'No fio', 'Nos flip-flops'], 2, 'Isso! Flip-flop guarda bit, e o estado é guardado em bits.', 'Qual peça do módulo 10 guarda um valor?', { cenario: quadro('fan', 'FR') }),
+      Z([['Cada estado ganha um código em bits.', 'ideiaCodigo', 'Com 2 bits dá para escrever os 3 estados.']]),
+      E('Onde o circuito guarda os bits do estado?', ['Numa porta AND', 'No fio', 'Nos flip-flops'], 2, 'Isso! Cada flip-flop guarda um bit do estado.', 'Qual peça do módulo 10 guarda um valor?', { cenario: quadro('fan', 'FR') }),
       G('MÁQUINA DE ESTADOS', '<b>Bolinhas</b> (como estou agora) e <b>setas</b> (o que me faz mudar).', 'maq-fan-FR', 'Guarde isso!'),
     ] },
   ],

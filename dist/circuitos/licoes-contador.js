@@ -92,8 +92,8 @@ export const MODULO_MILHOES = {
     ] },
     { nome: 'Faça igual', micro: 'Contar e trocar', ganho: 'Você entendeu o truque', telas: [
       E('Quando o contador enche, o que acontece com o LED?', ['Ele troca: acende ou apaga', 'Ele queima', 'Nada'], 0, 'Isso! Encheu, trocou.', 'Olhe a barra laranja e o LED juntos.', { cenario: caminho() }),
-      E('1 segundo tem 27 milhões de batidas. E meio segundo?', ['27 milhões', '54 milhões', '13,5 milhões'], 2, 'Isso! É a metade de 27.', 'Quanto é 27 dividido por 2?', { cenario: caminho({ esconde: true }) }),
       { tipo: 'conceito', nome: 'UMA PISCADA TEM DUAS METADES', frase: '<b>Meio segundo</b> aceso, <b>meio segundo</b> apagado.', figura: 'cena-divisorCaminho' },
+      E('1 segundo tem 27 milhões de batidas. E meio segundo?', ['27 milhões', '54 milhões', '13,5 milhões'], 2, 'Isso! É a metade de 27.', 'Quanto é 27 dividido por 2?', { cenario: caminho({ esconde: true }) }),
     ] },
     { nome: 'Varie', micro: 'Ensaio pequeno', ganho: 'Você fez um pisca no contador', telas: [
       K('Ensaio pequeno: dê pulsos até a luz "vale 8" acender.', r => r.n === 8, P(8), 'Contou 8 e trocou a luz. Na placa, conta 13,5 milhões!'),
@@ -123,7 +123,9 @@ export const MODULO_DECADA = {
     ] },
     { nome: 'Faça igual', micro: 'Quem avisa o 10?', ganho: 'Você achou o detector do 10', telas: [
       acende(4, 10, 'Acenda as luzes que mostram o 10.', 'Isso! 8 + 2 = 10. São essas duas luzes que avisam.', 'Quais valores somam 10?'),
-      E('Qual porta avisa só quando as duas luzes estão em 1?', [['AND', 'p-and'], ['OR', 'p-or']], 0, 'Isso! A AND só dá 1 quando os dois são 1.', 'O aviso precisa dos dois juntos.', { figura: 'c4-1010', emLinha: true }),
+      E('Qual porta avisa só quando as duas luzes estão em 1?', [['AND', 'p-and'], ['OR', 'p-or']], 0, 'Isso! A AND só dá 1 quando os dois são 1.', 'O aviso precisa das duas luzes em 1.', { figura: 'c4-1010', emLinha: true }),
+      { tipo: 'toque', instr: 'Ligue "vale 8" e "vale 2": a AND manda zerar.', circ: { nos: [{ id: 'a', tipo: 'chave', x: 150, y: 110, v: 1, rotulo: 'vale 8' }, { id: 'b', tipo: 'chave', x: 150, y: 270, v: 0, rotulo: 'vale 2' }, { id: 'g', tipo: 'porta', porta: 'and', x: 460, y: 190 }, { id: 'l', tipo: 'luz', x: 750, y: 190, rotulo: 'zerar' }], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'l']] },
+        alvo: e => e.val.l === 1, mao: 'b', cenario: ({ val, numero }) => ['micro', [], 1, { digito: numero(val.l ? 0 : val.a * 8 + val.b * 2) }], ok: 'Chegou no 10, a AND deu 1 e o contador voltou para 0.' },
     ] },
     { nome: 'Varie', micro: 'Dar a volta', ganho: 'Você deu a volta', telas: [
       Z('O contador está no 7. Leve até o 2.', r => r.n === 2, P(5), '8, 9, 0, 1, 2.', { inicio: { q: '0111' } }),
