@@ -3,6 +3,7 @@
 import { COR, simbolo } from './arte.js';
 const tx = (x, y, t, tam, cor = COR.texto) => `<text x="${x}" y="${y}" text-anchor="middle" style="font:900 ${tam}px var(--ui);fill:${cor}">${t}</text>`;
 const ROXO = '#5b2ea6', AZUL = '#2f80ed';
+const seta = (x, y) => `<path d="M${x},${y} v24" stroke="#8b4fd8" stroke-width="7"/><path d="M${x},${y + 40} l-14,-18 h28z" fill="#8b4fd8"/>`;
 const bit = (x, y, v, l = 46) => (v === null || v === undefined ? `<rect x="${x - l / 2}" y="${y - l / 2}" width="${l}" height="${l}" rx="12" fill="#fff" stroke="#148a32" stroke-width="3" stroke-dasharray="7 5"/>${tx(x, y + l * 0.22, '?', l * 0.6, '#148a32')}` : `<rect x="${x - l / 2}" y="${y - l / 2}" width="${l}" height="${l}" rx="12" fill="${v ? COR.um : COR.zero}"/>${tx(x, y + l * 0.22, v, l * 0.62, '#fff')}`);
 // t.ponte: { porta: 'and', nomes: ['ligação', 'som'], letras: true, sinal: '×', falas: ['não toca', 'toca'] }; xs: onde está cada coisa na cena
 export const ALTO_CONTA = 556;

@@ -2048,7 +2048,7 @@ function mexerChave(id) {
   const n = estado.circ.nos.find(x => x.id === id); if (!n || n.fixa || estado.resp || estado.bloqueio) return;
   const combo = () => estado.circ.nos.filter(x => x.tipo === 'chave').map(x => x.v).join('');
   if (n.botao) { if (n.v) return; n.v = 1; estado.mexeu++; estado.ultimo = id; tocar('clique'); avaliar(estado.circ); anotar(); render();
-    setTimeout(() => { if (!estado || estado.resp || !estado.circ.nos.includes(n)) return; n.v = 0; const val = avaliar(estado.circ); anotar(); tocar(val.l ? 'liga' : 'desliga');
+    setTimeout(() => { if (!estado || estado.resp || !estado.circ?.nos.includes(n)) return; n.v = 0; const val = avaliar(estado.circ); anotar(); tocar(val.l ? 'liga' : 'desliga');
       if (estado.t.alvo({ mexeu: estado.mexeu, val, vistos: estado.vistos.size, ultimo: id })) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 350); } else render(); }, 380);
     return; }
   estado.ultimo = id;
