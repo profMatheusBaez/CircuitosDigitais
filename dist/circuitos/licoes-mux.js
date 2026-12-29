@@ -21,10 +21,10 @@ const so = (e, id) => ['l0', 'l1', 'l2', 'l3'].every(k => e.val[k] === (k === id
 
 // ---------- cenas: a TV da sala (bloco 1), o elevador (blocos 2 e 4) e o micro-ondas (bloco 3) ----------
 const mux = e => (e[2] ? e[1] : e[0]);
-const tv = (instr, extra) => ({ tipo: 'viva', cena: 'tv', n: 3, f: mux, rot: ['jogo', 'antena', 'controle', 'tela'], regra: 'quem passa?', resp: ['Sem imagem', 'Com imagem'], ondeClicar: 'nos aparelhos e no controle', instr, ...extra });
+const tv = (instr, extra) => ({ tipo: 'viva', cena: 'tv', n: 3, f: mux, rot: ['jogo', 'antena', 'controle', 'tela'], regraTxt: ['O controle escolhe', 'o que vai para a tela'], resp: ['Sem imagem', 'Com imagem'], ondeClicar: 'nos aparelhos e no controle', instr, ...extra });
 const naTv = ({ val }) => ['tv', [val.e0, val.e1, val.esc], 1, {}];
 const perguntaTv = (...ents) => ({ visto }) => ['tv', ents, visto ? 1 : null, {}];
-const andares = (instr, k, extra = {}) => ({ tipo: 'viva', cena: 'elevador', n: 2, f: e => (e[0] * 2 + e[1] === k ? 1 : 0), rot: ['vale 2', 'vale 1', `luz ${k}`], regra: 'qual luz?', modo: 'mexer', alvo: (e, s) => s === 1, ondeClicar: 'nos bits', instr, ...extra });
+const andares = (instr, k, extra = {}) => ({ tipo: 'viva', cena: 'elevador', n: 2, f: e => (e[0] * 2 + e[1] === k ? 1 : 0), rot: ['vale 2', 'vale 1', `luz ${k}`], regraTxt: ['Os bits dizem', 'qual luz acende'], modo: 'mexer', alvo: (e, s) => s === 1, ondeClicar: 'nos bits', instr, ...extra });
 const noElevador = ({ val }) => ['elevador', [val.a, val.b], 1, {}];
 const teclas = ({ e }) => { const k = e.circ.nos.findIndex(n => n.id[0] === 't' && n.v); return ['elevador', [], 1, { painel: 'teclas', tecla: k < 0 ? null : k, andar: k < 0 ? 0 : k }]; };
 const sobeDesce = ({ val }) => ['elevador', [], 1, { painel: 'pedido', pedido: val.a, andar: val.b, andares: 2, parado: true }];
@@ -49,7 +49,7 @@ export const MODULO_MUX = {
       E('O que acontece com quem não foi escolhido?', ['Desliga', 'Aparece junto', 'Fica de fora'], 2, 'Isso! Continua ligado, mas não passa.', 'Olhe o aparelho que não aparece. Ele desligou?', { cenario: () => ['tv', [1, 1, 1], 1, {}] }),
     ] },
     { nome: 'Varie', micro: 'A tabela do MUX', ganho: 'Você fez a tabela do MUX', telas: [
-      tv('', { modo: 'linha', dadas: [0, 1, 2], conta: e => `controle ${e[2]}`, instr: e => `Controle em ${e[2]}. A tela tem imagem?`, porque: e => `O ${e[2]} escolhe ${e[2] ? 'a antena' : 'o videogame'}. Está ligad${e[2] ? 'a' : 'o'}?`, ok: 'Com 0, a tela copia o videogame. Com 1, copia a antena.' }),
+      tv('', { modo: 'linha', dadas: [0, 1, 2], conta: e => `${e[2]} = ${e[2] ? 'antena' : 'videogame'}`, instr: e => `O controle está em ${e[2]}. A tela tem imagem?`, porque: e => `O ${e[2]} escolhe ${e[2] ? 'a antena' : 'o videogame'}. Está ligad${e[2] ? 'a' : 'o'}?`, ok: 'Com 0, a tela copia o videogame. Com 1, copia a antena.' }),
       { tipo: 'toque', instr: 'Ponha imagem na tela sem mexer no controle.', circ: muxC(0, 0, 1), alvo: e => e.val.l === 1 && e.val.esc === 1, cenario: naTv, ok: 'O 1 escolhe a antena: era ela que faltava ligar.' },
     ] },
     { nome: 'Sem ajuda', micro: 'Hora do jogo', ganho: 'Você controla o MUX', telas: [
@@ -81,7 +81,7 @@ export const MODULO_DEC = {
       E('E com os bits 0 e 0?', ['Nenhuma luz', 'A luz 3', 'A luz 0'], 2, 'Isso! 00 é o térreo, o andar 0.', '00 também é um número. Qual?', { emLinha: true, cenario: ({ visto }) => ['elevador', [0, 0], visto ? 1 : null, {}] }),
     ] },
     { nome: 'Varie', micro: 'A luz do andar 2', ganho: 'Você achou a regra de uma luz', telas: [
-      andares('', 2, { modo: 'linha', regra: 'é o 2?', conta: e => `${e.join('')} = ${e[0] * 2 + e[1]}`, resp: ['Apagada', 'Acesa'], instr: e => `Bits ${e.join(' e ')}. A luz 2 acende?`, porque: e => `${e.join('')} é o número ${e[0] * 2 + e[1]}. É o andar 2?`, ok: 'A luz 2 só acende com 10. Cada luz tem a sua regra!' }),
+      andares('', 2, { modo: 'linha', conta: e => `${e.join('')} = ${e[0] * 2 + e[1]}`, resp: ['Apagada', 'Acesa'], instr: e => `Os bits são ${e.join(' e ')}. A luz 2 acende?`, porque: e => `${e.join('')} é o número ${e[0] * 2 + e[1]}. É o andar 2?`, ok: 'A luz 2 só acende com 10. Cada luz tem a sua regra!' }),
       E('Quantas luzes acendem de cada vez?', ['Uma', 'Duas', 'As quatro'], 0, 'Isso! O elevador só está em um andar.', 'O elevador pode estar em dois andares?', { emLinha: true, cenario: () => ['elevador', [], null, { parado: true }] }),
     ] },
     { nome: 'Sem ajuda', micro: 'De cabeça', ganho: 'Você decodifica de cabeça', telas: [

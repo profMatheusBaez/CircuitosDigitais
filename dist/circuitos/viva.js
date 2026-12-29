@@ -8,6 +8,7 @@
 //   'escrever'  → só as colunas das entradas, sem a legenda "2 em 2"
 //   'contar'    → soma 1 por vez nas lâmpadas 4, 2, 1; cada número vira uma linha da tabela
 import { COR, ZONA } from './arte.js';
+import { figurinha, PREMIO, regraDe } from './regra-viva.js';
 import { cenaCaminho, cenaGuarda, cenaCuidado, cenaChip, cenaMemorias, cenaControle } from './cenas-placa.js';
 import { cenaGincana, cenaJornada } from './cenas-gincana.js';
 import { cenaCinto } from './cena-cinto.js';
@@ -28,7 +29,8 @@ export function novaViva(t) {
   const fila = t.modo === 'linha' ? Array.from({ length: total }, (_, r) => r).filter(r => !dadas.includes(r)) : [];
   // chegou: o que acabou de mudar no desenho (uma coluna, ou 'todas' quando a linha inteira troca)
   return { etapa: mexe ? null : 'colunas', col: mexe ? 0 : t.n - 1, casa: 0, cheia: false, ents: mexe ? [...(t.inicio || Array(t.n).fill(0))] : Array(t.n).fill(null),
-    fila, i: 0, prontas: new Set(), nova: null, mostra: false, erro: false, mexeu: 0, linha: 0, chegou: null };
+    fila, i: 0, prontas: new Set(), nova: null, mostra: false, erro: false, mexeu: 0, linha: 0, chegou: null,
+    selo: mexe ? null : 'nova' }; // a figurinha da regra: 'nova' espera o clique, 'lida' já foi aberta
 }
 export function mexerViva(t, st, k) { st.mexeu++; st.erro = false; st.ents[k] = 1 - st.ents[k]; st.chegou = k; return true; }
 export const venceuViva = (t, st) => (t.modo === 'mexer' ? t.alvo(st.ents, t.f(st.ents)) : t.modo === 'contar' ? st.linha === 2 ** t.n - 1 : !colunasViva(st) && st.i >= st.fila.length);
@@ -71,8 +73,8 @@ export function instrColuna(t, st) {
   return st.col === t.n - 1 ? `Comece pela direita: a coluna ${nomeCol(t, st.col)} troca a cada linha.` : `${st.col ? 'Agora' : 'Por último,'} a coluna ${nomeCol(t, st.col)}: troca a cada ${q} linhas.`;
 }
 // ---- 'contar': por que a tabela começa no 0 e por que cada coluna troca no seu ritmo
-export const PASSOS_CONTAR = ['Toda contagem começa no 0: nenhuma lâmpada acesa.', 'Chegou no 1: a lâmpada que vale 1 já está no máximo.', 'No 2, acende a que vale 2. A que vale 1 volta para 0.', '2 + 1 = 3. Sem a lâmpada que vale 4, o máximo é 3!',
-  'Por isso a que vale 4 só acende agora, no 4.', '4 + 1 = 5. A que vale 4 continua acesa.', '4 + 2 = 6. Falta só uma lâmpada para o máximo.', '4 + 2 + 1 = 7: todas acesas. Este é o máximo!'];
+export const PASSOS_CONTAR = ['Toda contagem começa no 0: nenhuma lâmpada acesa.', 'No 1, acende a lâmpada que vale 1.', 'No 2, acende a lâmpada 2 e a lâmpada 1 apaga.', '2 + 1 = 3. Sem a lâmpada 4, o máximo é 3!',
+  'Por isso a lâmpada 4 só acende agora, no 4.', '4 + 1 = 5. A lâmpada 4 continua acesa.', '4 + 2 = 6. Falta só a lâmpada 1 para o máximo.', '4 + 2 + 1 = 7: todas acesas. Este é o máximo!'];
 export function tabelaContar(t, st) { // cada número contado vira uma linha; o contorno junta as casas iguais de cada coluna
   const linhas = Array.from({ length: 2 ** t.n }, (_, r) => `<div class="vl${r === st.linha ? ' agora' : ''}"><i>${r}</i>${entsDe(r, t.n).map((v, k) => {
     const q = grupoDe(t, k), tem = r <= st.linha; return `<span class="bmini ${tem ? `b${v}` : 'vaz'}${r === st.linha ? ' entra' : ''}">${tem ? v : ''}${r % q === 0 && r + q - 1 <= st.linha ? `<em class="vgrupo" style="--q:${q}"></em>` : ''}</span>`; }).join('')}</div>`);
@@ -171,12 +173,30 @@ export const barraHtml = s => String(s).replace(/~\(([^)]*)\)/g, '<span class="n
 // uma cena pode ter mais entradas do que a tela usa: t.mapa diz em qual entrada da cena cai cada entrada da tela
 const naCena = (t, ents) => { if (!t.mapa) return ents; const c = [null, null, null]; t.mapa.forEach((i, k) => { c[i] = ents[k]; }); return c; };
 // faixa ENTRADA → REGRA → SAÍDA embaixo da cena: a cena vira 0 e 1
-function faixa(t, ents, sai, conta, chegou) {
+function faixa(t, ents, sai, conta, chegou, selo) {
   const cx = (x, w, z, corpo) => `<rect x="${x}" y="352" width="${w}" height="104" rx="14" fill="${ZONA[z].fundo}" stroke="${ZONA[z].cor}" stroke-width="2.5" stroke-dasharray="7 5"/><rect x="${x + w / 2 - 44}" y="342" width="88" height="22" rx="11" fill="${ZONA[z].cor}"/>${tx(x + w / 2, 358, { entrada: 'ENTRADA', regra: 'REGRA', saida: 'SAÍDA' }[z], 14, '#fff')}${corpo}`;
   const seta = x => `<path d="M${x},404 h14" stroke="#52749b" stroke-width="5"/><path d="M${x + 22},404 l-11,-8 v16z" fill="#52749b"/>`;
-  return `<rect y="340" width="640" height="124" fill="#fff"/>` + cx(6, 256, 'entrada', ents.map((v, k) => { const x = 6 + 256 * (k + 0.5) / t.n; return chip(x, 394, v, 44, chegou === k || chegou === 'todas') + tx(x, 440, t.rot[k], 17); }).join('')) + seta(265)
-    + cx(290, 182, 'regra', tx(381, conta ? 398 : 410, barraSvg(t.regra), t.regra.replace(/~/g, '').length > 13 ? 18 : 23, '#5b2ea6') + (conta ? tx(381, 432, conta, conta.length > 14 ? 17 : 19, '#5b2ea6') : '')) + seta(475)
-    + cx(500, 134, 'saida', chip(567, 394, sai, 44, chegou === t.n) + tx(567, 440, t.rot[t.n], 17));
+  // a regra em palavras (duas linhas) e desenhada, ou em símbolos (P · N)
+  const tam = t.regraTxt && Math.min(20, 216 / (Math.max(...t.regraTxt.map(l => l.length)) * 0.58));
+  const regra = t.regraTxt ? t.regraTxt.map((l, i) => tx(364, 383 + i * 21, l, tam, '#5b2ea6')).join('') + (t.precisa ? regraVotos(t, ents) : DESENHO[t.cena] && !conta ? `<g transform="translate(364,433)">${DESENHO[t.cena]}</g>` : conta ? tx(364, 440, conta, conta.length > 16 ? 19 : 25, '#d97a00') : '')
+    : tx(364, conta ? 398 : 410, barraSvg(t.regra), t.regra.replace(/~/g, '').length > 13 ? 21 : 25, '#5b2ea6') + (conta ? tx(364, 432, conta, 20, '#5b2ea6') : '');
+  return `<rect y="340" width="640" height="124" fill="#fff"/>` + cx(6, 216, 'entrada', ents.map((v, k) => { const x = 6 + 216 * (k + 0.5) / t.n; return chip(x, 394, v, 44, chegou === k || chegou === 'todas') + tx(x, 440, t.rot[k], t.rot[k].length > 7 ? 14 : 17); }).join('')) + seta(224)
+    + (selo ? cx(250, 228, 'regra', '') : cx(250, 228, 'regra', regra)) + seta(481) + cx(507, 127, 'saida', chip(570, 394, sai, 44, chegou === t.n) + tx(570, 440, t.rot[t.n], 17))
+    + (selo ? figurinha(364, 402, 238, 116, `<rect x="-44" y="-60" width="88" height="22" rx="11" fill="${ZONA.regra.cor}"/>${tx(0, -44, 'REGRA', 14, '#fff')}<g transform="translate(-364,-404)">${regra}</g>`, { selo, de: [-44, -210] }) : '');
+}
+// a regra do voto desenhada: tantas plaquinhas QUERO quantas a regra pede → o prêmio. Os votos da linha pintam as plaquinhas
+// outras regras em figuras: cinto aberto → aviso; uma voz → alto-falante; alarme E (porta OU janela) → sirene
+const SETINHA = x => `<path d="M${x},0 h9" stroke="#5b2ea6" stroke-width="4"/><path d="M${x + 17},0 l-9,-7 v14z" fill="#5b2ea6"/>`;
+const DESENHO = {
+  cinto: `<path d="M-82,0 H-52" stroke="#52749b" stroke-width="8"/><rect x="-54" y="-8" width="14" height="16" rx="3" fill="#9fb0c2"/><rect x="-26" y="-13" width="26" height="26" rx="5" fill="#d8434f"/><path d="M0,0 h10" stroke="#52749b" stroke-width="8"/>${SETINHA(22)}<path d="M66,-18 L86,17 H46z" fill="#ffcc13" stroke="#d97a00" stroke-width="3" stroke-linejoin="round"/>${tx(66, 13, '!', 22, '#7a4a00')}`,
+  radio: `<path d="M-70,-17 h56 a8,8 0 0 1 8,8 v14 a8,8 0 0 1 -8,8 h-34 l-10,9 v-9 h-12 a8,8 0 0 1 -8,-8 v-14 a8,8 0 0 1 8,-8z" fill="#fff" stroke="#5b2ea6" stroke-width="2.5"/>${tx(-42, 4, 'Oi!', 17)}${SETINHA(8)}<path d="M36,-7 h9 l12,-10 v34 l-12,-10 h-9z" fill="#263445"/><path d="M63,-8 q7,8 0,16 M70,-14 q12,14 0,28" fill="none" stroke="#148a32" stroke-width="4" stroke-linecap="round"/>`,
+  alarme: `<rect x="-106" y="-10" width="36" height="20" rx="10" fill="${COR.um}"/><circle cx="-81" cy="0" r="7" fill="#fff"/>${tx(-62, 6, 'E', 16, '#5b2ea6')}<rect x="-42" y="-17" width="22" height="34" rx="2" fill="#ffe08a" stroke="#6e4a33" stroke-width="3"/><path d="M-42,-17 l-8,5 v30 l8,-2z" fill="#2f80ed"/>${tx(-7, 6, 'OU', 14, '#5b2ea6')}<rect x="8" y="-14" width="30" height="28" rx="2" fill="#ffe08a" stroke="#6e4a33" stroke-width="3"/><path d="M23,-14 V14" stroke="#6e4a33" stroke-width="3"/>${SETINHA(46)}<path d="M72,12 v-12 a14,14 0 0 1 28,0 v12z" fill="#ff3b3b"/><rect x="68" y="11" width="36" height="7" rx="3" fill="#4a5663"/>`,
+};
+function regraVotos(t, ents) {
+  const quer = t.conta === null || ents.includes(null) ? 0 : ents.reduce((s, v) => s + v, 0), n = t.precisa, mais = t.ouMais ? 22 : 0, larg = n * 50 + mais + 26 + 40, x0 = 364 - larg / 2;
+  const placa = (x, on) => `<g transform="translate(${x},432)"><rect x="-2.5" y="8" width="5" height="14" rx="2" fill="#b98a5e"/><rect x="-23" y="-14" width="46" height="25" rx="6" fill="${on ? COR.um : '#fff'}" stroke="${COR.um}" stroke-width="2" ${on ? '' : 'stroke-dasharray="4 3"'}/>${tx(0, 3, 'QUERO', 12, on ? '#fff' : '#b35c00')}</g>`;
+  return Array.from({ length: n }, (_, k) => placa(x0 + 25 + k * 50, k < quer)).join('') + (mais ? tx(x0 + n * 50 + 10, 441, '+', 24, '#b35c00') : '')
+    + `<path d="M${x0 + n * 50 + mais + 4},432 h9" stroke="#5b2ea6" stroke-width="4"/><path d="M${x0 + n * 50 + mais + 21},432 l-9,-7 v14z" fill="#5b2ea6"/><g transform="translate(${x0 + larg - 21},432)">${PREMIO[t.premio]}</g>`;
 }
 // onde a mão-guia aponta em cada cena (por cima de tudo); no cinema, no peito de cada amigo (pedido do Matheus)
 const MAO = { radio: [[166, 220], [474, 220]], cinto: [[74, 236], [566, 236]], cinema: [[106, 238], [296, 238], [486, 238]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
@@ -187,8 +207,10 @@ const maoNaCena = (t, st, k) => (t.cena === 'cantina' ? maoCantina(t.n + (t.cena
 export function desenharViva(t, st, op = {}) {
   // montando as colunas, só aparece a entrada da coluna da vez; no cinema os outros amigos ficam sem plaquinha
   const naTela = t.cena === 'cinema' ? st.ents : st.ents.map(v => v ?? 0), sai = colunasViva(st) || (t.modo !== 'mexer' && !st.mostra) ? null : t.f(st.ents), idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
-  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k] ?? '?'}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, naTela), sai, { ...op, chegou: st.chegou, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...maoNaCena(t, st, idx)) : ''}${faixa(t, st.ents, sai, t.conta && !st.ents.includes(null) && t.conta(st.ents), st.chegou)}</svg>`;
+  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k] ?? '?'}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, naTela), sai, { ...op, chegou: st.chegou, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...maoNaCena(t, st, idx)) : ''}${faixa(t, st.ents, sai, t.conta && !st.ents.includes(null) && t.conta(st.ents), st.chegou, regraDe(t) && st.selo)}</svg>`;
 }
+// a regra na tela inteira usa a mesma cena, com as entradas de cada passo
+export const cenaDaRegra = (t, ents, sai, chegou) => soCena(t.cena, naCena(t, ents), sai, { chegou, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp });
 export function tabelaViva(t, st) {
   const cols = colunasViva(st), fim = venceuViva(t, st), agora = cols ? st.col : t.n, total = 2 ** t.n;
   const cheia = (r, k) => !cols || k > st.col || (k === st.col && r < st.casa);
@@ -222,15 +244,16 @@ export function figViva(nome) {
     const p = nome === 'ordemp', cx = p ? 350 : 185, fora = p ? tx(100, 112, 'P', 60) + tx(175, 112, '·', 60, '#148a32') : tx(370, 112, '+', 60, '#148a32') + tx(455, 112, 'B', 60), larg = p ? 270 : 230;
     return `<svg viewBox="0 0 560 230" class="vfig" role="img" aria-label="${p ? 'primeiro N mais B, depois P vezes' : 'primeiro P ponto N, depois mais B'}"><rect width="560" height="230" rx="26" fill="#f3ebff"/><rect x="${cx - larg / 2}" y="46" width="${larg}" height="92" rx="22" fill="#fff3c4" stroke="#ffcc13" stroke-width="5"/>${tx(cx, 112, p ? '(N + B)' : 'P · N', 60)}${fora}${tx(cx, 180, '1º', 32, '#d97a00')}${tx(p ? 135 : 410, 180, '2º', 32, '#148a32')}</svg>`;
   }
-  const tb = /^tab(viva|conta|erro)$/.exec(nome);
+  const tb = /^tab(viva|conta|erro|quatro|zero)$/.exec(nome);
   if (!tb) return null;
-  const x0 = tb[1] === 'conta' ? 84 : 40;
-  let c = `<rect width="400" height="${tb[1] === 'conta' ? 412 : 372}" rx="22" fill="#fff" stroke="#d6e2ee" stroke-width="3"/>${['Ana', 'Bia', 'Caio', 'vão?'].map((r, k) => tx(x0 + 28 + k * 72 + (k === 3 ? 24 : 0), 34, r, 18, k === 3 ? '#148a32' : '#2f80ed')).join('')}`;
+  // 'quatro': contorno parado nos quatro 0 da coluna que vale 4; 'zero': a primeira linha está vazia
+  const valores = ['conta', 'quatro'].includes(tb[1]), vazia = tb[1] === 'zero', x0 = valores || vazia ? 84 : 40;
+  let c = `<rect width="400" height="${valores ? 412 : 372}" rx="22" fill="#fff" stroke="#d6e2ee" stroke-width="3"/>${['Ana', 'Bia', 'Caio', 'vão?'].map((r, k) => tx(x0 + 28 + k * 72 + (k === 3 ? 24 : 0), 34, r, 18, k === 3 ? '#148a32' : '#2f80ed')).join('')}`;
   if (tb[1] === 'viva') c += `<rect x="8" y="44" width="356" height="38" rx="10" fill="#fff3c4" stroke="#ffcc13" stroke-width="3"><animate attributeName="y" calcMode="discrete" dur="8s" repeatCount="indefinite" values="${Array.from({ length: 8 }, (_, r) => 44 + r * 40).join(';')}"/></rect>`;
   // 'conta': um contorno passa grupo por grupo, da coluna da direita para a da esquerda (1 em 1, 2 em 2, 4 em 4)
   const grupos = [2, 1, 0].flatMap(k => { const q = 4 >> k; return Array.from({ length: 8 / q }, (_, g) => [x0 + 8 + k * 72, 43 + g * q * 40, q * 40]); });
-  const contorno = tb[1] !== 'conta' ? '' : `<rect width="40" height="40" rx="11" fill="none" stroke="#e2467f" stroke-width="5">${['x', 'y', 'height'].map((a, j) => `<animate attributeName="${a}" calcMode="discrete" dur="11.2s" repeatCount="indefinite" values="${grupos.map(q => q[j]).join(';')}"/>`).join('')}</rect>`;
-  for (let r = 0; r < 8; r++) { const e = entsDe(r, 3), y = 63 + r * 40; if (x0 > 40) c += tx(52, y + 8, r, 24, '#d97a00'); c += e.map((b, k) => chip(x0 + 28 + k * 72, y, b, 32)).join('') + chip(x0 + 28 + 240, y, tb[1] === 'erro' && r === 5 ? 0 : VOTO(e), 32); }
-  if (contorno) c += tx(38, 398, 'vale', 17, '#d97a00') + [4, 2, 1].map((v, k) => tx(x0 + 28 + k * 72, 400, v, 28, '#d97a00')).join('');
-  return `<svg viewBox="0 0 400 ${contorno ? 412 : 372}" class="vfig vfigtab" role="img" aria-label="tabela verdade da votação">${c}${contorno}</svg>`;
+  const contorno = tb[1] === 'quatro' ? `<rect x="${x0 + 8}" y="43" width="40" height="160" rx="11" fill="none" stroke="#e2467f" stroke-width="5"/>` : tb[1] !== 'conta' ? '' : `<rect width="40" height="40" rx="11" fill="none" stroke="#e2467f" stroke-width="5">${['x', 'y', 'height'].map((a, j) => `<animate attributeName="${a}" calcMode="discrete" dur="11.2s" repeatCount="indefinite" values="${grupos.map(q => q[j]).join(';')}"/>`).join('')}</rect>`;
+  for (let r = 0; r < 8; r++) { const e = entsDe(r, 3), y = 63 + r * 40, falta = vazia && r === 0; if (falta) c += `<rect x="28" y="43" width="352" height="40" rx="10" fill="#fff3c4" stroke="#ffcc13" stroke-width="3"/>`; if (x0 > 40) c += tx(52, y + 8, falta ? '?' : r, 24, falta ? '#148a32' : '#d97a00'); c += e.map((b, k) => chip(x0 + 28 + k * 72, y, falta ? null : b, 32)).join('') + chip(x0 + 28 + 240, y, falta ? null : tb[1] === 'erro' && r === 5 ? 0 : VOTO(e), 32); }
+  if (valores) c += tx(38, 398, 'vale', 17, '#d97a00') + [4, 2, 1].map((v, k) => tx(x0 + 28 + k * 72, 400, v, 28, '#d97a00')).join('');
+  return `<svg viewBox="0 0 400 ${valores ? 412 : 372}" class="vfig vfigtab" role="img" aria-label="tabela verdade da votação">${c}${contorno}</svg>`;
 }
