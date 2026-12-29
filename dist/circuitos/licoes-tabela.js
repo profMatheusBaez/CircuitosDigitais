@@ -52,9 +52,9 @@ export const MODULO_TAB3 = {
     { nome: 'Faça igual', micro: 'Uma linha de cada vez', ganho: 'Você completou a tabela da maioria', telas: [
       cine({ modo: 'linha', dadas: [0, 1, 2], ok: 'Tabela pronta! 4 jeitos dão "vão".' }),
       { tipo: 'viva', modo: 'contar', n: 3, rot: ['vale 4', 'vale 2', 'vale 1'], ok: 'De 0 até 7 são 8 linhas: todos os jeitos possíveis!' },
-      { tipo: 'escolha', instr: 'A coluna que vale 4: quantas linhas em 0 antes do 1?', figura: 'tabconta', emLinha: true, ops: [['1', 'txt'], ['2', 'txt'], ['4', 'txt']], certa: 2, ok: 'Isso! O 0, o 1, o 2 e o 3 cabem nas lâmpadas 2 e 1. A que vale 4 espera 4 linhas.', erro: 'Conte os 0 da primeira coluna, de cima para baixo.' },
+      { tipo: 'escolha', instr: 'Quantos 0 estão dentro do contorno rosa?', figura: 'tabquatro', emLinha: true, ops: [['1', 'txt'], ['2', 'txt'], ['4', 'txt']], certa: 2, ok: 'Isso! São 4 linhas em 0, porque essa coluna vale 4.', erro: 'Conte os 0 do contorno rosa, de cima para baixo.' },
       { tipo: 'conceito', titulo: 'O valor da coluna é o ritmo dela!', nome: 'UMA COLUNA POR VEZ', frase: 'A que vale <b>1</b> troca de 1 em 1. A que vale <b>2</b>, de 2 em 2. A que vale <b>4</b>, de 4 em 4.', figura: 'tabconta' },
-      { tipo: 'escolha', instr: 'E se a tabela começasse no 001? Qual jeito de votar faltaria?', ops: [['111', 'votos-111'], ['000', 'votos-000'], ['010', 'votos-010']], certa: 1, ok: 'Isso! Ninguém votar "quero" também é um jeito. Por isso começamos no 000.', erro: 'Conte: 000, 001, 010... Quem vem antes do 001?' },
+      { tipo: 'escolha', instr: 'Que número falta na primeira linha?', figura: 'tabzero', emLinha: true, ops: [['8', 'txt'], ['0', 'txt'], ['4', 'txt']], certa: 1, ok: 'Isso! O 0 vira 000: ninguém votou "quero". Toda tabela começa assim.', erro: 'Leia os números de baixo para cima: 3, 2, 1... Qual vem depois?' },
       cine({ modo: 'escrever', instr: 'Agora sem a legenda: monte as três colunas, da direita para a esquerda.', ok: 'As 8 linhas, sem faltar nem repetir nenhuma!' }),
       { tipo: 'escolha', instr: 'Entrou mais um amigo na votação. Quantas linhas agora?', figura: 'dobra', emLinha: true, ops: [['9', 'txt'], ['12', 'txt'], ['16', 'txt']], certa: 2, ok: 'Isso! Cada entrada nova dobra as linhas: 8 × 2 = 16.', erro: 'Siga as setas: 2, 4, 8... sempre dobra.' },
     ] },
