@@ -255,11 +255,11 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .vl.aponta::before{left:-32px;top:50%;margin-top:-13px;clip-path:polygon(0 0,100% 50%,0 100%);animation:vpdir .7s ease-in-out infinite alternate}@keyframes vpdir{to{translate:7px 0}}
 .vcab .aponta::before{top:-26px;left:50%;margin-left:-13px;clip-path:polygon(0 0,100% 0,50% 100%);animation:vpbaixo .7s ease-in-out infinite alternate}@keyframes vpbaixo{to{translate:0 6px}}
 .kaponta{fill:#e2467f;stroke:#fff;stroke-width:3;pointer-events:none}.kaponta.dir{animation:vpdir .7s ease-in-out infinite alternate}.kaponta.baixo{animation:vpbaixo .7s ease-in-out infinite alternate}
-/* seta-guia nos botões: visita um de cada vez */
-.vbt .vguia{position:absolute;inset:0;overflow:hidden;pointer-events:none}.vguia svg{position:absolute;right:2px;bottom:0;width:38px;height:44px;opacity:0;animation:vguia2 2.4s calc(var(--k)*1.2s) infinite}.vguia.de3 svg{animation:vguia3 3.6s calc(var(--k)*1.2s) infinite}
-@media (min-width:1000px){.vguia svg{width:48px;height:56px}}
-@keyframes vguia2{0%{opacity:0;translate:8px 10px}8%,42%{opacity:1}25%{translate:0 0}50%,100%{opacity:0;translate:8px 10px}}@keyframes vguia3{0%{opacity:0;translate:8px 10px}5%,28%{opacity:1}16%{translate:0 0}33%,100%{opacity:0;translate:8px 10px}}
-.vops{display:flex;gap:18px}.vbt{display:flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:18px;background:#fff;border:3px solid #cfe0ee;box-shadow:0 6px 0 #cfe0ee;font:800 clamp(18px,1.4vw,26px) var(--ui);color:#103765;cursor:pointer}.vbt:disabled{opacity:.45;cursor:default}
+/* mãozinha de luva branca (luva.js): aponta uma vez para cada resposta e some; a ponta do dedo fica no ponto left/top */
+.vluva{position:absolute;z-index:4;pointer-events:none;opacity:0;translate:-40.3% -6%;rotate:-14deg;transform-origin:40.3% 6%;transition:left .42s cubic-bezier(.4,0,.2,1),top .42s cubic-bezier(.4,0,.2,1),opacity .28s}.vluva.visivel{opacity:1}
+.vluva svg{display:block;height:100%;overflow:visible}.lumao{transform:translate(9px,16px);transition:transform .16s ease-out}.vluva.aperta .lumao{transform:none}
+.luanel{fill:#ffc83d55;stroke:#ffc83d;stroke-width:5;opacity:0;transform-origin:54px 12px}.vluva.aperta .luanel{animation:luanel .5s .1s ease-out}@keyframes luanel{from{transform:scale(.5);opacity:1}to{transform:scale(2.4);opacity:0}}
+.vops{position:relative;display:flex;gap:18px}.vbt{display:flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:18px;background:#fff;border:3px solid #cfe0ee;box-shadow:0 6px 0 #cfe0ee;font:800 clamp(18px,1.4vw,26px) var(--ui);color:#103765;cursor:pointer}.vbt:disabled{opacity:.45;cursor:default}
 .vcena .mao-fantasma{pointer-events:none}
 .vconta{font-weight:900;color:#0097a7}
 .pfig svg.vfig{width:min(40vw,640px);max-height:min(44vh,calc(100vh - 545px));height:auto}.pmini>svg.vfig{width:min(38vw,620px);max-height:56vh}.popfig svg.vfig{width:clamp(200px,18vw,360px);height:auto}
@@ -429,7 +429,7 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .vgrupo.vez{border:4px solid #e2467f}.vl .bmini.entra{animation:vpop .4s ease-out}
 .vl.vpe{padding-block:0}.vl.vpe span{width:62px;font:800 15px/18px var(--ui);color:#c22763;text-align:center;white-space:nowrap}
 .vespera{opacity:.55}
-@media (prefers-reduced-motion:reduce){.vl.aponta::before,.vcab .aponta::before,.kaponta{animation:none}.vguia svg,.vguia.de3 svg{animation:none;opacity:1}.vchega,.vbaixa{animation:none}}
+@media (prefers-reduced-motion:reduce){.vl.aponta::before,.vcab .aponta::before,.kaponta{animation:none}.vluva,.lumao{transition:opacity .28s}.vluva.aperta .luanel{animation:none}.vchega,.vbaixa{animation:none}}
 /* ---------- figurinha da regra: aparece grande na cena, cola no quadro e espera o clique ---------- */
 .mviva,.pviva .mcirc{overflow:visible}
 .vadesivo{cursor:pointer;outline:none}.vadesivo .vadgira{transform:rotate(-2deg);transition:transform .15s}.vadesivo:hover .vadgira,.vadesivo:focus-visible .vadgira{transform:rotate(0) scale(1.05)}
@@ -461,3 +461,5 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 @media (prefers-reduced-motion:reduce){.vadgiro,.vadgiro .risco{animation:none}}
 /* entrada que vem primeiro (o alarme): coluna de outra cor */
 .vtab{isolation:isolate}.vl .bmini>.vgrupo.vcoluna{border:3px solid #8b4fd8;background:#e6d8fa;z-index:-1;left:-10px;right:-10px;top:-9px;border-radius:12px;box-sizing:content-box;translate:0 -1px}.vcab span.dest{color:#fff;background:#8b4fd8;border-radius:8px;box-shadow:0 0 0 3px #8b4fd8}
+/* portão da garagem: enrola para cima quando abre */
+.pgsobe{animation:pgsobe 1s cubic-bezier(.4,0,.3,1)}@keyframes pgsobe{from{transform:translate(0,0)}to{transform:translate(0,-170px)}}@media (prefers-reduced-motion:reduce){.pgsobe{animation:none}}

@@ -39,6 +39,7 @@ const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MO
 import { tocar, sons, alternarMudo } from './sons.js';
 import { encaixar, aoMudarJanela } from './encaixe.js';
 import { marcaLetras } from './inversa.js';
+import { apontarOpcoes } from './luva.js';
 import { daParaPensar, preparar, novoPensar, passoAtual, acabou, responderPasso, andar, irPara, titulo as tituloPensar, aparencia, opcoes as opcoesPensar, guia, tipoDe } from './pensar.js';
 import { botaoTema, cuidarDosDesenhos } from '../noturno.js';
 
@@ -1271,9 +1272,9 @@ Object.assign(CAMADA, {
 const tresFig = p => `<svg viewBox="0 0 600 260"><text x="40" y="78" class="mrot">A</text><text x="40" y="198" class="mrot">B</text>${['M70,70 H110 C130,70 130,58 150,58', 'M110,70 C130,70 130,82 150,82', 'M70,190 H110 C130,190 130,178 150,178', 'M110,190 C130,190 130,202 150,202', 'M245,70 C300,70 300,118 340,118', 'M245,190 C300,190 300,142 340,142', 'M440,130 H520'].map(d => `<path d="${d}" stroke="#9fb6cc" stroke-width="6" fill="none"/>`).join('')}${em(200, 70, 0.9, portaBox(p))}${em(200, 190, 0.9, portaBox(p))}${em(390, 130, 1, portaBox(p))}<text x="200" y="20" text-anchor="middle" class="mrot" style="font-size:17px">vira NOT</text><text x="555" y="138" text-anchor="middle" class="mrot" style="fill:${COR[p === 'nand' ? 'or' : 'and']}">${p === 'nand' ? 'OR' : 'AND'}</text></svg>`;
 const bitQ = (v) => `<rect x="-32" y="-32" width="64" height="64" rx="15" fill="${v ? COR.um : COR.zero}"/><text y="14" text-anchor="middle" class="mbitq">${v}</text>`;
 const notBox = `<rect x="-44" y="-34" width="88" height="68" rx="14" fill="#fff" stroke="${COR.not}" stroke-width="3"/>` + em(-2, 0, 1.4, simbolo('not', COR.not));
-// respostas da casa da vez: a seta-guia passa por todas, uma de cada vez, para mostrar onde clicar sem dar a resposta
-const botaoMais = espera => `<button class="vbt vmais" data-v="1" ${espera ? 'disabled' : ''}><b>+ 1</b>${espera ? '' : '<span class="vguia" style="--k:0" aria-hidden="true"><svg viewBox="-36 -36 90 104"><circle r="30" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></svg></span>'}</button>`;
-const botoesBit = (vs, nomes, espera) => vs.map((v, k) => `<button class="vbt" data-v="${v}" ${espera ? 'disabled' : ''}>${bitMini(v)}<b>${nomes[v]}</b>${espera ? '' : `<span class="vguia de${vs.length}" style="--k:${k}" aria-hidden="true"><svg viewBox="-36 -36 90 104"><circle r="30" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></svg></span>`}</button>`).join('');
+// respostas da casa da vez: a mãozinha (luva.js) aponta uma vez para cada uma e some
+const botaoMais = espera => `<button class="vbt vmais" data-v="1" ${espera ? 'disabled' : ''}><b>+ 1</b></button>`;
+const botoesBit = (vs, nomes, espera) => vs.map(v => `<button class="vbt" data-v="${v}" ${espera ? 'disabled' : ''}>${bitMini(v)}<b>${nomes[v]}</b></button>`).join('');
 const bitMini = v => `<span class="bmini b${v}">${v}</span>`;
 const portaBox = (tipo, s = 1) => em(0, 0, s, `<rect x="-46" y="-40" width="92" height="80" rx="14" fill="#fff" stroke="${COR[tipo]}" stroke-width="3"/>` + em(...{ xor: [3, 0, 1.25], xnor: [2, 0, 1.15] }[tipo] || [-2, 0, 1.4], simbolo(tipo, COR[tipo]))); // XOR e XNOR são mais largas: a curva do X fica dentro da caixa
 // mapa de Karnaugh: a tabela arrumada em grade. n=2: 2x2; n=3: 2x4 (colunas BC na ordem 00 01 11 10)
@@ -1940,6 +1941,7 @@ function render() {
   app.innerHTML = `<div class="pjogo${estiloNovo() ? ' novo' : ''}">${barra()}${corpo}${rod}</div>`;
   if (t.tipo === 'viva') { estado.vv.chegou = null; estado.vv.entrou = false; } // cada chegada se mexe uma vez só
   const chaveTela = estado.ps ? estado.ps.circ : t.tipo === 'viva' && estado.vv.selo === 'nova' ? estado.vv.prontas : t.tipo === 'viva' && estado.vv.etapa === 'saida' ? estado.vv : t; marcaLetras(app); encaixar(app, chaveTela); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, chaveTela); });
+  { const v = estado.vv || {}; apontarOpcoes($('.vops'), estado, [estado.i, v.etapa, v.col, v.casa, v.i, v.linha, estado.ku].join()); }
   ligarTela();
 }
 // as peças da cena também podem ser pressionadas: elas usam as mesmas classes do circuito
