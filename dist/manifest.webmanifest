@@ -1,6 +1,6 @@
 {
-  "name": "FPGA EDU · Do bit ao processador",
-  "short_name": "FPGA EDU",
+  "name": "Circuitos Digitais · Do bit ao processador",
+  "short_name": "Circuitos Digitais",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

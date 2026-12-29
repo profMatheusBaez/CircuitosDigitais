@@ -2,7 +2,7 @@
    Fundo da página < cartão < peça. Laranja = 1, azul = 0 e as cores das portas ficam iguais ao modo claro. */
 .btema .ui-icon{width:18px;height:18px}
 /* no celular cabem Voltar, XP, tema e som na mesma linha */
-@media (max-width:700px){.mtopo{gap:10px}.mplacar{gap:8px}.mvoltar+.mmarca b{display:none}}
+@media (max-width:700px){.mmarca b{font-size:18px;line-height:1.1}.mtopo{gap:10px}.mplacar{gap:8px}.mvoltar+.mmarca b{display:none}}
 html[data-tema=noturno]{color-scheme:dark;
   --bg:#0e1828;--painel:#18263c;--painel2:#1d2e48;--borda:#2c4160;--borda2:#3a5378;--txt:#e6eef8;--txt2:#a9bdd6;--txt3:#8ea5c2;
   --teal:#2cc0cf;--teal-claro:#4fd3df;--teal-escuro:#1aa3b2;--hover:#22344f;--ok-bg:#143a2a;--erro-bg:#43222a;--info-bg:#1b3050;

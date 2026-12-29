@@ -1,5 +1,5 @@
 // Identidade visual da Oficina: ícones, peças ilustradas e figuras animadas dos conceitos.
-// Tudo é SVG feito à mão para o FPGA EDU (nada copiado do GCompris).
+// Tudo é SVG feito à mão para o Circuitos Digitais (nada copiado do GCompris).
 
 import { luva } from './luva.js';
 

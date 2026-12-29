@@ -1,4 +1,4 @@
-// Motor de simulação de circuitos combinacionais do FPGA EDU.
+// Motor de simulação de circuitos combinacionais do Circuitos Digitais.
 // Puro JavaScript, sem DOM: pode ser testado no Node e reutilizado na IDE.
 
 export const TIPOS = {
