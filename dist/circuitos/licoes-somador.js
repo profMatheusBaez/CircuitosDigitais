@@ -58,7 +58,7 @@ export const MODULO_MEIO = {
     { nome: 'Varie', micro: 'Monte o cofre', ganho: 'Você montou um meio-somador', telas: [
       { tipo: 'montar', instr: 'A XOR cuida do que FICA. Ligue A e B nela.', circ: meioC([]), alvoFios: [['a', 'g1', 0], ['b', 'g1', 1]], mao: true, ok: 'A XOR já recebe as duas moedas.', erro: 'A vai no pino de cima da XOR, B no de baixo.' },
       { tipo: 'montar', instr: 'A AND cuida do que VAI. Ligue A e B nela também.', circ: meioC(MEIO.slice(0, 2)), alvoFios: [['a', 'g2', 0], ['b', 'g2', 1]], mao: true, ok: 'Uma chave pode mandar energia para dois lugares.', erro: 'Saia da mesma chave de novo: A em cima, B embaixo.' },
-      { tipo: 'montar', instr: 'Ligue cada porta na sua luz.', circ: meioC(MEIO.slice(0, 4)), alvoFios: [['g1', 's'], ['g2', 'v']], mao: true, ok: 'O circuito do cofre está pronto!', erro: 'XOR na luz "fica", AND na luz "vai".' },
+      { tipo: 'montar', instr: 'Ligue cada porta na sua luz.', circ: meioC(MEIO.slice(0, 4)), alvoFios: [['g1', 's'], ['g2', 'v']], mao: true, ok: 'O circuito do cofre está pronto!', erro: 'Ligue a XOR na luz "fica" e a AND na luz "vai".' },
       { tipo: 'toque', instr: 'Teste: ponha as duas moedas.', circ: meioC(MEIO), mao: 'a', alvo: e => e.val.v === 1, cenario: segue, ok: 'Fica 0 e vai 1. O circuito faz a conta sozinho!' },
     ] },
     { nome: 'Sem ajuda', micro: 'Leia o cofre', ganho: 'Você somou com portas', telas: [
@@ -113,7 +113,7 @@ export const MODULO_SOMA4 = {
     { nome: 'Conheça', micro: 'Quatro casas', ganho: 'Você usou o somador de 4 bits', telas: [
       { tipo: 'zoom', camadas: [
         { titulo: 'A Ana tem 3 e a Bia tem 1.', cena: 'cofreQuatro', legenda: 'Cada moeda cai na casa do seu valor.' },
-        { titulo: 'Duas iguais mudam de casa.', cena: 'cofreAnda', legenda: 'Duas de 1 viram uma de 2. Duas de 2 viram uma de 4!' },
+        { titulo: 'Duas iguais mudam de casa.', cena: 'cofreAnda', legenda: 'Duas moedas de 1 viram uma de 2. Duas moedas de 2 viram uma de 4!' },
       ] },
       K4('Acenda a casa do 1 da Ana (A) e da Bia (B).', c => c.a === 1 && c.b === 1, { a: '0001', b: '0001' }, 'O vai-um passou para a casa do 2.'),
       { tipo: 'conceito', nome: 'SOMADOR DE 4 BITS (4 somadores em fila)', frase: 'Cada caixa <b>+</b> cuida de uma casa e passa o vai-um para a esquerda.', figura: 'calc-0011-0001' },

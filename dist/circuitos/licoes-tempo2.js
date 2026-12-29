@@ -103,7 +103,7 @@ export const MODULO_ENRST = {
     { nome: 'Faça igual', micro: 'O botão que não faz nada', ganho: 'Você viu o enable bloquear', telas: [
       { tipo: 'zoom', camadas: [{ titulo: 'O jogo vira circuito.', cena: 'ideiaMemo', legenda: 'Cada parte do jogo é um fio da memória.' }] },
       { tipo: 'toque', instr: 'O enable está em 0. Dê um pulso e observe o herói.', circ: memC(1, 0, 0), mao: 'clk', alvo: e => e.ultimo === 'clk' && e.val.en === 0, cenario: noJogo, ok: 'Nada mudou: com o jogo pausado, o botão não funciona.' },
-      E('Jogo pausado. Pressionando o botão A, o herói põe o boné?', ['Sim, ele põe o boné', 'Não, ele continua igual'], 1, 'Isso! Com o jogo pausado, nada muda.', 'O jogo está rodando ou pausado?', { cenario: pergJogo([1, 0], [1, 0], { pode: 0 }, { pode: 0, bate: true }) }),
+      E('Com o jogo pausado, o botão A põe o boné no herói?', ['Sim, ele põe o boné', 'Não, ele continua igual'], 1, 'Isso! Com o jogo pausado, nada muda.', 'O jogo está rodando ou pausado?', { cenario: pergJogo([1, 0], [1, 0], { pode: 0 }, { pode: 0, bate: true }) }),
     ] },
     { nome: 'Varie', micro: 'Reiniciar', ganho: 'Você usou o reset', telas: [
       { tipo: 'zoom', camadas: [
@@ -113,12 +113,12 @@ export const MODULO_ENRST = {
       { tipo: 'conceito', nome: 'RESET (volta para 0)', frase: 'O <b>reset</b> apaga a memória na hora.', figura: memC(0, 1, 0) },
     ] },
     { nome: 'Sem ajuda', micro: 'Guarde e apague', ganho: 'Você guardou sem ajuda', telas: [
-      { tipo: 'toque', instr: 'Guarde o 1 na memória.', circ: memC(0, 0, 0), alvo: e => e.val.l === 1, sol: ['d', 'en', 'clk'], cenario: noJogo, ok: 'Dado 1, enable 1 e um pulso.' },
-      { tipo: 'toque', instr: 'Agora guarde o 0 sem usar o reset.', circ: memC(1, 1, 1), alvo: e => e.val.l === 0 && e.ultimo === 'clk', sol: ['d', 'clk'], cenario: noJogo, ok: 'Dado 0 e um pulso.' },
+      { tipo: 'toque', instr: 'Guarde o 1 na memória.', circ: memC(0, 0, 0), alvo: e => e.val.l === 1, sol: ['d', 'en', 'clk'], cenario: noJogo, ok: 'Você usou dado 1, enable 1 e um pulso.' },
+      { tipo: 'toque', instr: 'Agora guarde o 0 sem usar o reset.', circ: memC(1, 1, 1), alvo: e => e.val.l === 0 && e.ultimo === 'clk', sol: ['d', 'clk'], cenario: noJogo, ok: 'Você usou dado 0 e um pulso.' },
       E('Qual funciona mesmo com o enable em 0?', ['O pulso', 'O dado', 'O reset'], 2, 'Isso! O reset não pede permissão.', 'Lembre do REINICIAR.', { emLinha: true, cenario: () => ['heroi', [1, 1], 1, { pode: 0 }] }),
     ] },
     { nome: 'Desafio', micro: 'O jogo completo', ganho: 'Medalha do enable e reset', telas: [
-      { tipo: 'toque', instr: 'Faça o herói pôr o boné.', cenario: noJogo, circ: memC(0, 0, 0), alvo: e => e.val.l === 1, sol: ['d', 'en', 'clk'], ok: 'Dado, jogo rodando e botão: precisou dos três.' },
+      { tipo: 'toque', instr: 'Faça o herói pôr o boné.', cenario: noJogo, circ: memC(0, 0, 0), alvo: e => e.val.l === 1, sol: ['d', 'en', 'clk'], ok: 'Foi preciso ter o dado, o jogo rodando e o botão.' },
       { tipo: 'toque', instr: 'Volte ao começo do jogo com um toque só.', reinicia: true, cenario: noJogo, circ: memC(1, 1, 1), alvo: e => e.val.l === 0 && e.ultimo === 'rst', sol: ['rst'], ok: 'O reset resolve com um toque.' },
       { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'CLOCK, ENABLE E RESET', frase: '<b>Clock</b>: quando. <b>Enable</b>: se pode. <b>Reset</b>: apaga.', figura: memC(1, 1, 1) },
     ] },

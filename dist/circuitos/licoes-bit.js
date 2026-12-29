@@ -27,10 +27,10 @@ export const MODULO_BIT = {
     ] },
     { nome: 'O bit no fio', micro: 'O fio laranja leva o 1, o azul leva o 0', ganho: 'Você aprendeu a ler o fio', telas: [
       { tipo: 'conceito', nome: 'NO SIMULADOR', frase: 'Fio <b class="c1">laranja com pontinhos</b> = 1. Fio <b class="c0">azul parado</b> = 0.', figura: 'fios10' },
-      { tipo: 'toque', instr: 'Clique na chave e veja o fio mudar.', circ: { nos: [{ id: 'c', tipo: 'chave', x: 150, y: 190, v: 0 }, { id: 'l', tipo: 'luz', x: 750, y: 190 }], fios: [['c', 'l']] }, alvo: e => e.mexeu >= 2,
+      { tipo: 'toque', instr: 'Clique na chave e veja o fio mudar de cor.', circ: { nos: [{ id: 'c', tipo: 'chave', x: 150, y: 190, v: 0 }, { id: 'l', tipo: 'luz', x: 750, y: 190 }], fios: [['c', 'l']] }, alvo: e => e.mexeu >= 2,
         ok: 'Isso! A chave manda o bit e a luz copia.', mao: 'c' },
       { tipo: 'escolha', instr: 'O fio está azul e parado. A luz está...', ops: [['Acesa', 'luz1'], ['Apagada', 'luz0']], certa: 1,
-        ok: 'Isso! Fio azul = 0 = sem energia: luz apagada.', erro: 'Azul parado quer dizer que não tem energia passando.' },
+        ok: 'Isso! O fio azul leva o bit 0, sem energia: a luz fica apagada.', erro: 'Azul parado quer dizer que não tem energia passando.' },
       { tipo: 'toque', instr: 'Acenda a luz.', circ: { nos: [{ id: 'c', tipo: 'chave', x: 150, y: 190, v: 0 }, { id: 'l', tipo: 'luz', x: 750, y: 190 }], fios: [['c', 'l']] }, alvo: e => e.val.l === 1,
         ok: 'Luz acesa com o bit 1!', mao: null },
     ] },

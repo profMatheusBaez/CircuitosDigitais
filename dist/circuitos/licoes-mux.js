@@ -36,11 +36,11 @@ export const MODULO_MUX = {
   fases: [
     { nome: 'Conheça', micro: 'Quem aparece na TV?', ganho: 'Você usou um MUX', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Dois aparelhos, uma TV só.', cena: 'tvJogo', legenda: 'Controle em 0: aparece o videogame.' },
-        { titulo: 'Os dois continuam ligados.', cena: 'tvAntena', legenda: 'Controle em 1: aparece a antena. O videogame espera.' },
+        { titulo: 'Dois aparelhos, uma TV só.', cena: 'tvJogo', legenda: 'Com o controle em 0, aparece o videogame.' },
+        { titulo: 'Os dois continuam ligados.', cena: 'tvAntena', legenda: 'Com o controle em 1, aparece a antena. O videogame espera.' },
       ] },
-      tv('Troque o que aparece na tela: clique no controle.', { modo: 'mexer', inicio: [1, 1, 0], alvo: e => e[0] && e[1] && e[2] === 1, mao: true, ok: 'Os dois ligados, mas só a antena passa.' }),
-      { tipo: 'toque', instr: 'No circuito é igual: volte para o videogame.', circ: muxC(1, 1, 1), mao: 'esc', alvo: e => e.val.esc === 0, cenario: naTv, ok: 'Controle em 0: passa a entrada 0.' },
+      tv('Troque o que aparece na tela: clique no controle.', { modo: 'mexer', inicio: [1, 1, 0], alvo: e => e[0] && e[1] && e[2] === 1, mao: true, ok: 'Os dois aparelhos estão ligados, mas só a antena passa.' }),
+      { tipo: 'toque', instr: 'No circuito é igual: volte para o videogame.', circ: muxC(1, 1, 1), mao: 'esc', alvo: e => e.val.esc === 0, cenario: naTv, ok: 'Com o controle em 0, passa a entrada 0.' },
       { tipo: 'conceito', nome: 'MULTIPLEXADOR (MUX: escolhe quem passa)', frase: 'Várias entradas chegam. O <b>controle</b> deixa passar só uma.', figura: muxC(1, 1, 0) },
     ] },
     { nome: 'Faça igual', micro: 'O controle manda', ganho: 'Você sabe quem passa', telas: [
@@ -53,8 +53,8 @@ export const MODULO_MUX = {
       { tipo: 'toque', instr: 'Ponha imagem na tela sem mexer no controle.', circ: muxC(0, 0, 1), alvo: e => e.val.l === 1 && e.val.esc === 1, cenario: naTv, ok: 'O 1 escolhe a antena: era ela que faltava ligar.' },
     ] },
     { nome: 'Sem ajuda', micro: 'Hora do jogo', ganho: 'Você controla o MUX', telas: [
-      { tipo: 'toque', instr: 'Quero jogar! Ponha o videogame na tela.', circ: muxC(0, 1, 1), alvo: e => e.val.l === 1 && e.val.esc === 0 && e.val.e0 === 1, cenario: naTv, ok: 'Ligado e escolhido: precisa dos dois.' },
-      E('Videogame ligado, antena desligada, controle em 1. Tem imagem?', ['Sim', 'Não'], 1, 'Isso! O escolhido foi a antena, que está desligada.', 'Quem o 1 escolhe? Está ligado?', { emLinha: true, cenario: perguntaTv(1, 0, 1) }),
+      { tipo: 'toque', instr: 'Quero jogar! Ponha o videogame na tela.', circ: muxC(0, 1, 1), alvo: e => e.val.l === 1 && e.val.esc === 0 && e.val.e0 === 1, cenario: naTv, ok: 'Para aparecer, o aparelho precisa estar ligado e ser o escolhido.' },
+      E('O videogame está ligado, a antena está desligada e o controle está em 1. A TV tem imagem?', ['Sim', 'Não'], 1, 'Isso! O escolhido foi a antena, que está desligada.', 'Qual aparelho o 1 escolhe? Ele está ligado?', { emLinha: true, cenario: perguntaTv(1, 0, 1) }),
     ] },
     { nome: 'Desafio', micro: 'Mais aparelhos', ganho: 'Medalha do MUX', telas: [
       E('E se fossem 4 aparelhos: 0, 1, 2 e 3? Quantos bits no controle?', ['1 bit', '2 bits', '4 bits'], 1, 'Isso! 00, 01, 10 e 11: um código para cada um.', 'Com 1 bit só dá para escrever 0 e 1.', { cenario: () => ['tv', [1, 1, 0], 1, {}] }),
@@ -90,8 +90,8 @@ export const MODULO_DEC = {
       E('E num prédio com 3 bits, quantos andares?', ['3', '6', '8'], 2, 'Isso! De 000 a 111: 8 andares.', 'Cada bit a mais dobra: 2, 4...', { emLinha: true, cenario: ({ visto }) => ['elevador', [], null, { andares: visto ? 8 : 4, parado: true }] }),
     ] },
     { nome: 'Desafio', micro: 'Viagem completa', ganho: 'Medalha do decodificador', telas: [
-      { tipo: 'toque', instr: 'Está no 1. Alguém chamou no 3!', circ: decC(0, 1), alvo: e => so(e, 'l3'), cenario: noElevador, ok: 'Andar 3 = 11.' },
-      { tipo: 'toque', instr: 'Agora do 3 para o 2.', circ: decC(1, 1), alvo: e => so(e, 'l2'), cenario: noElevador, ok: 'Bastou mudar um bit: 11 virou 10.' },
+      { tipo: 'toque', instr: 'O elevador está no andar 1. Alguém chamou no andar 3!', circ: decC(0, 1), alvo: e => so(e, 'l3'), cenario: noElevador, ok: 'Andar 3 = 11.' },
+      { tipo: 'toque', instr: 'Agora desça do andar 3 para o andar 2.', circ: decC(1, 1), alvo: e => so(e, 'l2'), cenario: noElevador, ok: 'Bastou mudar um bit: 11 virou 10.' },
       { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'O DECODIFICADOR NA CPU', frase: 'Na CPU, o número é uma ordem. Acende <b>só o fio dela</b>: somar, guardar ou mostrar.', figura: decC(1, 0) },
     ] },
   ],
@@ -111,7 +111,7 @@ export const MODULO_SEG7 = {
     ] },
     { nome: 'Faça igual', micro: 'Copie o número', ganho: 'Você formou o 7 e o 4', telas: [
       Sg('Copie o 7 no micro-ondas.', 7, { letras: true, figura: 'seg-7' }),
-      Sg('Agora o 4.', 4, { letras: true, figura: 'seg-4' }),
+      Sg('Agora copie o 4.', 4, { letras: true, figura: 'seg-4' }),
       E('Qual número acende TODOS os risquinhos?', [['', 'seg-0'], ['', 'seg-8'], ['', 'seg-9']], 1, 'Isso! O 8 usa os 7.', 'Procure um risquinho apagado em cada um.'),
     ] },
     { nome: 'Varie', micro: 'Números com curva', ganho: 'Você formou o 2 e o 3', telas: [
@@ -150,19 +150,19 @@ export const MODULO_CODCOMP = {
     { nome: 'Varie', micro: 'Subir ou descer?', ganho: 'Você usou o comparador', telas: [
       { tipo: 'zoom', camadas: [
         { titulo: 'Subir ou descer?', cena: 'elevSobe', legenda: 'Ele compara: o andar pedido (3) é maior que o andar atual (0). Sobe!' },
-        { titulo: 'Chegou!', cena: 'elevPara', legenda: '3 e 3 são iguais: ele para.' },
+        { titulo: 'Chegou!', cena: 'elevPara', legenda: 'O andar pedido e o atual são 3: ele para.' },
       ] },
-      { tipo: 'toque', instr: 'Prédio de 2 andares. Faça a luz "sobe" acender.', circ: compC(0, 0), mao: 'a', alvo: e => e.val.g === 1, cenario: sobeDesce, ok: 'Pedido 1, está no 0: A é maior que B.' },
+      { tipo: 'toque', instr: 'Prédio de 2 andares. Faça a luz "sobe" acender.', circ: compC(0, 0), mao: 'a', alvo: e => e.val.g === 1, cenario: sobeDesce, ok: 'O pedido é 1 e ele está no 0: A é maior que B.' },
       { tipo: 'conceito', nome: 'COMPARADOR (diz quem é maior)', frase: 'Acende uma de três luzes: <nobr>A &gt; B</nobr> (sobe), <nobr>A = B</nobr> (para) ou <nobr>A &lt; B</nobr> (desce).', figura: 'cena-elevSobe' },
     ] },
     { nome: 'Sem ajuda', micro: 'As três luzes', ganho: 'Você comparou sem ajuda', telas: [
-      { tipo: 'toque', instr: 'Agora faça a luz "desce" acender.', circ: compC(0, 0), alvo: e => e.val.p === 1, cenario: sobeDesce, ok: 'Pedido 0, está no 1: A é menor que B.' },
+      { tipo: 'toque', instr: 'Agora faça a luz "desce" acender.', circ: compC(0, 0), alvo: e => e.val.p === 1, cenario: sobeDesce, ok: 'O pedido é 0 e ele está no 1: A é menor que B.' },
       E('Pediram o 5 e ele está no 5. O que acontece?', ['Sobe', 'Para', 'Desce'], 1, 'Isso! A = B: chegou.', 'Os números são iguais?', { emLinha: true, cenario: ({ visto }) => ['elevador', [], visto ? 1 : null, { painel: 'pedido', pedido: 5, andar: 5, andares: 8, parado: true }] }),
       { tipo: 'toque', instr: 'Faça ele parar no andar 1.', circ: compC(1, 0), alvo: e => e.val.q === 1 && e.val.a === 1, cenario: sobeDesce, ok: '1 e 1: iguais. Porta aberta!' },
     ] },
     { nome: 'Desafio', micro: 'Um prédio alto', ganho: 'Medalha do elevador', telas: [
       { tipo: 'calc', n: 4, modo: 'ula', op: 1, semOp: true, a: '0000', b: '0110', instr: 'Ele está no 6 (B). Peça um andar mais alto (A).', alvo: c => c.a > c.b, sol: { a: '1000' }, cenario: ({ e }) => ['elevador', [], 1, { painel: 'pedido', pedido: parseInt(e.ca.join(''), 2), andar: parseInt(e.cb.join(''), 2), andares: 16, parado: true }], ok: 'A > B: sobe!', erro: '' },
-      E('Pedido 1000, atual 0111. Qual bit mostra logo quem é maior?', ['O da esquerda', 'O da direita'], 0, 'Isso! A casa do 8 vale mais que 4 + 2 + 1.', 'Qual casa vale mais?', { figura: 'comp-1000-0111' }),
+      E('O andar pedido é 1000 e o atual é 0111. Qual bit mostra logo quem é maior?', ['O da esquerda', 'O da direita'], 0, 'Isso! A casa do 8 vale mais que 4 + 2 + 1.', 'Qual casa vale mais?', { figura: 'comp-1000-0111' }),
       { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'QUATRO PEÇAS QUE A CPU USA', frase: 'No módulo 15 elas vão <b>trabalhar juntas</b>.', figura: 'resumo8' },
     ] },
   ],

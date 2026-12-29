@@ -93,7 +93,7 @@ export const MODULO_CICLO = {
   fases: [
     { nome: 'Conheça', micro: 'Busca, entende, executa', ganho: 'Você viu os 3 passos', telas: [
       Z([['Passo 1: Bia busca a linha na lista.', 'ginPega', 'Só olhou. Ainda não fez nada.'], ['Depois, ela entende.', 'ginEntende', 'Já sabe o que fazer.'], ['Por fim, ela faz.', 'ginFaz', 'O 3 foi para o bilhete B.']]),
-      P('Dê 3 pulsos e veja os 3 passos da CPU.', ['LDA 3'], st => st.a === 3, 'Buscou, entendeu e executou!', 'Continue: são 3 pulsos.', { mao: true }),
+      P('Dê 3 pulsos e veja os 3 passos da CPU.', ['LDA 3'], st => st.a === 3, 'Buscou, entendeu e executou!', 'Continue dando pulsos: são 3.', { mao: true }),
       C('BUSCA, DECODIFICA, EXECUTA', '<b>Busca</b> é pegar. <b>Decodifica</b> é entender. <b>Executa</b> é fazer.', 'cpu-busca'),
     ] },
     { nome: 'Faça igual', micro: 'Qual passo é este?', ganho: 'Você reconheceu os passos', telas: [

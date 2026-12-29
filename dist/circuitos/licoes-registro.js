@@ -26,7 +26,7 @@ export const MODULO_FFD = {
         { titulo: 'Clique! A foto guardou o cachorro acordado.', cena: 'fotoClique', legenda: 'Ela guarda o que estava na frente bem na hora do clique.' },
         { titulo: 'O cachorro dormiu. E a foto?', cena: 'fotoMudou', legenda: 'Continua igual. A foto não muda sozinha.' },
       ] },
-      FF(r => (r.d[0] ? 'Agora tire a foto.' : 'Acorde o cachorro.'), r => r.q === '1', ['d0', 'p'], 'Clique dado, 1 guardado.', { soCena: true, cenario: naFoto, ondeClicar: 'no cachorro e no botão da foto', mao: r => (r.d[0] ? 'p' : 'd0') }),
+      FF(r => (r.d[0] ? 'Agora tire a foto.' : 'Acorde o cachorro.'), r => r.q === '1', ['d0', 'p'], 'A foto foi tirada e o 1 ficou guardado.', { soCena: true, cenario: naFoto, ondeClicar: 'no cachorro e no botão da foto', mao: r => (r.d[0] ? 'p' : 'd0') }),
       { tipo: 'conceito', nome: 'FLIP-FLOP D (a câmera de um bit)', frase: 'No <b>pulso</b>, ele guarda o <b>dado</b>. Até o próximo pulso, não muda.', figura: 'r1-1-1' },
     ] },
     { nome: 'Faça igual', micro: 'Sem clique, sem mudança', ganho: 'Você viu o flip-flop segurar', telas: [
@@ -37,7 +37,7 @@ export const MODULO_FFD = {
     { nome: 'Varie', micro: 'O que saiu na foto?', ganho: 'Você previu a foto', telas: [
       E('O cachorro está acordado. Vou clicar. O que sai na foto?', ['Ele acordado', 'Ele dormindo'], 0, 'Isso! A foto copia o momento do clique.', 'Olhe para o cachorro agora.', { emLinha: true, cenario: cena('foto', [1, 1], {}, { bate: true }) }),
       E('A foto mostra 1. O cachorro dorme e ninguém clica. A foto mostra...', ['0', '1'], 1, 'Isso! Sem clique, nada muda.', 'Alguém clicou?', { emLinha: true, cenario: cena('foto', [0, 1]) }),
-      FF('Deixe a foto em 0.', r => r.q === '0' && r.ultimo === 'p', ['d0', 'p'], 'Cachorro dormindo e um clique.', { inicio: { d: '1', q: '1' }, cenario: naFoto }),
+      FF('Deixe a foto em 0.', r => r.q === '0' && r.ultimo === 'p', ['d0', 'p'], 'O cachorro dormiu e você tirou a foto.', { inicio: { d: '1', q: '1' }, cenario: naFoto }),
     ] },
     { nome: 'Sem ajuda', micro: 'Três fotos', ganho: 'Você controlou cada pulso', telas: [
       FF('Tire 3 fotos: acordado, dormindo, acordado.', r => r.hist.slice(-3).join('') === '101', ['d0', 'p', 'd0', 'p', 'd0', 'p'], '1, 0, 1: um pulso para cada.', { cenario: naFoto }),
@@ -101,10 +101,10 @@ export const MODULO_DESLOCA = {
     ] },
     { nome: 'Varie', micro: 'Duas luzes juntas', ganho: 'Você montou 1100', telas: [
       Lt('Faça duas luzes seguidas: 1100.', r => r.q === '1100', ['e', 'p', 'p'], 'Entrou um 1 em cada pulso.'),
-      acende(4, 6, 'Vai entrar 0. Ande com as luzes, como no pulso.', 'Isso! As duas andaram juntas.', 'Ande com cada luz uma casa para a direita.', { acesas: 12, pesos: false, soma: false, cenario: ({ visto }) => ['letreiro', [], 1, visto ? { q: '0110', ent: 0 } : { q: '1100', ent: 0 }] }),
+      acende(4, 6, 'Vai entrar 0. Mostre as luzes depois do pulso.', 'Isso! As duas andaram juntas.', 'Ande com cada luz uma casa para a direita.', { acesas: 12, pesos: false, soma: false, cenario: ({ visto }) => ['letreiro', [], 1, visto ? { q: '0110', ent: 0 } : { q: '1100', ent: 0 }] }),
     ] },
     { nome: 'Sem ajuda', micro: 'Uma sim, uma não', ganho: 'Você montou 1010', telas: [
-      Lt('Faça uma sim, uma não: 1010.', r => r.q === '1010', ['e', 'p', 'e', 'p', 'e', 'p'], 'Entrou 1, depois 0, depois 1.'),
+      Lt('Faça uma luz acesa e outra apagada, até formar 1010.', r => r.q === '1010', ['e', 'p', 'e', 'p', 'e', 'p'], 'Entrou 1, depois 0, depois 1.'),
       E('Quantos pulsos a luz leva da casa 1 até a casa 4?', ['4', '3', '1'], 1, 'Isso! Um passo por pulso: 2, 3, 4.', 'Conte os passos, não as casas.', { emLinha: true, cenario: aberta('letreiro', [], { q: '1000', ent: 0 }) }),
     ] },
     { nome: 'Desafio', micro: 'A luz que corre', ganho: 'Medalha das luzes que andam', telas: [
@@ -123,12 +123,12 @@ export const MODULO_CARGA = {
         { titulo: 'Salvar por cima? NÃO.', cena: 'salvarNao', legenda: 'Veio o pulso e nada entrou. As 9 moedas salvas continuam lá.' },
         { titulo: 'Salvar por cima? SIM.', cena: 'salvarSim', legenda: 'Agora o pulso funcionou: ficaram salvas 6 moedas.' },
       ] },
-      Cd(r => (r.load ? 'Agora confirme.' : 'Quero salvar 6 moedas. Mude para SIM.'), r => r.q === '0110', ['l', 'p'], 'SIM e um pulso: o 6 ficou salvo.', { soCena: true, ondeClicar: 'em SALVAR e em CONFIRMAR', inicio: { d: '0110' }, mao: r => (r.load ? 'p' : 'l') }),
+      Cd(r => (r.load ? 'Agora confirme.' : 'Quero salvar 6 moedas. Mude para SIM.'), r => r.q === '0110', ['l', 'p'], 'Com SIM e um pulso, o 6 ficou salvo.', { soCena: true, ondeClicar: 'em SALVAR e em CONFIRMAR', inicio: { d: '0110' }, mao: r => (r.load ? 'p' : 'l') }),
       { tipo: 'conceito', nome: 'CARGA (deixa o número entrar)', frase: '<b>SALVAR</b> em SIM é carga <b>1</b>: o pulso guarda. Em NÃO é carga <b>0</b>: nada muda.', figura: 'cena-salvarNao' },
     ] },
     { nome: 'Faça igual', micro: 'Sem salvar', ganho: 'Você viu a carga bloquear', telas: [
       Cd('A carga está em 0. Mude um bit e dê um pulso.', r => r.ultimo === 'p' && r.load === 0 && r.q === '0110' && r.d !== '0110', ['d0', 'p'], 'Sem a carga, o 6 continua salvo.', { inicio: { d: '0110', q: '0110' } }),
-      E('Tem 6 salvo e SALVAR está em NÃO. Depois do pulso, fica...', ['14', '0', '6'], 2, 'Isso! Com a carga em 0, nada entra.', 'SALVAR está em SIM ou em NÃO?', { emLinha: true, cenario: cena('salvar', [], { d: '1110', q: '0110', carga: 0 }, { bate: true }) }),
+      E('O 6 está salvo e SALVAR está em NÃO. Depois do pulso, fica...', ['14', '0', '6'], 2, 'Isso! Com a carga em 0, nada entra.', 'SALVAR está em SIM ou em NÃO?', { emLinha: true, cenario: cena('salvar', [], { d: '1110', q: '0110', carga: 0 }, { bate: true }) }),
     ] },
     { nome: 'Varie', micro: 'Carregar o 9', ganho: 'Você carregou o 9', telas: [
       Cd('Carregue o 9.', r => r.n === 9, [...escreve('1001'), 'l', 'p'], '8 + 1 = 9, com a carga em 1.'),
@@ -136,7 +136,7 @@ export const MODULO_CARGA = {
     ] },
     { nome: 'Sem ajuda', micro: 'Guardar e proteger', ganho: 'Você protegeu o número', telas: [
       Cd('Carregue o 12. Depois volte a carga para 0.', r => r.n === 12 && r.load === 0, [...escreve('1100'), 'l', 'p', 'l'], 'O 12 está protegido.'),
-      E('O que precisa para um número novo entrar?', ['Só o pulso', 'Carga em 1 e um pulso', 'Só a carga em 1'], 1, 'Isso! Permissão e momento.', 'Mudar para SIM já salva, sem confirmar?', { cenario: aberta('salvar', [], { d: '0011', q: '1100', carga: 0 }) }),
+      E('O que precisa para um número novo entrar?', ['Só o pulso', 'Carga em 1 e um pulso', 'Só a carga em 1'], 1, 'Isso! A carga dá a permissão e o pulso marca o momento.', 'Mudar para SIM já salva, sem confirmar?', { cenario: aberta('salvar', [], { d: '0011', q: '1100', carga: 0 }) }),
     ] },
     { nome: 'Desafio', micro: 'A ordem da CPU', ganho: 'Medalha da carga', telas: [
       Cd('A CPU deu uma ordem: "carregue o 5".', r => r.n === 5, [...escreve('0101'), 'l', 'p'], 'Ordem cumprida: 5 guardado.'),
