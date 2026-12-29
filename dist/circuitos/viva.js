@@ -81,14 +81,14 @@ export function dicaViva(t, st) {
 const tx = (x, y, t, tam, cor = COR.texto, anc = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anc}" style="font:900 ${tam}px var(--ui);fill:${cor}">${t}</text>`;
 const chip = (x, y, v, tam = 44, nova = false) => `<g transform="translate(${x},${y})"><g${nova ? ' class="vchega"' : ''}><rect x="${-tam / 2}" y="${-tam / 2}" width="${tam}" height="${tam}" rx="${tam / 4}" fill="${v === null ? '#fff' : v ? COR.um : COR.zero}" ${v === null ? 'stroke="#148a32" stroke-width="3" stroke-dasharray="6 5"' : ''}/>${tx(0, tam * 0.2, v === null ? '?' : v, tam * 0.58, v === null ? '#148a32' : '#fff')}</g></g>`;
 
-const GENTE = [
+export const GENTE = [
   { nome: 'Ana', pele: '#f6c9a0', cabelo: '#6b3a1e', camisa: '#e2467f', calca: '#3b4a78', tipo: 'longo' },
   { nome: 'Bia', pele: '#a9714b', cabelo: '#2a1a14', camisa: '#1fa463', calca: '#5a4a8a', tipo: 'coque' },
   { nome: 'Caio', pele: '#eebd93', cabelo: '#d08a2e', camisa: '#0097a7', calca: '#3f4c5a', tipo: 'curto' },
 ];
 // pessoa de pé, com os pés em (0,0). voto: 1 levanta a plaquinha, 0 deixa embaixo, null sem plaquinha
 // mexe: a plaquinha entra em cena agora; guarda: a plaquinha da linha anterior, que sai de cena
-function pessoa(p, voto, { mexe = voto === 1, guarda = null } = {}) {
+export function pessoa(p, voto, { mexe = voto === 1, guarda = null } = {}) {
   const cab = {
     longo: ['<path d="M-35,-166 q0,-38 35,-38 q35,0 35,38 v44 q-8,10 -16,2 h-38 q-8,8 -16,-2z" />', '<path d="M-31,-166 q2,-32 31,-32 q29,0 31,32 q-18,-2 -28,-16 q-10,14 -34,16z"/>'],
     coque: ['<circle cx="0" cy="-208" r="16"/><path d="M-34,-160 q-4,-44 34,-44 q38,0 34,44z"/>', '<path d="M-31,-166 q0,-32 31,-32 q31,0 31,32 q-31,-18 -62,0z"/>'],
