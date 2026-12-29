@@ -246,10 +246,19 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .vl .bmini,.vcab span{width:clamp(44px,2.9vw,56px)}.vtab{box-sizing:border-box}.vl .bmini{height:clamp(32px,4.4vh,46px);font-size:clamp(18px,1.4vw,26px);border-radius:10px}.vl .bmini.vaz{background:#f3f7fb;border:2px dashed #b9cbdc;color:#148a32}
 .vcab span{font:800 clamp(12px,.8vw,16px) var(--ui);color:#2f80ed;text-align:center;white-space:nowrap}.vcab .vsai{color:#148a32}.vsai{margin-left:18px;width:clamp(48px,3.8vw,72px)!important;display:flex;justify-content:center}.vl i{width:22px;font:900 20px var(--ui);color:#d97a00;text-align:center}
 .vl .bmini.vez{border:3px solid #ff8a00;background:#ffe08a;color:#7a4a00;animation:vvez 1s ease-in-out infinite}@keyframes vvez{50%{box-shadow:0 0 0 6px #ffcc1388}}
-/* setas da ordem de montar a tabela: da esquerda para a direita, de cima para baixo */
-.vtab.rumo{position:relative;padding-left:46px}.vtab.rumo:has(.vdir){padding-top:32px}.vrumo{position:absolute;background:#e2467f;border-radius:3px}.vrumo::after{content:"";position:absolute;border:9px solid transparent}
-.vrumo.vdir{left:46px;right:26px;top:15px;height:5px}.vrumo.vdir::after{left:100%;top:-6.5px;margin-left:-3px;border-left:14px solid #e2467f}
+/* setas da ordem de montar a tabela: entradas por coluna, da direita para a esquerda; saída de cima para baixo */
+.vtab.rumo{position:relative;padding-left:46px}.vtab.rumo{padding-top:32px}.vrumo{position:absolute;background:#e2467f;border-radius:3px}.vrumo::after{content:"";position:absolute;border:9px solid transparent}
+.vrumo.vesq{left:66px;right:120px;top:15px;height:5px}.vrumo.vesq::after{right:100%;top:-6.5px;margin-right:-3px;border-right:14px solid #e2467f}
 .vrumo.vbaixo{left:21px;top:48px;bottom:26px;width:5px}.vrumo.vbaixo::after{top:100%;left:-6.5px;margin-top:-3px;border-top:14px solid #e2467f}
+/* setinhas que andam: a de cima marca a coluna da vez, a do lado marca a linha da vez */
+.vl.aponta,.vcab .aponta,.vbt{position:relative}.vl.aponta::before,.vcab .aponta::before{content:"";position:absolute;width:26px;height:26px;background:#e2467f;z-index:1}
+.vl.aponta::before{left:-32px;top:50%;margin-top:-13px;clip-path:polygon(0 0,100% 50%,0 100%);animation:vpdir .7s ease-in-out infinite alternate}@keyframes vpdir{to{translate:7px 0}}
+.vcab .aponta::before{top:-26px;left:50%;margin-left:-13px;clip-path:polygon(0 0,100% 0,50% 100%);animation:vpbaixo .7s ease-in-out infinite alternate}@keyframes vpbaixo{to{translate:0 6px}}
+.kaponta{fill:#e2467f;stroke:#fff;stroke-width:3;pointer-events:none}.kaponta.dir{animation:vpdir .7s ease-in-out infinite alternate}.kaponta.baixo{animation:vpbaixo .7s ease-in-out infinite alternate}
+/* seta-guia nos botões: visita um de cada vez */
+.vbt .vguia{position:absolute;inset:0;overflow:hidden;pointer-events:none}.vguia svg{position:absolute;right:2px;bottom:0;width:38px;height:44px;opacity:0;animation:vguia2 2.4s calc(var(--k)*1.2s) infinite}.vguia.de3 svg{animation:vguia3 3.6s calc(var(--k)*1.2s) infinite}
+@media (min-width:1000px){.vguia svg{width:48px;height:56px}}
+@keyframes vguia2{0%{opacity:0;translate:8px 10px}8%,42%{opacity:1}25%{translate:0 0}50%,100%{opacity:0;translate:8px 10px}}@keyframes vguia3{0%{opacity:0;translate:8px 10px}5%,28%{opacity:1}16%{translate:0 0}33%,100%{opacity:0;translate:8px 10px}}
 .vops{display:flex;gap:18px}.vbt{display:flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:18px;background:#fff;border:3px solid #cfe0ee;box-shadow:0 6px 0 #cfe0ee;font:800 clamp(18px,1.4vw,26px) var(--ui);color:#103765;cursor:pointer}.vbt:disabled{opacity:.45;cursor:default}
 .vcena .mao-fantasma{pointer-events:none}
 .vconta{font-weight:900;color:#0097a7}
@@ -361,8 +370,8 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .pnlamp{outline:none}.pnlamp.clicavel{cursor:pointer}.pnlamp.clicavel:hover>rect{stroke:#ffb020}.pnlamp:focus-visible>rect{stroke:#0097a7;stroke-width:5}
 .mpacote{width:min(92vw,1100px);height:auto}.figgrupo.clicavel,.pkcol.clicavel{cursor:pointer}.figgrupo.clicavel:hover>rect:first-child,.pkcol.clicavel:hover>rect:first-child{stroke:#ffb020}.mpacote .mao-fantasma{pointer-events:none}
 /* aviso do cinto (NAND) */
-.cintopisca{animation:vpisca .8s steps(2) infinite}.cintopuxa{stroke-dasharray:100;animation:cintopuxa .5s ease-out}.cintochega{animation:cintochega .75s}@keyframes cintochega{0%,60%{opacity:0}100%{opacity:1}}@keyframes cintopuxa{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.cintopisca,.cintopuxa,.cintochega{animation:none}}
+.cintopisca{animation:vpisca .8s steps(2) infinite}.cintopuxa{stroke-dasharray:100;animation:cintopuxa .5s ease-out}@keyframes cintopuxa{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.cintopisca,.cintopuxa{animation:none}}
 /* Z = fora do fio (Tri-state) */
 .bmini.bZ{background:#7b8896}
 .sinalanda{animation:sinalanda 1.4s ease-in-out infinite}@keyframes sinalanda{50%{opacity:.45}}
@@ -372,6 +381,7 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 
 /* NAND e NOR: o N e a bolinha que invertem a saída */
 .ninv{color:#e02020;fill:#e02020}.ninv.claro{color:#ff9a9a;fill:#ff9a9a}[data-tema=noturno] .ninv:not(.claro){color:#ff7070;fill:#ff7070}
+.xexc{color:#5f8f00;fill:#5f8f00}.xexc.claro{color:#d8f78a;fill:#d8f78a}[data-tema=noturno] .xexc:not(.claro){color:#b6f03c;fill:#b6f03c}[data-tema=noturno] .curva-x{stroke:#b6f03c}
 
 /* pensar com a porta (pensar.js): slider guiado no rodapé e a bolinha que esconde, volta e inverte */
 .psguia{flex:1 1 0;min-width:0;display:flex;gap:clamp(8px,1vw,18px);align-items:center}
@@ -397,6 +407,38 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 /* o que acabou de chegar aparece com um pulo: 0 ou 1 na tabela, na entrada, na saída e a plaquinha de cada amigo */
 .vchega{transform-box:fill-box;transform-origin:center;animation:vchega .5s ease-out}@keyframes vchega{0%{scale:.3;opacity:0}60%{scale:1.22;opacity:1}100%{scale:1}}
 .vbaixa{animation:vbaixa .6s ease-out}@keyframes vbaixa{0%{translate:0 70px;opacity:0}55%{translate:0 -16px;opacity:1}78%{translate:0 5px}100%{translate:0 0}}
-.vguarda{animation:vguarda .35s ease-in forwards}@keyframes vguarda{to{translate:0 60px;opacity:0}}
+/* contorno do grupo: as casas iguais da coluna, preenchidas com um clique só */
+.vl .bmini{position:relative}.vgrupo{position:absolute;left:-7px;right:-7px;top:-6px;height:calc(var(--q)*46px + (var(--q) - 1)*17px + 12px);box-sizing:border-box;border:3px solid #f3b3c9;border-radius:15px;pointer-events:none;z-index:1}.vl .vaz>.vgrupo{left:-9px;right:-9px;top:-8px}
+.vgrupo.vez{border:4px solid #e2467f}.vl .bmini.entra{animation:vpop .4s ease-out}
+.vl.vpe{padding-block:0}.vl.vpe span{width:62px;font:800 15px/18px var(--ui);color:#c22763;text-align:center;white-space:nowrap}
 .vespera{opacity:.55}
-@media (prefers-reduced-motion:reduce){.vchega,.vbaixa{animation:none}.vguarda{display:none}}
+@media (prefers-reduced-motion:reduce){.vl.aponta::before,.vcab .aponta::before,.kaponta{animation:none}.vguia svg,.vguia.de3 svg{animation:none;opacity:1}.vchega,.vbaixa{animation:none}}
+/* ---------- figurinha da regra: aparece grande na cena, cola no quadro e espera o clique ---------- */
+.mviva,.pviva .mcirc{overflow:visible}
+.vadesivo{cursor:pointer;outline:none}.vadesivo .vadgira{transform:rotate(-2deg);transition:transform .15s}.vadesivo:hover .vadgira,.vadesivo:focus-visible .vadgira{transform:rotate(0) scale(1.05)}
+.vadesivo.nova{animation:vcola 1.7s cubic-bezier(.3,.8,.4,1) both}
+@keyframes vcola{0%{transform:translate(var(--dx),var(--dy)) scale(.1) rotate(-40deg);opacity:0}22%{transform:translate(var(--dx),var(--dy)) scale(calc(var(--g)*1.08)) rotate(6deg);opacity:1}30%,62%{transform:translate(var(--dx),var(--dy)) scale(var(--g)) rotate(4deg)}84%{transform:scale(1.28) rotate(-3deg)}91%{transform:scale(.9)}100%{transform:none}}
+.vadanel{animation:vadanel 1s 1.7s ease-in-out infinite alternate both}@keyframes vadanel{from{opacity:0}}.vadmao{pointer-events:none}.vadmao>g{animation:vadmao .8s 1.7s ease-in-out infinite alternate both}@keyframes vadmao{from{transform:translate(12px,14px);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
+.pjogo:not([inert]) .pviva.antes :is(.vtab,.vops){opacity:.4}.pviva.antes .vcena{z-index:3}
+.pviva.antes :is(.vrumo,.vl.aponta,.vcab .aponta,.bmini.vez)::before,.pviva.antes .bmini.vez{animation:none}
+/* a regra aberta: popup menor, com o exercício esmaecido (sem desfoque) atrás */
+.vpop{position:fixed;inset:0;z-index:60;background:#10223f80;animation:vpveu .3s ease-out both}@keyframes vpveu{from{background:#10223f00}}.vpop.sai{animation:vpveu .28s ease-in reverse both}
+.vpfolha{position:absolute;box-sizing:border-box;container-type:size;background:#f3ebff;border:5px solid #fff;border-radius:30px;box-shadow:0 14px 50px #0b1a3380;animation:vpabre .42s cubic-bezier(.2,.8,.3,1) both;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(170px,29%);grid-template-areas:"cab cab" "cena painel" "fala fala";gap:clamp(6px,1.2vh,14px) clamp(10px,1.4vw,28px);padding:clamp(8px,1.5vh,18px) clamp(12px,1.4vw,28px)}
+@keyframes vpabre{from{transform:translate(var(--x),var(--y)) scale(var(--sx),var(--sy))}}.vpop.sai .vpfolha{animation:vpfecha .28s ease-in both}@keyframes vpfecha{to{transform:translate(var(--x),var(--y)) scale(var(--sx),var(--sy));opacity:.3}}
+.vpfolha header{grid-area:cab;display:flex;align-items:center;gap:clamp(10px,1.4vw,26px)}.vptag{font:900 clamp(15px,1.3vw,24px) var(--ui);color:#fff;background:#8b4fd8;border-radius:99px;padding:.35em 1em}
+.vpfolha h2{flex:1;margin:0;font:900 clamp(20px,min(3.5cqw,6.4cqh),44px)/1.15 var(--ui);color:#5b2ea6;text-wrap:balance}.vpconta svg{height:1.5em;vertical-align:-.42em;background:#fff;border-radius:.35em}
+.vpx{position:relative;flex:none;width:clamp(48px,12cqh,78px);aspect-ratio:1;border:4px solid #fff;border-radius:50%;background:#e23b3b;box-shadow:0 5px 0 #a62424;cursor:pointer;padding:0;opacity:0;pointer-events:none;visibility:hidden}.vpx>svg{width:100%;height:100%;display:block}.vpx:hover{filter:brightness(1.1)}.vpx:focus-visible{outline:5px solid #ffcc13;outline-offset:2px}
+.vpop.pronta .vpx{opacity:1;pointer-events:auto;visibility:visible;animation:vpop .35s ease-out}.vpxmao{position:absolute;left:14%;top:40%;width:72%;pointer-events:none}.vpxmao svg{display:block;width:100%;animation:vpxmao .8s ease-in-out infinite alternate}@keyframes vpxmao{from{transform:translate(9px,11px)}}
+.vpcena{grid-area:cena;min-width:0;min-height:0;display:grid;place-items:center}.vpcena>svg{width:100%;height:100%;min-width:0;max-width:none;max-height:none;box-shadow:none;filter:none}
+.vppainel{grid-area:painel;min-width:0;min-height:0;background:#fff;border:4px solid #d9c8f3;border-radius:24px;padding:6px;box-sizing:border-box}.vppecas{width:100%;height:100%;display:block}
+.vpfolha footer{grid-area:fala;display:flex;align-items:center;gap:16px;min-height:clamp(46px,14cqh,92px)}.vpfala{flex:1;margin:0;font:800 clamp(19px,min(3.3cqw,6cqh),42px)/1.2 var(--ui);color:#103765;text-align:center;text-wrap:balance;animation:vpfala .35s ease-out}@keyframes vpfala{from{opacity:0;transform:translateY(14px)}}.vpfala.fim{color:#148a32}
+.vpdenovo{flex:none;font:900 clamp(14px,1.1vw,19px) var(--ui);color:#5b2ea6;background:#fff;border:3px solid #8b4fd8;border-radius:16px;box-shadow:0 5px 0 #d9c8f3;padding:.8em 1.1em;cursor:pointer;visibility:hidden}.vpop.pronta .vpdenovo{visibility:visible}
+.vpsobe{animation:vpsobe .55s cubic-bezier(.3,1.5,.5,1)}@keyframes vpsobe{from{transform:translateY(90px) scale(.6);opacity:0}}
+.vpganha{transform-box:fill-box;transform-origin:center;animation:vpganha .8s cubic-bezier(.3,1.5,.5,1)}@keyframes vpganha{from{transform:scale(.1) rotate(-30deg)}60%{transform:scale(1.35) rotate(6deg)}}
+.vpraios{animation:vpraios 9s linear infinite}@keyframes vpraios{to{transform:rotate(360deg)}}
+@media (max-aspect-ratio:1/1){.vpfolha{grid-template:auto auto minmax(60px,auto) minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"cab" "cena" "fala" "painel";padding:10px}.vptag{display:none}.vpfolha h2{font-size:19px}.vpx{margin-left:auto}.vpcena>svg{height:auto}.vpfolha footer{gap:8px}.vppainel{align-self:start;height:min(100%,46vw)}.vpdenovo{font-size:13px;padding:.7em .8em}.vpfala{font-size:17px}.vpcena>svg{max-height:198px}.vpfolha.circ{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"cab" "cena" "fala"}.circ .vppainel{display:none}.circ .vpcena>svg{height:100%;max-height:none}}
+@media (prefers-reduced-motion:reduce){.vadesivo.nova,.vadanel,.vadmao>g,.vpop,.vpop.sai,.vpfolha,.vpop.sai .vpfolha,.vpx,.vpop.pronta .vpx,.vpxmao svg,.vpfala,.vpsobe,.vpganha,.vpraios{animation:none}}
+/* preenchendo as saídas: o tracejado gira e brilha em volta da regra. --t acerta o ponto da volta, para não recomeçar a cada resposta */
+.vadgiro{pointer-events:none;animation:vadbrilha 1.2s var(--t,0s) ease-in-out infinite alternate}.vadgiro .fundo{stroke:#fff3c4;stroke-width:9}.vadgiro .risco{stroke:#ffb300;stroke-width:8;stroke-dasharray:10 6;stroke-linecap:butt;animation:vadgiro .8s var(--t,0s) linear infinite}
+@keyframes vadgiro{to{stroke-dashoffset:-16}}@keyframes vadbrilha{from{filter:drop-shadow(0 0 1px #ffcc13)}to{filter:drop-shadow(0 0 9px #ffcc13) brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){.vadgiro,.vadgiro .risco{animation:none}}

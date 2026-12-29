@@ -48,6 +48,7 @@ html[data-tema=noturno]{color-scheme:dark;
 [data-tema=noturno] .pcolbt .pcvai{color:#ff9d2e}[data-tema=noturno] .pcolbt i.bd{background:#3a5a8c}
 [data-tema=noturno] :is(.vl.agora,.tdpeca.agora){background:#453a17;border-color:#ffcc13}
 [data-tema=noturno] .vl .bmini.vaz,[data-tema=noturno] .tdpeca b{background:#13203a;border-color:#4a6489;color:#4cc870}
+[data-tema=noturno] .vl.vpe span{color:#ff8fb8}[data-tema=noturno] .vgrupo:not(.vez){border-color:#8c4763}
 [data-tema=noturno] :is(.vl .bmini.vez){background:#6b5410;border-color:#ffcc13;color:#ffe9a8}
 [data-tema=noturno] .tdpeca.pronta b{background:#33265a;color:#cdb2f7}
 [data-tema=noturno] .vcab span{color:#7db4ff}[data-tema=noturno] :is(.vcab .vsai,.qm strong,.qm.fica>b){color:#4cc870}[data-tema=noturno] .vl i{color:#ff9d2e}
@@ -65,3 +66,5 @@ html[data-tema=noturno]{color-scheme:dark;
 [data-tema=noturno] .pspt{background:#131f33;border-color:#4a6489}[data-tema=noturno] .foi .pspt{background:#2cc0cf;border-color:#2cc0cf}[data-tema=noturno] .aqui .pspt{background:#ffc83d;border-color:#2cc0cf}
 [data-tema=noturno] .psvez:disabled{background:#22344f;color:#6f89a8}
 [data-tema=noturno] .pop.psacao{background:#0097a7;border-color:#0097a7;color:#fff}
+/* figurinha da regra aberta */
+[data-tema=noturno] .vpfolha{background:#1a1730;border-color:#6a56a6}[data-tema=noturno] .vpfolha h2{color:#d9c5fb}[data-tema=noturno] .vpfala{color:var(--txt)}[data-tema=noturno] .vpfala.fim{color:#5fdc84}[data-tema=noturno] .vppainel{background:#e9e3f6;border-color:#4a3d78}[data-tema=noturno] .vpdenovo{background:#241d3d;color:#d9c5fb;box-shadow:0 5px 0 #0c0a18}
