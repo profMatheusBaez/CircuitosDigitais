@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { MODULO_BUFFER } from '../dist/circuitos/licoes-buffer.js';
 import { MODULO_TRI } from '../dist/circuitos/licoes-tri.js';
 import { MODULO_C2E } from '../dist/circuitos/licoes-tabela.js';
-import { novaViva, mexerViva, venceuViva, dicaViva } from '../dist/circuitos/viva.js';
+import { novaViva, mexerViva, venceuViva, responderViva, certaViva, avancarViva, dicaViva } from '../dist/circuitos/viva.js';
 
 const telas = u => u.fases.flatMap(f => f.telas);
 
@@ -31,7 +31,7 @@ test('os fios pedidos usam peças que existem e ainda não estão ligados', () =
 test('as cenas do rádio chegam ao fim', () => {
   for (const t of telas(MODULO_TRI).filter(x => x.tipo === 'viva')) {
     const st = novaViva(t); let k = 0;
-    while (!venceuViva(t, st)) { assert.ok(k++ < 30); mexerViva(t, st, dicaViva(t, st)); }
+    while (!venceuViva(t, st)) { assert.ok(k++ < 30); if (t.modo === 'mexer') mexerViva(t, st, dicaViva(t, st)); else { responderViva(t, st, certaViva(t, st)); if (st.cheia || st.mostra) avancarViva(t, st); } }
   }
 });
 

@@ -8,7 +8,7 @@ const circ = (porta, a, b, ra, rb, rl, luz = true) => ({ nos: [A(a, ra), B(b, rb
 const N1 = (v = 1) => ({ id: 'a', tipo: 'chave', x: 150, y: 190, v, rotulo: 'A' });
 
 // o aviso do cinto: 1 = com cinto; o aviso só apaga com os dois
-const cinto = extra => ({ tipo: 'viva', cena: 'cinto', n: 2, f: e => 1 - (e[0] & e[1]), rot: ['Ana', 'Caio', 'aviso'], regra: 'falta cinto?', ondeClicar: 'nos cintos', unidade: 'situações', ...extra });
+const cinto = extra => ({ tipo: 'viva', cena: 'cinto', n: 2, f: e => 1 - (e[0] & e[1]), rot: ['Ana', 'Caio', 'aviso'], regra: 'falta cinto?', ondeClicar: 'nos cintos', voto: ['Sem cinto', 'Com cinto'], resp: ['Apaga', 'Acende'], ...extra });
 const andNot = (a, b) => ({ nos: [A(a, 'Ana'), B(b, 'Caio'), G('and', 'g', 370), { id: 'n', tipo: 'not', x: 545, y: 190 }, L('aviso')], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'n'], ['n', 'l']] });
 
 // a porta original e depois a invertida, uma por tela, com as MESMAS chaves: só a saída fica diferente
@@ -20,7 +20,7 @@ export const MODULO_NAND = {
   fases: [
     { nome: 'Conheça', micro: 'NAND: o contrário da AND', ganho: 'Você conheceu a porta NAND', telas: [
       cinto({ modo: 'mexer', instr: 'Pim, pim! O carro está avisando. Apague o aviso.', alvo: (e, s) => s === 0, mao: true, ok: 'Isso! Com os DOIS de cinto, o aviso apaga.' }),
-      cinto({ modo: 'descobrir', instr: 'Monte as 4 situações em ordem. Quando o aviso acende?', mao: true, ok: 'Só UMA situação apaga o aviso: os dois com cinto.' }),
+      cinto({ modo: 'linha', instr: e => `${['Ana e Caio estão sem cinto', 'Só o Caio está com cinto', 'Só a Ana está com cinto', 'Ana e Caio estão com cinto'][e[0] * 2 + e[1]]}. O aviso acende?`, porque: () => 'O aviso só apaga com os DOIS de cinto.', ok: 'Só UMA situação apaga o aviso: os dois com cinto.' }),
       { tipo: 'escolha', instr: 'Só o Caio esqueceu o cinto. E o aviso?', figura: 'cinto-10', ops: [['Acende', 'txt'], ['Apaga', 'txt']], certa: 0,
         ok: 'Isso! Basta faltar UM cinto para acender.', erro: 'Falta o cinto do Caio. O aviso só apaga com os DOIS.' },
       { tipo: 'zoom', camadas: [
