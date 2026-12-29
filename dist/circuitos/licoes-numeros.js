@@ -82,7 +82,7 @@ export const MODULO_HEX = {
       H(8, 0x3C, 'Mostre o 3C: o 3 no grupo da esquerda, o C no da direita.'),
       H(8, 0xA5, 'Mostre o A5.'),
       H(8, 0xFF, 'Mostre o FF.', { ok: 'Isso! FF é o byte com tudo aceso: o maior que existe.' }),
-      H(8, 0xF0, 'Acenda as 4 da esquerda. Que apelido aparece?', { ok: 'Isso! Esquerda F, direita 0: F0.', erro: 'As 4 da esquerda acesas e as 4 da direita apagadas.' }),
+      H(8, 0xF0, 'Acenda o grupo da esquerda. Que apelido aparece?', { ok: 'Isso! Esquerda F, direita 0: F0.', erro: 'Grupo da esquerda todo aceso e grupo da direita apagado.' }),
     ] },
     { nome: 'Grupos de 3', micro: 'O octal', ganho: 'Você conheceu o octal', telas: [
       { tipo: 'conceito', nome: 'OCTAL (apelido com grupos de 3 bits)', frase: 'Com grupos de <b>3</b> lâmpadas (valores 4, 2, 1) cada apelido vai de <b>0 até 7</b>. Esse é o octal.', figura: 'g3-110ps' },
@@ -95,7 +95,7 @@ export const MODULO_HEX = {
       { tipo: 'historia', cena: 'cores', texto: 'No Canva e nos jogos, as cores são escritas em hexadecimal.', destaque: 'FF0000 é vermelho no máximo, sem verde e sem azul!' },
       { tipo: 'painel', instr: 'Arraste as 3 luzes e veja a cor e o código mudarem.' },
       H(8, 0xB4, 'O rosa FF69B4 termina em B4. Mostre o B4.', { ok: 'Isso! B = 1011 e 4 = 0100.' }),
-      H(8, 0x80, 'Mostre o 80: só a lâmpada mais da esquerda acesa.', { pesos: false }),
+      H(8, 0x80, 'Mostre o 80: só a primeira lâmpada do grupo da esquerda.', { pesos: false }),
       { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'HEXA NA PLACA', frase: 'Quando formos programar a placa, muitos números vão aparecer em <b>hexa</b>. Agora você já sabe ler: <b>FF</b> é o byte com tudo aceso.', figura: 'g4-11111111s' },
     ] },
   ],

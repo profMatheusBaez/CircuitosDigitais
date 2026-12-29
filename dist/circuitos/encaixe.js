@@ -24,7 +24,7 @@ export function celula(cx, cols) { // tamanho de referência das respostas em `c
     const f = fig ? 34 : par.n < 2.2 ? 84 : par.n < 5 ? 62 : LETRA, larg = par.quebra === false ? par.n * f : Math.min(par.n * f, Math.max(par.m * f, 380)), alt = linhasDoTexto(par, f, larg + 1) * par.h * f;
     w = Math.max(w, larg + 70, fig ? fig.w + 50 : 0); h = Math.max(h, alt + 56 + (fig ? fig.h + 12 : 0));
   }
-  w = Math.max(w, h * 1.1); return { w, h, tw: w * cols + (cols - 1) * 22, th: h * lin + (lin - 1) * 22, lin };
+  w = Math.max(w, h * 1.1); const k = cx.k || 1; w *= k; h *= k; return { w, h, tw: w * cols + (cols - 1) * 22, th: h * lin + (lin - 1) * 22, lin };
 }
 export function porOps(cx, cols, W, H, escala) { // reparte o retângulo entre as respostas
   const c = celula(cx, cols), vao = Math.max(10, 22 * Math.min(escala, 1.4)), comFig = cx.itens.some(i => i.fig);
@@ -36,7 +36,7 @@ export function porOps(cx, cols, W, H, escala) { // reparte o retângulo entre a
   // o cartão não fica mais alto do que o conteúdo pede
   const alto = Math.max(...cx.itens.map(i => linhasDoTexto(i.par, letra, lw) * i.par.h * letra + (i.fig ? i.fig.h * fig + 8 : 0)));
   const justo = Math.min(ch, comFig ? alto * 1.18 + 2 * pad + 6 : alto * 1.9 + 2 * pad + 6);
-  return { cols, cw, ch: justo, vao, pad, letra, fig, lin: c.lin, nota: comFig ? Math.min(fig, 1.6) : letra / LETRA };
+  return { cols, cw, ch: justo, vao, pad, letra, fig, lin: c.lin, nota: comFig ? Math.min(fig, 1.6) : letra / LETRA / (cx.k || 1) };
 }
 const refDe = (cx, op) => {
   if (cx.tipo === 'fixa') return { w: cx.w * (cx.k || 1), h: cx.h * (cx.k || 1) };
@@ -89,7 +89,7 @@ export function resolver(cxs, W, H, no, ops) {
 const LADO = [{ d: 'L', f: [0, { d: 'C', f: [1, 2] }] }, { d: 'C', f: [0, 1, 2] }];
 export function arranjosDe(nomes) {
   if (nomes.length === 3 && nomes[1] === 'pcod' && nomes[2] === 'pcodnota') return [{ d: 'L', f: [{ d: 'C', f: [0, 2] }, 1] }, LADO[1]]; // o código usa a altura toda
-  if (nomes.length === 3 && (nomes.includes('pcbalao') || nomes.includes('tdfrase') || nomes.includes('notanasce'))) return LADO;
+  if (nomes.length === 3 && (nomes.includes('pcbalao') || nomes.includes('tdfrase') || nomes.includes('notanasce'))) return nomes.includes('pcbalao') && globalThis.innerWidth <= 760 ? [LADO[1]] : LADO;
   return arranjos(nomes.length);
 }
 export function melhor(cxs, W, H, arr = arranjosDe(cxs.map(c => c.nome))) {
@@ -175,7 +175,7 @@ function titulo(app, cel) {
   const t = app.querySelector('.pinstr'); if (!t) return;
   const base = cel ? 31 : Math.max(26, Math.min(innerWidth * 0.036, innerHeight * 0.07, 66)), linhas = f => { t.style.fontSize = px(f); const cs = getComputedStyle(t); return Math.round((t.clientHeight - parseFloat(cs.paddingTop)) / (f * 1.2)); };
   if (linhas(base) < 2) return;
-  if (!cel) for (let f = base; f >= base * 0.72; f -= 1) if (linhas(f) < 2) return; // melhor uma linha só, se a letra não encolher muito
+  for (let f = base; f >= base * (cel ? 0.8 : 0.72); f -= 1) if (linhas(f) < 2) return; // melhor uma linha só, se a letra não encolher muito
   for (let f = cel ? base : base * 0.86; f > 20; f -= 1) if (linhas(f) <= 2) return;
 }
 function rodape(app) { // a mensagem de acerto ou erro cabe no rodapé, que não muda de altura
@@ -203,6 +203,8 @@ export function encaixar(app, chave) {
   palco.classList.toggle('comfig', !!palco.querySelector('.popfig'));
   const els = acharCaixas(cartao || palco); if (!els.length) return;
   const cxs = els.map(caixaDe);
+  // celular: quando a pergunta está no desenho, ele fica com o espaço e as respostas de texto viram botões menores
+  if (cel && cxs.some(c => c.tipo === 'fixa') && !cxs.some(c => c.nome === 'tdfrase')) for (const c of cxs) { if (c.tipo === 'ops' && c.itens.every(i => !i.fig)) { c.k = cxs.some(x => x.nome === 'pcbalao') ? (c.itens.length > 3 ? 0.62 : 0.85) : c.itens.some(i => i.par.n > 5) ? 0.9 : 0.62; c.peso = 0.6; c.teto = 34; } else if (c.nome === 'pcbalao') { c.k = 0.9; } else if (c.tipo === 'fixa') c.peso = 1.8; else if (c.tipo === 'texto' && c.nome !== 'notanasce') c.teto = c.nome === 'ptexto' ? 22 : 26; }
   if (cel && memo && memo.chave === chave && memo.H) H = Math.max(H, memo.H * 0.78); // a mensagem de resposta ocupa mais espaço no celular, mas não espreme a tela
   let { r, det } = trabalhar(cxs, w, H, chave);
   if (cel && innerHeight < 700 && !cxs.some(c => c.tipo === 'ops' || c.nome === 'pqm')) for (let k = 0; k < 2 && r.menor < 0.5; k++) { // no celular a tela pode rolar um pouco para crescer, menos quando há respostas: elas ficam sempre à vista
