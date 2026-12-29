@@ -114,3 +114,17 @@ test('XOR e XNOR: o X tem cor própria, no nome e no "OU exclusivo", e o N da XN
   assert.deepEqual(pedacos('XNOR'), [['X', 'x'], ['N', 'n'], ['OR', '']]);
   assert.deepEqual(pedacos('PORTA XOR (OU exclusivo)'), [['PORTA ', ''], ['X', 'x'], ['OR (OU e', ''], ['x', 'x'], ['clusivo)', '']]);
 });
+
+test('toda tabela tem a regra na figurinha: frase inteira e passos que terminam na condição', async () => {
+  const { regraDe, linhasDaPorta, painelRegra } = await import('../dist/circuitos/regra-viva.js'), fs = await import('node:fs');
+  let n = 0;
+  for (const a of fs.readdirSync('dist/circuitos').filter(x => /^licoes-/.test(x))) for (const u of Object.values(await import(`../dist/circuitos/${a}`))) if (u && u.fases) for (const t of u.fases.flatMap(f => f.telas)) {
+    if (t.tipo === 'tabela') { assert.ok(linhasDaPorta(t.porta)[1].length, `${u.id}: porta ${t.porta} sem regra`); n++; continue; }
+    if (t.tipo !== 'viva' || t.modo === 'contar') continue;
+    const r = regraDe(t); if (!['linha', 'escrever'].includes(t.modo)) { assert.equal(r, null); continue; }
+    n++; assert.match(r.frase, /^[A-ZÉ].*\.$/, u.id); assert.ok(r.passos.length >= 2, u.id);
+    for (const p of r.passos) { assert.equal(p.ents.length, t.n, u.id); assert.equal(p.sai, t.f(p.ents)); assert.match(p.fala, /[.!]$/); assert.ok(p.fala.length <= 72, p.fala); if (/ acende!| toca!| sai!| aceita!| abre!/.test(p.fala)) assert.equal(p.sai, 1, p.fala); if (/apagada|recusa|dorme|quieta|continua fechada/.test(p.fala)) assert.equal(p.sai, 0, p.fala); }
+    assert.ok(painelRegra(t, r.passos.at(-1), r.passos.at(-2), true).includes('vpraios'));
+  }
+  assert.ok(n > 25);
+});

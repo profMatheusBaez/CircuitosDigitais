@@ -66,3 +66,5 @@ html[data-tema=noturno]{color-scheme:dark;
 [data-tema=noturno] .pspt{background:#131f33;border-color:#4a6489}[data-tema=noturno] .foi .pspt{background:#2cc0cf;border-color:#2cc0cf}[data-tema=noturno] .aqui .pspt{background:#ffc83d;border-color:#2cc0cf}
 [data-tema=noturno] .psvez:disabled{background:#22344f;color:#6f89a8}
 [data-tema=noturno] .pop.psacao{background:#0097a7;border-color:#0097a7;color:#fff}
+/* figurinha da regra na tela inteira */
+[data-tema=noturno] .vpop{background:#1a1730}[data-tema=noturno] .vpfolha h2{color:#d9c5fb}[data-tema=noturno] .vpfala{color:var(--txt)}[data-tema=noturno] .vpfala.fim{color:#5fdc84}[data-tema=noturno] .vppainel{background:#e9e3f6;border-color:#4a3d78}[data-tema=noturno] .vpdenovo{background:#241d3d;color:#d9c5fb;box-shadow:0 5px 0 #0c0a18}
