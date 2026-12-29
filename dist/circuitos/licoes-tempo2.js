@@ -102,7 +102,7 @@ export const MODULO_ENRST = {
     ] },
     { nome: 'Faça igual', micro: 'O botão que não faz nada', ganho: 'Você viu o enable bloquear', telas: [
       { tipo: 'zoom', camadas: [{ titulo: 'O jogo vira circuito.', cena: 'ideiaMemo', legenda: 'Cada parte do jogo é um fio da memória.' }] },
-      { tipo: 'toque', instr: 'O enable está em 0. Dê um pulso e observe o herói.', circ: memC(1, 0, 0), mao: 'clk', alvo: e => e.ultimo === 'clk' && e.val.en === 0 && e.val.l === 1, cenario: noJogo, ok: 'Nada mudou: com o jogo pausado, o botão não funciona.' },
+      { tipo: 'toque', instr: 'O enable está em 0. Dê um pulso e observe o herói.', circ: memC(1, 0, 0), mao: 'clk', alvo: e => e.ultimo === 'clk' && e.val.en === 0, cenario: noJogo, ok: 'Nada mudou: com o jogo pausado, o botão não funciona.' },
       E('Jogo pausado. Pressionando o botão A, o herói põe o boné?', ['Sim, ele põe o boné', 'Não, ele continua igual'], 1, 'Isso! Com o jogo pausado, nada muda.', 'O jogo está rodando ou pausado?', { cenario: pergJogo([1, 0], [1, 0], { pode: 0 }, { pode: 0, bate: true }) }),
     ] },
     { nome: 'Varie', micro: 'Reiniciar', ganho: 'Você usou o reset', telas: [
