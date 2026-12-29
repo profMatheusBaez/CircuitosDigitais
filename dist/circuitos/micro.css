@@ -378,8 +378,8 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .pnlamp{outline:none}.pnlamp.clicavel{cursor:pointer}.pnlamp.clicavel:hover>rect{stroke:#ffb020}.pnlamp:focus-visible>rect{stroke:#0097a7;stroke-width:5}
 .mpacote{width:min(92vw,1100px);height:auto}.figgrupo.clicavel,.pkcol.clicavel{cursor:pointer}.figgrupo.clicavel:hover>rect:first-child,.pkcol.clicavel:hover>rect:first-child{stroke:#ffb020}.mpacote .mao-fantasma{pointer-events:none}
 /* aviso do cinto (NAND) */
-.cintopisca{animation:vpisca .8s steps(2) infinite}.cintopuxa{stroke-dasharray:100;animation:cintopuxa .5s ease-out}.cintochega{animation:cintochega .75s}@keyframes cintochega{0%,60%{opacity:0}100%{opacity:1}}@keyframes cintopuxa{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.cintopisca,.cintopuxa,.cintochega{animation:none}}
+.cintopisca{animation:vpisca .8s steps(2) infinite}.cintopuxa{stroke-dasharray:100;animation:cintopuxa .5s ease-out}@keyframes cintopuxa{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.cintopisca,.cintopuxa{animation:none}}
 /* Z = fora do fio (Tri-state) */
 .bmini.bZ{background:#7b8896}
 .sinalanda{animation:sinalanda 1.4s ease-in-out infinite}@keyframes sinalanda{50%{opacity:.45}}

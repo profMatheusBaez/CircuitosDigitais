@@ -9,6 +9,7 @@
 import { COR, ZONA } from './arte.js';
 import { cenaCaminho, cenaGuarda, cenaCuidado, cenaChip, cenaMemorias, cenaControle } from './cenas-placa.js';
 import { cenaGincana, cenaJornada } from './cenas-gincana.js';
+import { GENTE, cabeloAtras, rosto } from './gente.js';
 import { cenaCinto } from './cena-cinto.js';
 import { cenaWifi, cenaFio, cenaFesta, cenaRadio } from './cena-sinal.js';
 import { cenaZap } from './cenas-codigo.js';
@@ -81,28 +82,16 @@ export function dicaViva(t, st) {
 const tx = (x, y, t, tam, cor = COR.texto, anc = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anc}" style="font:900 ${tam}px var(--ui);fill:${cor}">${t}</text>`;
 const chip = (x, y, v, tam = 44, nova = false) => `<g transform="translate(${x},${y})"><g${nova ? ' class="vchega"' : ''}><rect x="${-tam / 2}" y="${-tam / 2}" width="${tam}" height="${tam}" rx="${tam / 4}" fill="${v === null ? '#fff' : v ? COR.um : COR.zero}" ${v === null ? 'stroke="#148a32" stroke-width="3" stroke-dasharray="6 5"' : ''}/>${tx(0, tam * 0.2, v === null ? '?' : v, tam * 0.58, v === null ? '#148a32' : '#fff')}</g></g>`;
 
-const GENTE = [
-  { nome: 'Ana', pele: '#f6c9a0', cabelo: '#6b3a1e', camisa: '#e2467f', calca: '#3b4a78', tipo: 'longo' },
-  { nome: 'Bia', pele: '#a9714b', cabelo: '#2a1a14', camisa: '#1fa463', calca: '#5a4a8a', tipo: 'coque' },
-  { nome: 'Caio', pele: '#eebd93', cabelo: '#d08a2e', camisa: '#0097a7', calca: '#3f4c5a', tipo: 'curto' },
-];
 // pessoa de pé, com os pés em (0,0). voto: 1 levanta a plaquinha, 0 deixa embaixo, null sem plaquinha
 // mexe: a plaquinha entra em cena agora; guarda: a plaquinha da linha anterior, que sai de cena
 function pessoa(p, voto, { mexe = voto === 1, guarda = null } = {}) {
-  const cab = {
-    longo: ['<path d="M-35,-166 q0,-38 35,-38 q35,0 35,38 v44 q-8,10 -16,2 h-38 q-8,8 -16,-2z" />', '<path d="M-31,-166 q2,-32 31,-32 q29,0 31,32 q-18,-2 -28,-16 q-10,14 -34,16z"/>'],
-    coque: ['<circle cx="0" cy="-208" r="16"/><path d="M-34,-160 q-4,-44 34,-44 q38,0 34,44z"/>', '<path d="M-31,-166 q0,-32 31,-32 q31,0 31,32 q-31,-18 -62,0z"/>'],
-    curto: ['<path d="M-33,-158 q-6,-46 33,-46 q39,0 33,46z"/>', '<path d="M-32,-164 q-2,-36 32,-37 q36,1 32,37 q-8,-14 -16,-18 q-20,8 -40,2 q-6,6 -8,16z"/>'],
-  }[p.tipo];
   const braco = (d, extra = '') => `<path d="${d}" fill="none" stroke="${p.camisa}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>${extra}`;
   const plaquinha = (x, y, v) => `<g transform="translate(${x},${y})"><rect x="-4" y="0" width="8" height="42" rx="3" fill="#b98a5e"/><rect x="-43" y="-28" width="86" height="42" rx="10" fill="${v ? COR.um : COR.zero}" stroke="#fff" stroke-width="4"/>${tx(0, 1, v ? 'QUERO' : 'NÃO', v ? 20 : 22, '#fff')}</g>`;
-  return `<ellipse cx="0" cy="2" rx="44" ry="8" fill="#000" opacity=".16"/><g fill="${p.cabelo}">${cab[0]}</g>
+  return `<ellipse cx="0" cy="2" rx="44" ry="8" fill="#000" opacity=".16"/>${cabeloAtras(p)}
     <path d="M-15,-58 V-8 M15,-58 V-8" stroke="${p.calca}" stroke-width="22"/><path d="M-30,0 v-6 q2,-9 14,-9 h14 v15z M30,0 v-6 q-2,-9 -14,-9 h-14 v15z" fill="#fff" stroke="#9fb0c0" stroke-width="2"/>
     ${braco('M-26,-106 Q-42,-86 -36,-62', `<circle cx="-35" cy="-54" r="8.5" fill="${p.pele}"/>`)}
     <path d="M-32,-100 q0,-18 18,-18 h28 q18,0 18,18 l3,48 h-70z" fill="${p.camisa}"/><path d="M-11,-119 q11,14 22,0z" fill="${p.pele}"/><rect x="-9" y="-134" width="18" height="18" fill="${p.pele}"/>
-    <circle cx="-31" cy="-160" r="7" fill="${p.pele}"/><circle cx="31" cy="-160" r="7" fill="${p.pele}"/><circle cx="0" cy="-160" r="31" fill="${p.pele}"/><g fill="${p.cabelo}">${cab[1]}</g>
-    <g fill="#263445"><circle cx="-11" cy="-158" r="4"/><circle cx="11" cy="-158" r="4"/></g><circle cx="-19" cy="-148" r="5" fill="#e2467f" opacity=".25"/><circle cx="19" cy="-148" r="5" fill="#e2467f" opacity=".25"/>
-    ${voto === 0 ? '<path d="M-7,-143 H7" stroke="#263445" stroke-width="3.5" stroke-linecap="round"/>' : '<path d="M-10,-147 Q0,-132 10,-147z" fill="#fff" stroke="#263445" stroke-width="3" stroke-linejoin="round"/>'}
+    ${rosto(p, voto !== 0)}
     ${voto === 1 ? `<g class="${mexe ? 'vbraco' : ''}">${plaquinha(56, -180, 1)}${braco('M26,-106 Q56,-104 56,-134', `<circle cx="56" cy="-141" r="9" fill="${p.pele}"/>`)}</g>`
     : voto === 0 ? `<g class="${mexe ? 'vbaixa' : ''}">${braco('M26,-104 Q34,-70 52,-50')}${plaquinha(54, -78, 0)}<circle cx="54" cy="-46" r="9" fill="${p.pele}"/></g>`
     : braco('M26,-106 Q42,-86 36,-62', `<circle cx="35" cy="-54" r="8.5" fill="${p.pele}"/>`)}${guarda === null || voto !== null ? '' : `<g class="vguarda">${guarda ? plaquinha(56, -180, 1) : plaquinha(54, -78, 0)}</g>`}`;
@@ -166,7 +155,7 @@ function faixa(t, ents, sai, conta, chegou) {
     + cx(500, 134, 'saida', chip(567, 394, sai, 44, chegou === t.n) + tx(567, 440, t.rot[t.n], 17));
 }
 // onde a mão-guia aponta em cada cena (por cima de tudo); no cinema, no peito de cada amigo (pedido do Matheus)
-const MAO = { radio: [[166, 220], [474, 220]], cinto: [[74, 236], [566, 236]], cinema: [[106, 238], [296, 238], [486, 238]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
+const MAO = { radio: [[166, 220], [474, 220]], cinto: [[118, 216], [522, 216]], cinema: [[106, 238], [296, 238], [486, 238]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
 // na cantina as cestas mudam de lugar conforme a quantidade
 const maoCantina = (n, k) => [164 - (n - 1) * (n > 2 ? 100 : 128) / 2 + k * (n > 2 ? 100 : 128), 214];
 // as entradas que já chegaram; as outras ainda são null ("?")
