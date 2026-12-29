@@ -54,14 +54,14 @@ export const MODULO_GEMEOS = {
       { tipo: 'conceito', nome: 'GÊMEOS (dão sempre a mesma resposta)', frase: '<b>P · P</b> e <b>P</b> são gêmeos. O curto faz o mesmo com menos.', figura: 'cena-listaCurta' },
       E('Qual lista é mais rápida de escrever?', [x('P'), x('P · P')], 0, 'Isso! A mesma compra, com uma lista menor.', 'As duas dão a mesma compra. Qual é mais curta?', { emLinha: true, cenario: () => aCena([1], 1, PP, MERC) }),
     ] },
-    { nome: 'Faça igual', micro: 'Agora em circuito', ganho: 'Você tirou peças sem mudar nada', telas: [
+    { nome: 'Faça igual', micro: 'Agora em circuito', ganho: 'Você tirou portas sem mudar nada', telas: [
       { tipo: 'toque', instr: 'As listas viraram circuitos. Mexa no P.', circ: aa('and', 0), mao: 'a', alvo: e => e.vistos >= 2, cenario: segue(PP, MERC), ok: 'As duas luzes andam juntas: P · P = P.' },
       { tipo: 'toque', instr: 'Agora com dois NOT seguidos. Mexa no P.', circ: notnot(0), mao: 'a', alvo: e => e.vistos >= 2, cenario: segue([p('NÃO sem pão', pao, 'lista comprida'), p('P', pao, 'lista curta')], MERC), ok: 'Um inverte, o outro desinverte. Sobra o P!' },
-      E('Os dois fazem o mesmo. Qual ocupa menos espaço no chip?', ['O comprido, com 2 NOT', 'O curto, só o fio'], 1, 'Isso! Menos peças, mais espaço.', 'Qual deles usa menos peças?', { circ: notnot(1), semPensar: true }),
+      E('Os dois fazem o mesmo. Qual ocupa menos espaço no chip?', ['O comprido, com 2 NOT', 'O curto, só o fio'], 1, 'Isso! Menos portas, mais espaço.', 'Qual deles usa menos portas?', { circ: notnot(1), semPensar: true }),
     ] },
     { nome: 'Varie', micro: 'Pão OU pão', ganho: 'Você viu que P + P = P', telas: [
       lista('Agora a lista diz "pão OU pão". Teste!', 1, pao, POP, { ok: 'Gêmeos de novo: P + P = P.' }),
-      { tipo: 'toque', instr: 'Com a peça OR é igual. Mexa no P.', circ: aa('or', 0), mao: 'a', alvo: e => e.vistos >= 2, cenario: segue(POP, MERC), ok: 'A OR com o mesmo P dos dois lados só copia o P.' },
+      { tipo: 'toque', instr: 'Com a porta OR é igual. Mexa no P.', circ: aa('or', 0), mao: 'a', alvo: e => e.vistos >= 2, cenario: segue(POP, MERC), ok: 'A OR com o mesmo P dos dois lados só copia o P.' },
       E(`${x('P + P')} é gêmeo de quem?`, [x('2P'), x('1'), x('P')], 2, 'Isso! Aqui não existe 2: tem pão ou não tem.', 'Só existe 0 ou 1. Não dá para ter 2.', { emLinha: true, cenario: pergunta([1], [p('P + P', pao, 'lista')], MERC) }),
     ] },
     { nome: 'Sem ajuda', micro: 'Pão e suco', ganho: 'Você compara duas listas', telas: [
@@ -72,7 +72,7 @@ export const MODULO_GEMEOS = {
     { nome: 'Desafio', micro: 'Gêmeos ou não?', ganho: 'Medalha dos gêmeos', telas: [
       lista('Cuidado: estas são gêmeas? Teste os 4 jeitos.', 2, e2, [p('P · S', e2, 'pão E suco'), p('P + S', ou, 'pão OU suco')], { mao: false, ok: 'Não são! Com um item só, as listas não concordam.' }),
       E('Para ser gêmeo, precisa dar igual em...', ['um jeito', 'todos os jeitos', 'dois jeitos'], 1, 'Isso! Um jeito diferente já estraga.', 'Com os dois itens, as listas concordavam. E não eram gêmeas!', { cenario: () => aCena([1, 0], 1, [p('P · S', e2, 'pão E suco'), p('P + S', ou, 'pão OU suco')], MERC) }),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'SIMPLIFICAR (trocar por um gêmeo menor)', frase: 'Menos peças: sobra <b>mais espaço</b> dentro do chip da placa.', figura: notnot(1) },
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'SIMPLIFICAR (trocar por um gêmeo menor)', frase: 'Menos portas: sobra <b>mais espaço</b> dentro do chip da placa.', figura: notnot(1) },
     ] },
   ],
 };
@@ -117,7 +117,7 @@ export const MODULO_REGRAS = {
     { nome: 'Desafio', micro: 'O suco importa?', ganho: 'Medalha das regras', telas: [
       cant('', 2, pao, [p('P + P · S', pao, 'pão, OU pão E suco')], { modo: 'linha', instr: e => `${['A bandeja está vazia', 'A bandeja tem só suco', 'A bandeja tem só pão', 'A bandeja tem pão e suco'][e[0] * 2 + e[1]]}. O lanche sai?`, conta: e => `${e[0]} + ${e[0]} · ${e[1]}`, porque: e => `Primeiro o ponto: ${e[0]} · ${e[1]} = ${e2(e)}. Depois ${e[0]} + ${e2(e)}.`, ok: 'Olhe a tabela: o lanche copia a coluna do P!' }),
       E(`${x('P + P · S')} é gêmeo de quem?`, [x('P'), x('P · S'), x('S')], 0, 'Isso! O suco não muda nada. Basta o pão.', 'Compare a saída com a coluna do P.', { emLinha: true, cenario: pergunta([1, 0], [p('P + P · S', pao, 'pedido')]) }),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'O QUE NÃO MUDA A RESPOSTA PODE SAIR', frase: 'Cada peça que sai deixa o circuito <b>menor</b>, com o mesmo resultado.', figura: 'regras4' },
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'O QUE NÃO MUDA A RESPOSTA PODE SAIR', frase: 'Cada porta que sai deixa o circuito <b>menor</b>, com o mesmo resultado.', figura: 'regras4' },
     ] },
   ],
 };
@@ -125,7 +125,7 @@ export const MODULO_REGRAS = {
 const DM1 = [p('~(P + S)', nor, 'NÃO (pão OU suco)'), p('~P · ~S', nor, 'NÃO pão E NÃO suco')], DM2 = [p('~(C · T)', nand, 'NÃO (controle E TV)'), p('~C + ~T', nand, 'falta controle OU falta TV')];
 // o videogame: C = tem controle, T = tem TV. A resposta 1 quer dizer "não pode jogar"
 const JOGO = { lugar: 'jogo', saida: 'jogar' };
-const jogo = (instr, f, pedidos, extra) => cant(instr, 2, f, pedidos, { saida: 'jogar', rot: ['C', 'T', 'falta'], resp: ['Não falta nada', 'Falta peça'], ondeClicar: 'no controle e na TV', ...extra, cenaOp: { lugar: 'jogo' } });
+const jogo = (instr, f, pedidos, extra) => cant(instr, 2, f, pedidos, { saida: 'jogar', rot: ['C', 'T', 'falta'], resp: ['Não falta nada', 'Falta algo'], ondeClicar: 'no controle e na TV', ...extra, cenaOp: { lugar: 'jogo' } });
 const BIA = { saida: 'bia' };
 const bia = (instr, f, pedidos, extra) => cant(instr, 2, f, pedidos, { ...BIA, rot: ['P', 'S', 'Bia'], resp: ['Recusa', 'Aceita'], ...extra });
 const linhaBia = (f, regra, ped, extra) => bia('', f, ped, { modo: 'linha', regra, instr: e => `${['A bandeja está vazia', 'A bandeja tem só suco', 'A bandeja tem só pão', 'A bandeja tem pão e suco'][e[0] * 2 + e[1]]}. A Bia aceita?`, ...extra });
@@ -149,12 +149,12 @@ export const MODULO_DEMORGAN = {
     { nome: 'Faça igual', micro: 'Falta alguma coisa?', ganho: 'Você quebrou a barra da AND', telas: [
       jogo('Para jogar, precisa de controle E TV. Monte tudo!', nand, DM2, { modo: 'mexer', alvo: (e, s) => s === 0, ok: 'Controle E TV: agora não falta nada para jogar.' }),
       quebra('NÃO tem (controle E TV). Diga do outro jeito.', [['falta controle', '~C'], ['e o E vira...', '+', 'O E troca: vira OU.'], ['falta TV', '~T']], ['~C', '·', 'T', '+', '~T'], 'Quebrou a barra: o ponto virou +.', { cenario: () => aCena([1, 0], 1, [DM2[0]], JOGO) }),
-      jogo('', nand, [p('~C + ~T', nand, 'falta controle OU falta TV')], { modo: 'linha', regra: '~C + ~T', nomes: ['controle', 'TV'], instr: e => `${['Falta o controle e falta a TV', 'Tem só a TV', 'Tem só o controle', 'Tem o controle e a TV'][e[0] * 2 + e[1]]}. Falta peça?`, conta: e => `${1 - e[0]} + ${1 - e[1]}`, porque: e => `Inverta os dois: ${1 - e[0]} + ${1 - e[1]}.`, ok: 'É a mesma tabela da peça NAND, do módulo 4!' }),
+      jogo('', nand, [p('~C + ~T', nand, 'falta controle OU falta TV')], { modo: 'linha', regra: '~C + ~T', nomes: ['controle', 'TV'], instr: e => `${['Falta o controle e falta a TV', 'Tem só a TV', 'Tem só o controle', 'Tem o controle e a TV'][e[0] * 2 + e[1]]}. Falta algo?`, conta: e => `${1 - e[0]} + ${1 - e[1]}`, porque: e => `Inverta os dois: ${1 - e[0]} + ${1 - e[1]}.`, ok: 'É a mesma tabela da porta NAND, do módulo 4!' }),
     ] },
     { nome: 'Varie', micro: 'Monte o gêmeo', ganho: 'Você montou uma NOR sem NOR', telas: [
       { tipo: 'montar', instr: `Monte ${b('P')} · ${b('S')}. Primeiro, uma barra para cada.`, circ: nanb('and', false), alvoFios: [['a', 'na'], ['b', 'nb']], mao: true, ok: `Agora temos ${b('P')} e ${b('S')}.`, erro: 'P vai no NOT de cima, S no NOT de baixo.' },
       { tipo: 'montar', instr: 'Agora o ponto: os dois NOT na AND, e a AND na luz.', circ: { ...nanb('and', false), fios: [['a', 'na'], ['b', 'nb']] }, alvoFios: [['na', 'g', 0], ['nb', 'g', 1], ['g', 'l']], mao: true, ok: `${b('P')} · ${b('S')} pronto!`, erro: 'NOT de cima no pino de cima da AND, o de baixo no de baixo.' },
-      { tipo: 'toque', instr: 'Teste: faça a Bia aceitar.', circ: nanb('and', true, 1, 1), mao: 'a', alvo: e => e.val.l === 1, cenario: segue([p('~P · ~S', nor, 'a Bia aceita')], BIA), ok: 'Só com tudo em 0. É igual à peça NOR!' },
+      { tipo: 'toque', instr: 'Teste: faça a Bia aceitar.', circ: nanb('and', true, 1, 1), mao: 'a', alvo: e => e.val.l === 1, cenario: segue([p('~P · ~S', nor, 'a Bia aceita')], BIA), ok: 'Só com tudo em 0. É igual à porta NOR!' },
     ] },
     { nome: 'Sem ajuda', micro: 'Quebre a barra', ganho: 'Você usa De Morgan sem ajuda', telas: [
       quebra(`Quebre a barra: ${b('C · T')}`, [['', '~C', 'O C leva um pedaço da barra.'], ['', '+', 'O sinal troca.'], ['', '~T', 'O T leva o outro pedaço da barra.']], ['T', '+', '~T', '·', 'C', '~C'], 'Quebrou e trocou!', { cenario: () => aCena([0, 1], 1, [DM2[0]], JOGO) }),
@@ -162,7 +162,7 @@ export const MODULO_DEMORGAN = {
       linhaBia(nor, '~P · ~S', [p('~P · ~S', nor, 'NÃO pão E NÃO suco')], { conta: e => `${1 - e[0]} · ${1 - e[1]}`, porque: e => `Inverta os dois: ${1 - e[0]} · ${1 - e[1]}.`, ok: 'Só a bandeja vazia passa: é a NOR.' }),
     ] },
     { nome: 'Desafio', micro: 'A caixa sem AND', ganho: 'Medalha de De Morgan', telas: [
-      { tipo: 'zoom', camadas: [{ titulo: 'Faltou AND na caixa de peças!', cena: 'caixaPecas', legenda: 'Dá para fazer pão E suco só com NOT e OR?' }] },
+      { tipo: 'zoom', camadas: [{ titulo: 'Faltou AND na caixa de portas!', cena: 'caixaPecas', legenda: 'Dá para fazer pão E suco só com NOT e OR?' }] },
       { tipo: 'montar', instr: 'Ligue cada chave no seu NOT e os dois NOT na OR.', circ: andDeOr(), alvoFios: [['a', 'na'], ['b', 'nb'], ['na', 'g', 0], ['nb', 'g', 1]], mao: false, ok: `${b('P')} + ${b('S')} quer dizer: falta alguma coisa.`, erro: 'Chave no NOT da mesma linha. Os NOT vão na OR.' },
       { tipo: 'montar', instr: 'Agora a OR no último NOT, e ele na luz.', circ: andDeOr([['a', 'na'], ['b', 'nb'], ['na', 'g', 0], ['nb', 'g', 1]]), alvoFios: [['g', 'nf'], ['nf', 'l']], mao: false, ok: '"NÃO falta nada" é o mesmo que "tem os dois"!', erro: 'A OR vai no NOT da direita. Ele vai na luz.' },
       { tipo: 'toque', instr: 'Virou AND? Tire um item e veja.', circ: andDeOr([['a', 'na'], ['b', 'nb'], ['na', 'g', 0], ['nb', 'g', 1], ['g', 'nf'], ['nf', 'l']]), mao: 'a', alvo: e => e.val.l === 0, cenario: segue([p('P · S', e2, 'pão E suco')]), ok: 'Faltou um, acabou o lanche. É uma AND feita de NOT e OR!' },

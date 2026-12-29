@@ -465,3 +465,5 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 
 /* a inicial do nome, que vira a letra da expressão */
 .tdini{font-style:normal;color:#8b4fd8;font-size:1.35em}
+
+@media (max-width:760px){.tdfrase:has(.tdpeca:nth-child(5)){flex-wrap:nowrap;gap:5px}.tdfrase:has(.tdpeca:nth-child(5)) .tdpeca{min-width:0;padding:8px 5px}.tdfrase:has(.tdpeca:nth-child(5)) .tdpeca span{font-size:14px}}

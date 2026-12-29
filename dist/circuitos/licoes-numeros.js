@@ -48,7 +48,7 @@ export const MODULO_SOMA = {
       C('0110', '0111', { ajuda: 0, instr: '6 + 7 em binário: some 0110 + 0111.' }),
       { tipo: 'conta', a: 15, b: 1, n: 4, bits: 5, alvo: 16, pesos: true, instr: 'Quanto dá 1111 + 0001? Acenda o resultado.', ok: 'Isso! O vai-um atravessa tudo: 15 + 1 = 16 = 10000.', erro: 'Comece pela direita: 1 + 1 = 10. O vai-um entra na próxima coluna e vai pulando.' },
       C('1011', '0101', { ajuda: 0, instr: 'Última conta: some 1011 + 0101.' }),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'SOMADOR (peça que soma bits)', frase: 'Dentro do computador, quem faz essa conta é um <b>circuito de portas</b> (peças que decidem). Você vai montar um no módulo do somador!', figura: 'somador' },
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'SOMADOR (circuito que soma bits)', frase: 'Dentro do computador, quem faz essa conta é um <b>circuito de portas</b> (cada porta segue uma regra). Você vai montar um no módulo do somador!', figura: 'somador' },
     ] },
   ],
 };
