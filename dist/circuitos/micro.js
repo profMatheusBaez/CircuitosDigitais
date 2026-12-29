@@ -150,7 +150,7 @@ const BLOCOS = {
   meio: { nome: 'MEIO-SOMADOR', ents: ['A', 'B'], sais: ['S', 'Vai'], f: ([a, b]) => [a ^ b, a & b] },
   completo: { nome: 'SOMADOR', ents: ['A', 'B', 'Vem'], sais: ['S', 'Vai'], f: ([a, b, c]) => [a ^ b ^ c, (a & b) | (c & (a ^ b))] },
   iguais: { nome: 'COMPARADOR', ents: ['A', 'B'], sais: ['A = B'], f: ([a, b]) => [1 - (a ^ b)] },
-  mux: { nome: 'MUX', ents: ['0', '1', 'controle'], sais: ['sai'], f: ([a, b, s]) => [s ? b : a] },
+  mux: { nome: 'MUX', ents: ['0', '1', 'controle'], sais: ['saída'], f: ([a, b, s]) => [s ? b : a] },
   cod: { nome: 'CODIFICADOR', ents: ['tecla 0', 'tecla 1', 'tecla 2', 'tecla 3'], sais: ['vale 2', 'vale 1'], f: ins => { const k = Math.max(0, ins.lastIndexOf(1)); return [(k >> 1) & 1, k & 1]; } },
   comp: { nome: 'COMPARADOR', ents: ['A', 'B'], sais: ['A > B', 'A = B', 'A < B'], f: ([a, b]) => [a > b ? 1 : 0, a === b ? 1 : 0, a < b ? 1 : 0] },
   sr: { nome: 'TRAVA SR', ents: ['S (liga)', 'R (desliga)'], sais: ['saída'], estado: true, f: ([s, r], n) => { n.q = r ? 0 : s ? 1 : n.q || 0; return [n.q]; } },
@@ -1800,8 +1800,8 @@ function tela() {
 }
 // tabela verdade de uma porta: o circuito acompanha a linha da vez, com o 0 ou 1 de cada entrada e, depois da resposta, da saída
 function tabelaDaPorta(t) {
-  const n = t.n || 2, f = saidaDe(t), rot = t.rot || [...'ABC'.slice(0, n), 'sai'], tri = t.porta === 'tri';
-  const circ = ents => { const c = tri ? circTri(ents[1], ents[0]) : circPensar(t.porta, ents[0], ents[1]); if (t.rot) c.nos.forEach(no => { const k = ['a', 'b', 'l'].indexOf(no.id); if (!tri && k >= 0 && k !== 2 && k < n) no.rotulo = rot[k]; if (!tri && k === 2 && rot[n] !== 'sai') no.rotulo = rot[n]; }); return c; };
+  const n = t.n || 2, f = saidaDe(t), rot = t.rot || [...'ABC'.slice(0, n), 'saída'], tri = t.porta === 'tri';
+  const circ = ents => { const c = tri ? circTri(ents[1], ents[0]) : circPensar(t.porta, ents[0], ents[1]); if (t.rot) c.nos.forEach(no => { const k = ['a', 'b', 'l'].indexOf(no.id); if (!tri && k >= 0 && k !== 2 && k < n) no.rotulo = rot[k]; if (!tri && k === 2 && rot[n] !== 'saída') no.rotulo = rot[n]; }); return c; };
   return { tipo: 'viva', modo: 'linha', n, f, rot, dadas: t.dadas, instr: t.instr, ok: t.ok, porque: () => t.erro, circ: null, circDe: circ, ids: tri ? ['f', 'r', 'l'] : [...'ab'.slice(0, n), 'l'], saidas: tri ? [0, 1, 'Z'] : [0, 1], resp: tri ? { 0: 'Passa 0', 1: 'Passa 1', Z: 'Sai do fio' } : { 0: 'Apaga', 1: 'Acende' } };
 }
 const circTri = (r, f) => ({ nos: [{ id: 'r', tipo: 'chave', x: 150, y: 110, v: r, rotulo: 'recado' }, { id: 'f', tipo: 'chave', x: 150, y: 270, v: f, rotulo: 'falar' }, { id: 't', tipo: 'tri', x: 450, y: 110 }, { id: 'l', tipo: 'visor', x: 750, y: 190, rotulo: 'fio' }], fios: [['r', 't', 0], ['f', 't', 1], ['t', 'l']] });
