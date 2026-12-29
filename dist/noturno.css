@@ -48,6 +48,7 @@ html[data-tema=noturno]{color-scheme:dark;
 [data-tema=noturno] .pcolbt .pcvai{color:#ff9d2e}[data-tema=noturno] .pcolbt i.bd{background:#3a5a8c}
 [data-tema=noturno] :is(.vl.agora,.tdpeca.agora){background:#453a17;border-color:#ffcc13}
 [data-tema=noturno] .vl .bmini.vaz,[data-tema=noturno] .tdpeca b{background:#13203a;border-color:#4a6489;color:#4cc870}
+[data-tema=noturno] .vl.vpe span{color:#ff8fb8}[data-tema=noturno] .vgrupo:not(.vez){border-color:#8c4763}
 [data-tema=noturno] :is(.vl .bmini.vez){background:#6b5410;border-color:#ffcc13;color:#ffe9a8}
 [data-tema=noturno] .tdpeca.pronta b{background:#33265a;color:#cdb2f7}
 [data-tema=noturno] .vcab span{color:#7db4ff}[data-tema=noturno] :is(.vcab .vsai,.qm strong,.qm.fica>b){color:#4cc870}[data-tema=noturno] .vl i{color:#ff9d2e}
