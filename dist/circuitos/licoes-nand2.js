@@ -91,7 +91,7 @@ export const MODULO_XNOR = {
       E('0 e 1: a XNOR acende?', [['Acende', 'luz1'], ['Apaga', 'luz0']], 1, 'Isso! Diferentes: sem ponto.', 'São iguais ou diferentes?', 'p-xnor-01q'),
       { tipo: 'toque', instr: 'Apague a luz: deixe as cartas diferentes.', circ: cx(1, 1), alvo: e => e.val.l === 0, ok: 'Isso! Diferentes não pontuam.' },
     ] },
-    { nome: 'Varie', micro: 'XNOR = XOR + NOT', ganho: 'Você montou uma XNOR com peças antigas', telas: [
+    { nome: 'Varie', micro: 'XNOR = XOR + NOT', ganho: 'Você montou uma XNOR com portas conhecidas', telas: [
       { tipo: 'conceito', nome: 'XNOR = XOR, DEPOIS NOT', frase: 'A XOR acende quando são <b>diferentes</b>. Um NOT depois inverte: acende quando são <b>iguais</b>.', figura: 'p-xor' },
       { tipo: 'montar', instr: 'Ligue a XOR no NOT.', circ: { nos: [A(1), B(1), { id: 'g', tipo: 'porta', porta: 'xor', x: 370, y: 190 }, { id: 'n', tipo: 'not', x: 545, y: 190 }, luz('ponto!')], fios: [['a', 'g', 0], ['b', 'g', 1]] }, alvoFios: [['g', 'n']], mao: true, ok: 'Ligado!', erro: 'Saia do pino da DIREITA da XOR.' },
       { tipo: 'montar', instr: 'Ligue o NOT no ponto.', circ: { nos: [A(1), B(1), { id: 'g', tipo: 'porta', porta: 'xor', x: 370, y: 190 }, { id: 'n', tipo: 'not', x: 545, y: 190 }, luz('ponto!')], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'n']] }, alvoFios: [['n', 'l']], mao: true, ok: '1 e 1: iguais, luz acesa. É uma XNOR!', erro: 'Saia do pino da DIREITA do NOT.' },

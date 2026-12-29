@@ -33,7 +33,7 @@ const CONTAS = {
   'L · ~S': ['O celular vibra com ligação E quando NÃO tem som.', [[[1, 1], 'Chegou uma ligação, mas o som está ligado: o celular não vibra.'], [[1, 0], 'Chegou uma ligação e está sem som: o celular vibra!']]],
   'L · S + A': ['O celular toca com ligação E som, OU com o alarme.', [[[1, 0, 0], 'Chegou uma ligação, mas está sem som: o celular não toca.'], [[1, 1, 0], 'Chegou uma ligação e o som está ligado: o celular toca!'], [[0, 0, 1], 'Deu a hora do alarme: o celular toca mesmo sem som!']]],
   '(C + B) · M': ['Com o motor ligado, basta o controle OU o botão.', [[[1, 0, 0], 'O motor está desligado: mesmo com o controle, o portão não abre.'], [[0, 0, 1], 'O motor ligou. Agora falta o controle OU o botão.'], [[1, 0, 1], 'Só o controle foi pressionado: já basta, o portão abre!'], [[0, 1, 1], 'Só o botão foi pressionado: também basta, o portão abre!']]],
-  '~C + ~T': ['Falta peça sem o controle OU sem a TV.', [[[1, 1], 'Tem controle e tem TV: não falta nada.'], [[1, 0], 'Sem a TV, já falta peça para jogar!']]],
+  '~C + ~T': ['Falta algo sem o controle OU sem a TV.', [[[1, 1], 'Tem controle e tem TV: não falta nada.'], [[1, 0], 'Sem a TV, já falta algo para jogar!']]],
   '~P · ~S': ['A Bia só aceita a bandeja sem pão E sem suco.', [[[1, 0], 'A bandeja tem pão: a Bia recusa.'], [[0, 0], 'A bandeja está sem pão e sem suco: a Bia aceita!']]],
   'P + P · S': ['O lanche sai com pão, OU com pão E suco.', [[[0, 1], 'A bandeja tem só suco: o lanche não sai.'], [[1, 1], 'A bandeja tem pão e suco: o lanche sai!'], [[1, 0], 'A bandeja tem só pão: o lanche também sai!']]],
 };
