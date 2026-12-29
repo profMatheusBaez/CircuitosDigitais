@@ -12,7 +12,7 @@ export const PORTAS = {
   nand: { sobra: 'AND', inverte: true, pergunta: 'as DUAS entradas são 1?', f: (a, b) => a & b },
   nor: { sobra: 'OR', inverte: true, pergunta: 'ALGUMA entrada é 1?', f: (a, b) => a | b },
   xnor: { sobra: 'XOR', inverte: true, pergunta: 'as entradas são DIFERENTES?', f: (a, b) => a ^ b },
-  tri: { pergunta: 'a chave FALAR está em 1?', f: (a, b) => b },
+  tri: { pergunta: 'o MICROFONE está em 1?', f: (a, b) => b },
 };
 const NOMES = { not: 'NOT', buffer: 'BUFFER', and: 'AND', or: 'OR', xor: 'XOR', nand: 'NAND', nor: 'NOR', xnor: 'XNOR', tri: 'TRI-STATE' };
 const maiuscula = s => s[0].toUpperCase() + s.slice(1);

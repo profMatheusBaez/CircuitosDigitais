@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { novaViva, mexerViva, venceuViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, entsDe, linhaDe } from '../dist/circuitos/viva.js';
+import { regraDe } from '../dist/circuitos/regra-viva.js';
 import { MODULO_TAB3 } from '../dist/circuitos/licoes-tabela.js';
 
 const telas = MODULO_TAB3.fases.flatMap(f => f.telas).filter(t => t.tipo === 'viva');
@@ -61,7 +62,7 @@ test('telas "traduz": todo símbolo certo está entre as opções', async () => 
   const L = await import('../dist/circuitos/licoes-tabela.js');
   for (const u of [L.MODULO_EXPR, L.MODULO_C2E, L.MODULO_E2C]) for (const f of u.fases) for (const t of f.telas) {
     if (t.tipo !== 'traduz') continue;
-    for (const [, s] of t.frase) assert.ok(t.ops.includes(s), `${u.id}: falta ${s}`);
+    for (const [, s, , pronto] of t.frase) assert.ok(pronto || t.ops.includes(s), `${u.id}: falta ${s}`);
     assert.equal(new Set(t.ops).size, t.ops.length);
   }
 });
@@ -136,4 +137,20 @@ test('o tracejado gira em volta da regra só enquanto faltam saídas', () => {
     responderViva(t, st, certaViva(t, st)); if (!colunasViva(st) || st.cheia) avancarViva(t, st);
   }
   assert.equal(giros, 2 ** t.n - (t.dadas || []).length); assert.ok(!desenharViva(t, st).includes('vadgiro'));
+});
+
+test('nenhuma tela com tabela fica sem saída: ou tem a figurinha da regra, ou o aluno testa todos os jeitos', async () => {
+  const { readdirSync } = await import('node:fs'), pasta = new URL('../dist/circuitos/', import.meta.url);
+  let achou = 0;
+  for (const arq of readdirSync(pasta).filter(a => /^licoes-/.test(a))) for (const u of Object.values(await import(new URL(arq, pasta)))) for (const f of (u && u.fases) || []) for (const t of f.telas.filter(x => x.tipo === 'viva')) {
+    const onde = `${u.id}, ${f.nome}: ${t.instr}`;
+    assert.ok(['mexer', 'descobrir', 'linha', 'escrever', 'contar'].includes(t.modo), onde);
+    if (novaViva(t).selo) assert.ok(regraDe(t), `sem figurinha em ${onde}`);
+    if (t.modo !== 'descobrir') continue;
+    const st = novaViva(t); let k = 0; achou++;
+    assert.equal(venceuViva(t, st), false, onde);
+    while (!venceuViva(t, st)) { assert.ok(k++ < 10, onde); mexerViva(t, st, dicaViva(t, st)); }
+    assert.equal(st.prontas.size, 2 ** t.n, onde);
+  }
+  assert.ok(achou >= 9);
 });
