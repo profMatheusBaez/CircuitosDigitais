@@ -32,9 +32,10 @@ const cine = extra => ({ tipo: 'viva', cena: 'cinema', n: 3, f: maioria, rot: [.
   ondeClicar: 'nos amigos para mudar o voto', instr: e => `${quem(e)} Eles vão ao cinema?`, porque: e => `${conte(e)} São necessários 2 votos ou mais.`, ...extra });
 const todos = extra => cine({ f: e => e[0] & e[1] & e[2], rot: [...AMIGOS, 'ganham?'], regraTxt: ['Os três precisam', 'votar "quero"'], precisa: 3, ouMais: false, premio: 'ingresso', placa: ['SEM PROMOÇÃO', 'PROMOÇÃO!'], pergunta: 'PROMOÇÃO?', resp: ['Não ganham', 'Ganham'], instr: e => `${quem(e)} Eles ganham a promoção?`, porque: e => `${conte(e)} Para ganhar, as três precisam estar laranja.`, ...extra });
 const alguem = extra => cine({ f: e => e[0] | e[1] | e[2], rot: [...AMIGOS, 'compram?'], regraTxt: ['Basta um amigo', 'votar "quero"'], precisa: 1, ouMais: true, premio: 'pipoca', placa: ['SEM PIPOCA', 'PIPOCA!'], pergunta: 'PIPOCA?', resp: ['Não compram', 'Compram'], instr: e => `${quem(e)} Eles compram a pipoca?`, porque: e => `${conte(e)} Basta uma plaquinha laranja para comprar.`, ...extra });
-const casaAlarme = extra => ({ tipo: 'viva', cena: 'alarme', n: 3, f: e => e[0] & (e[1] | e[2]), rot: ['alarme', 'porta', 'janela', 'sirene'], regraTxt: ['Precisa do alarme E da', 'porta OU da janela'], resp: ['Não toca', 'Toca'],
-  ondeClicar: 'no alarme, na porta e na janela', instr: e => `Com o alarme ${e[0] ? 'ligado' : 'desligado'}, a porta ${e[1] ? 'aberta' : 'fechada'} e a janela ${e[2] ? 'aberta' : 'fechada'}, a sirene toca?`,
-  porque: e => (e[0] ? 'O alarme está ligado. A porta OU a janela está aberta?' : 'O alarme está desligado. A sirene pode tocar assim?'), ...extra });
+// a regra tem duas partes: primeiro o alarme ligado (coluna de outra cor), depois a porta OU a janela
+const casaAlarme = extra => ({ tipo: 'viva', cena: 'alarme', n: 3, f: e => e[0] & (e[1] | e[2]), rot: ['alarme', 'porta', 'janela', 'sirene'], destaque: 0, regraTxt: ['Com o alarme ligado, basta', 'abrir a porta OU a janela'], resp: ['Não toca', 'Toca'],
+  ondeClicar: 'no alarme, na porta e na janela', instr: e => `O alarme está ${e[0] ? 'ligado' : 'desligado'} e ${e[1] && e[2] ? 'a porta e a janela estão abertas' : e[1] ? 'só a porta está aberta' : e[2] ? 'só a janela está aberta' : 'tudo está fechado'}. A sirene toca?`,
+  porque: e => (!e[0] ? 'Olhe primeiro o alarme: desligado, ele nunca toca a sirene.' : e[1] | e[2] ? 'O alarme está ligado. Agora basta uma das duas aberta.' : 'O alarme está ligado, mas nem a porta nem a janela abriu.'), ...extra });
 
 export const MODULO_TAB3 = {
   id: 'tab3', titulo: 'Tabela com 3 entradas', historia: 'A votação do cinema', capa: 'tabela',
@@ -68,8 +69,8 @@ export const MODULO_TAB3 = {
       { tipo: 'escolha', instr: 'Alguém copiou a tabela e errou UMA linha. Qual?', figura: 'taberro', emLinha: true, ops: [['011', 'txt'], ['100', 'txt'], ['101', 'txt']], certa: 2, ok: 'Isso! Em 101, dois querem: tinha que dar 1.', erro: 'Em cada linha, conte os 1. Com 2 ou mais, tem que dar 1.' },
     ] },
     { nome: 'Desafio', micro: 'O alarme da casa', ganho: 'Medalha da tabela verdade', telas: [
-      casaAlarme({ modo: 'mexer', instr: 'Ligado, o alarme toca se algo abrir. Faça a sirene tocar!', alvo: (e, s) => s === 1, mao: true, ok: 'Tocou! Alarme ligado E alguma coisa aberta.' }),
-      casaAlarme({ modo: 'linha', dadas: [0, 1, 2], ok: 'Tabela do alarme pronta! Ele só toca em 3 linhas.' }),
+      casaAlarme({ modo: 'mexer', instr: 'Faça a sirene tocar! Comece ligando o alarme.', alvo: (e, s) => s === 1, mao: true, ok: 'Tocou! O alarme está ligado E a casa foi aberta.' }),
+      casaAlarme({ modo: 'linha', dadas: [0, 1, 2], ok: 'Tabela pronta! Alarme em 1 E porta OU janela em 1.' }),
       casaAlarme({ modo: 'mexer', inicio: [1, 1, 1], instr: 'Faça silêncio SEM desligar o alarme.', ondeClicar: 'na porta e na janela', alvo: (e, s) => s === 0 && e[0] === 1, ok: 'Isso! Tudo fechado: é a linha 100.' }),
     ] },
   ],

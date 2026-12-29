@@ -459,3 +459,5 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .vadgiro{pointer-events:none;animation:vadbrilha 1.2s var(--t,0s) ease-in-out infinite alternate}.vadgiro .fundo{stroke:#fff3c4;stroke-width:9}.vadgiro .risco{stroke:#ffb300;stroke-width:8;stroke-dasharray:10 6;stroke-linecap:butt;animation:vadgiro .8s var(--t,0s) linear infinite}
 @keyframes vadgiro{to{stroke-dashoffset:-16}}@keyframes vadbrilha{from{filter:drop-shadow(0 0 1px #ffcc13)}to{filter:drop-shadow(0 0 9px #ffcc13) brightness(1.12)}}
 @media (prefers-reduced-motion:reduce){.vadgiro,.vadgiro .risco{animation:none}}
+/* entrada que vem primeiro (o alarme): coluna de outra cor */
+.vtab{isolation:isolate}.vl .bmini>.vgrupo.vcoluna{border:3px solid #8b4fd8;background:#e6d8fa;z-index:-1;left:-10px;right:-10px;top:-9px;border-radius:12px;box-sizing:content-box;translate:0 -1px}.vcab span.dest{color:#fff;background:#8b4fd8;border-radius:8px;box-shadow:0 0 0 3px #8b4fd8}

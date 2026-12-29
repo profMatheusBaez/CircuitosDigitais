@@ -12,7 +12,7 @@ const VOTOS = {
   pipoca: ['Basta um amigo votar “quero” para eles comprarem a pipoca.', [[[0, 0, 0], 'Ninguém votou “quero”: eles ficam sem pipoca.'], [[1, 0, 0], 'Um amigo votou “quero”: eles compram a pipoca!']]],
 };
 const CENAS = {
-  alarme: () => ['A sirene toca com o alarme ligado E a porta OU a janela aberta.', [[[1, 0, 0], 'O alarme está ligado, mas a casa está fechada: a sirene fica quieta.'], [[1, 1, 0], 'O alarme está ligado e a porta abriu: a sirene toca!'], [[1, 0, 1], 'O alarme está ligado e a janela abriu: a sirene também toca!']]],
+  alarme: () => ['Com o alarme ligado, basta abrir a porta OU a janela.', [[[0, 1, 1], 'O alarme está desligado: mesmo com a casa aberta, a sirene não toca.'], [[1, 0, 0], 'Primeiro, o alarme ligado. Agora falta abrir a porta OU a janela.'], [[1, 1, 0], 'Só a porta abriu: já basta, a sirene toca!'], [[1, 0, 1], 'Só a janela abriu: também basta, a sirene toca!'], [[1, 1, 1], 'As duas abriram: a sirene também toca!']]],
   cinto: () => ['Se faltar um cinto, o aviso acende.', [[[1, 1], 'Os dois cintos estão presos: o aviso fica apagado.'], [[1, 0], 'O Caio soltou o cinto: o aviso acende!']]],
   radio: () => ['Só dá para ouvir quando uma pessoa fala por vez.', [[[1, 1], 'Os dois falam juntos: não dá para ouvir ninguém.'], [[1, 0], 'Só a Ana fala: agora dá para ouvir!']]],
   tv: () => ['O controle escolhe qual aparelho aparece na tela.', [[[1, 0, 0], 'O controle está em 0: a tela mostra o videogame.'], [[1, 0, 1], 'O controle está em 1: a tela mostra a antena, que está desligada.'], [[0, 1, 1], 'A antena ligou: a imagem dela aparece na tela!']]],
@@ -93,6 +93,15 @@ export function painelRegra(t, passo, antes, fim, deitado = false) {
   const ents = passo ? passo.ents : Array(t.n).fill(0), sai = passo ? passo.sai : null, mudou = k => !!passo && (!antes || antes.ents[k] !== ents[k]);
   const setaLado = x => `<g transform="translate(${x},75) rotate(-90) translate(-160,-20)">${seta(0)}</g>`, raios = e => (fim ? `<g transform="scale(${e})">${RAIOS}</g>` : '');
   let c, larg = 320, alt = 352;
+  if (t.cena === 'alarme') { // duas condições, uma em cada quadro: o alarme ligado E uma das duas aberta (ou as duas)
+    const [a, b, d] = passo ? ents : [null, null, null], ok1 = a === 1, ok2 = b === 1 || d === 1, cor = '#8b4fd8';
+    const quadro = (x, y, w, h, z, fundo, ok, corpo) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${fundo}" stroke="${z}" stroke-width="4"/>${corpo}${passo ? `<g transform="translate(${x + w - 4},${y + 6})"><g class="vchega"><circle r="17" fill="${ok ? '#148a32' : '#7b8896'}" stroke="#fff" stroke-width="3"/><path d="${ok ? 'M-7,0 l5,6 9,-11' : 'M-5,-5 L5,5 M5,-5 L-5,5'}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>` : ''}`;
+    const alarme = (x, y) => quadro(x, y, 118, 104, cor, '#e6d8fa', ok1, bit(x + 59, y + 42, a, 60, mudou(0)) + tx(x + 59, y + 94, 'alarme', 20, cor));
+    const casa = (x, y) => quadro(x, y, 216, 104, '#2f80ed', '#e8f1ff', ok2, bit(x + 50, y + 42, b, 60, mudou(1)) + tx(x + 108, y + 51, 'OU', 25, '#5b2ea6') + bit(x + 166, y + 42, d, 60, mudou(2)) + tx(x + 50, y + 94, 'porta', 20, '#2f80ed') + tx(x + 166, y + 94, 'janela', 20, '#2f80ed'));
+    const sirene = (x, y, l) => `<g transform="translate(${x},${y})">${passo && sai ? `<g transform="scale(${l / 105})">${RAIOS}</g>` : ''}<g class="${passo && sai ? 'vpganha' : ''}">${bit(0, 0, sai, l, false)}</g></g>${tx(x, y + l * 0.92 + 4, 'sirene', 20, '#148a32')}`;
+    c = deitado ? alarme(8, 24) + tx(147, 88, 'E', 30, '#5b2ea6') + casa(168, 24) + `<g transform="translate(0,1)">${setaLado(404)}</g>` + sirene(506, 72, 62) : alarme(101, 12) + tx(160, 145, 'E', 30, '#5b2ea6') + casa(52, 158) + `<g transform="translate(64,109) scale(.6)">${seta(264)}</g>` + sirene(160, 340, 62);
+    return `<svg viewBox="0 0 ${deitado ? '568 150' : '320 406'}" class="vppecas" role="img" aria-label="regra em peças">${c}</svg>`;
+  }
   if (t.precisa) {
     const n = t.precisa, quer = ents.reduce((s, v) => s + v, 0), tinha = antes ? antes.ents.reduce((s, v) => s + v, 0) : 0, vao = 104, x0 = deitado ? 52 : 160 - (n - 1) * vao / 2 - (t.ouMais ? 18 : 0), y0 = deitado ? 66 : 62, fx = x0 + (n - 1) * vao + (t.ouMais ? 90 : 56);
     c = Array.from({ length: n }, (_, k) => { const on = k < quer; return `<g transform="translate(${x0 + k * vao},${y0})"><g class="${on && k >= tinha ? 'vpsobe' : ''}"><rect x="-5" y="18" width="10" height="44" rx="4" fill="#b98a5e"/><rect x="-48" y="-28" width="96" height="50" rx="12" fill="${on ? COR.um : '#fff'}" stroke="${on ? '#fff' : COR.um}" stroke-width="3" ${on ? '' : 'stroke-dasharray="7 5"'}/>${tx(0, 6, 'QUERO', 24, on ? '#fff' : '#b35c00')}</g></g>`; }).join('') + (t.ouMais ? tx(x0 + (n - 1) * vao + 66, y0 + 12, '+', 44, '#b35c00') : '')
