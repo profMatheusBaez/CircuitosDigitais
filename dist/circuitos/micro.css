@@ -346,8 +346,8 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .cvidro{fill:#a9cdf5;fill-opacity:.26}
 .cluz{opacity:0;transition:opacity .18s ease-in}.ab-luz .cluz{opacity:var(--o);transition:opacity .3s ease-out .22s}
 .cescuro{opacity:.8;transition:opacity .18s ease-in}.ab-luz .cescuro{opacity:0;transition:opacity .3s ease-out .22s}
-[class*="cse-"]{transition:opacity .15s}.cse-tras1,.cse-frente1,.cse-luz1,.cse-fundos1,.cse-sino1{opacity:0}
-.ab-tras .cse-tras1,.ab-frente .cse-frente1,.ab-luz .cse-luz1,.ab-fundos .cse-fundos1,.ab-sino .cse-sino1{opacity:1}.ab-tras .cse-tras0,.ab-frente .cse-frente0,.ab-luz .cse-luz0,.ab-fundos .cse-fundos0,.ab-sino .cse-sino0{opacity:0}
+[class*="cse-"]{transition:opacity .15s}.cse-tras1,.cse-frente1,.cse-luz1{opacity:0}
+.ab-tras .cse-tras1,.ab-frente .cse-frente1,.ab-luz .cse-luz1{opacity:1}.ab-tras .cse-tras0,.ab-frente .cse-frente0,.ab-luz .cse-luz0{opacity:0}
 .ab-luz .cse-luz1,.ab-luz .cse-luz0{transition-delay:.22s}
 .cenergia{stroke-dasharray:1 20;animation:cenergia .6s linear infinite}@keyframes cenergia{to{stroke-dashoffset:-21}}
 .crabo{transform-box:fill-box;transform-origin:100% 100%}.ab-luz .crabo{animation:crabo .32s ease-in-out infinite alternate}@keyframes crabo{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
@@ -356,7 +356,7 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .cmao{pointer-events:none;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .3s}.cmao-anel{fill:none;stroke:#ffcc13;stroke-width:6;opacity:0}.cmao.aperta .cmao-anel{animation:cmao .5s ease-out}@keyframes cmao{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
 @media (prefers-reduced-motion:reduce){.crabo,.cpisca,.cestrela,.cenergia,.ab-luz .crabo{animation:none}}
 .cmao-pele{fill:#ffe1c4;stroke:#103765;stroke-width:3.5;stroke-linejoin:round;opacity:.92}
-/* cenas em 3D: interior do carro (carro3d.js) e casa da campainha (campainha3d.js) */
+/* interior do carro em 3D (carro3d.js) */
 .c3d{width:min(100%,1500px,calc(62vh*1.96));display:flex;flex-direction:column;gap:12px}
 .c3tela{position:relative;aspect-ratio:900/400;border-radius:26px;overflow:hidden;background:#0d1530;border:3px solid #d6e2ee}
 .c3cena{position:absolute;inset:0;transform-origin:49% 8%;transform-box:border-box}.c3cena canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s;touch-action:manipulation}.pronta canvas{opacity:1}
@@ -370,7 +370,6 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .c3leg{margin:0;padding:12px 18px;border-radius:14px;background:#103765;color:#fff;text-align:center;font:800 clamp(19px,1.75vw,34px)/1.3 var(--ui)}
 @media (max-width:760px){.c3d{width:100%}.c3tela{aspect-ratio:1/1.08}.c3placar{left:8px;right:8px;transform:none;justify-content:space-between;padding:8px;align-items:flex-start}.c3bit{flex-direction:column;gap:4px;text-align:center;font-size:14px}.c3fio{flex:1;margin:16px 4px 0;height:6px}.c3mao{width:17%;margin:-3% 0 0 -6%}.c3leg{font-size:20px}}
 @media (prefers-reduced-motion:reduce){.c3fio i{animation:none}}
-.c3casa .c3tela{background:#bfe4fb}@media (max-width:760px){.c3casa .c3tela{aspect-ratio:1.4}.c3longo{display:none}}
 /* painel de cores em hexa */
 .pnnome{font:900 18px var(--ui)}.pnhex{font:900 50px ui-monospace,Consolas,Menlo,monospace}.mpainel text{pointer-events:none;user-select:none;-webkit-user-select:none}
 /* o toque é decidido no svg inteiro: nos grupos de dentro o navegador ignora. No celular as luzes andam de lado, e deslizar para cima ainda rola a página */
@@ -418,3 +417,13 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .vguarda{animation:vguarda .35s ease-in forwards}@keyframes vguarda{to{translate:0 60px;opacity:0}}
 .vespera{opacity:.55}
 @media (prefers-reduced-motion:reduce){.vchega,.vbaixa{animation:none}.vguarda{display:none}}
+
+/* a campainha das duas portas (cena-campainha.js) */
+.kcgente{cursor:pointer;outline:none}.kcgente:hover,.kcgente:focus-visible{filter:brightness(1.1)}
+.kc-frente1,.kc-fundos1,.kc-sino1{opacity:0}.kc-frente .kc-frente1,.kc-fundos .kc-fundos1,.kc-sino .kc-sino1{opacity:1}
+.kconda{opacity:0}.kc-sino .kconda{animation:vonda 1s ease-out infinite}
+.kc-sino .kcsino{animation:kcsino .42s ease-in-out infinite alternate}@keyframes kcsino{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+.kcrabo{transform-box:fill-box;transform-origin:0 100%}.kc-sino .kcrabo{animation:kcrabo .28s ease-in-out infinite alternate}@keyframes kcrabo{from{transform:rotate(-14deg)}to{transform:rotate(18deg)}}
+.kccara{transform:translateX(var(--olha,0));transition:transform .3s}
+.kcguia{opacity:0;transition:opacity .3s;pointer-events:none}.kcguia.ve{opacity:1}
+@media (prefers-reduced-motion:reduce){.kc-sino .kcsino,.kc-sino .kcrabo,.kc-sino .kconda{animation:none}.kc-sino .kconda{opacity:.6}}

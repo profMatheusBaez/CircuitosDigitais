@@ -32,7 +32,7 @@ import { MODULO_TRI } from './licoes-tri.js';
 import { CAMADAS_SINAL, quatroRadios } from './cena-sinal.js';
 import { MODULO_BIT } from './licoes-bit.js';
 import { MODULO_AND, MODULO_OR, MODULO_XOR } from './licoes-portas.js';
-import { CAMPAINHA } from './cena-carro.js';
+import { cenaCampainha, cenaCampainhaCel, ligarCampainha } from './cena-campainha.js';
 import { MODULO_BIN, MODULO_MEM } from './licoes-tempo.js';
 const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_BUFFER, MODULO_AND, MODULO_OR, MODULO_XOR];
 const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_TRI, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA, MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA, MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA, MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA, MODULO_PECAS, MODULO_INSTR, MODULO_CICLO, MODULO_PROGR];
@@ -1046,6 +1046,7 @@ ${etiq(450, 345, 'só liga com as DUAS coisas', '#8b4fd8')}</g>`,
   microEnt: () => cadeia([['porta fechada', null, 'porta', 1], ['botão LIGA', null, 'botao', 1]], ['', '#8b4fd8'], ['micro-ondas', null, 'micro']),
   microAnd: () => cadeia([['porta fechada', 1, 'chave', 1], ['botão pressionado', 1, 'chave', 1]], ['AND', COR.and, 'and'], ['LED = micro-ondas ligado', 1]),
   carro: cenaCarro, carroCel: cenaCarroCel,
+  campainha: cenaCampainha, campainhaCel: cenaCampainhaCel,
   carroRegra: () => {
     // a porta de trás e a da frente na mesma ordem da cena do carro; cada fio chega num ponto próprio da peça
     const pilula = (x, txt, cor) => `<rect x="${x - 100}" y="22" width="200" height="36" rx="18" fill="${cor}"/><text x="${x}" y="46" text-anchor="middle" style="font:900 16px var(--ui);fill:#fff;letter-spacing:.04em">${txt}</text>`;
@@ -1416,13 +1417,6 @@ ${[[330, 290, 34], [620, 285, 40], [700, 300, 30], [860, 290, 36]].map(([x, y, r
 <rect x="496" y="160" width="10" height="150" rx="4" fill="#4a5663"/><rect x="480" y="128" width="42" height="40" rx="8" fill="#ffd83d" stroke="#d9a400" stroke-width="3"/><circle cx="501" cy="148" r="50" fill="#ffd83d" opacity=".25"><animate attributeName="opacity" values=".15;.35;.15" dur="1.6s" repeatCount="indefinite"/></circle><path d="M476,128 h50 l-6,-12 h-38z" fill="#4a5663"/>
 ${etiq(501, 98, 'acesa de dia: desperdício!', '#e2467f')}
 ${etiq(700, 200, 'deve acender: ESCURO E tem GENTE', '#8b4fd8')}</g></svg>`,
-  campainha: () => `<svg viewBox="0 0 900 380" class="mcena"><defs><clipPath id="cclip"><rect width="900" height="380" rx="30"/></clipPath></defs><g clip-path="url(#cclip)"><rect width="900" height="380" fill="#cfeaff"/><rect y="320" width="900" height="60" fill="#7cc47f"/>
-<path d="M140,150 L450,50 L760,150z" fill="#a0523c"/><rect x="160" y="150" width="580" height="175" fill="#f3e6cf"/><rect x="160" y="150" width="580" height="175" fill="none" stroke="#c9b38f" stroke-width="4"/>
-<rect x="200" y="200" width="80" height="125" rx="4" fill="#2f80ed"/><circle cx="268" cy="265" r="5" fill="#ffd34d"/><rect x="292" y="235" width="20" height="30" rx="5" fill="#fff" stroke="#8a96a3" stroke-width="2"/><circle cx="302" cy="250" r="6" fill="#e2467f"/>
-<rect x="620" y="200" width="80" height="125" rx="4" fill="#1fa463"/><circle cx="632" cy="265" r="5" fill="#ffd34d"/><rect x="588" y="235" width="20" height="30" rx="5" fill="#fff" stroke="#8a96a3" stroke-width="2"/><circle cx="598" cy="250" r="6" fill="#e2467f"/>
-<path d="M312,250 C380,250 400,190 440,190 M588,250 C520,250 500,190 460,190" stroke="#8a96a3" stroke-width="4" fill="none" stroke-dasharray="7 5"/>
-<g transform="translate(450,190)"><g><animateTransform attributeName="transform" type="rotate" values="0;-14;14;-10;10;0;0" dur="1.8s" repeatCount="indefinite"/><path d="M-26,14 q0,-40 26,-42 q26,2 26,42z" fill="#ffd34d" stroke="#d9a400" stroke-width="3"/><rect x="-32" y="12" width="64" height="8" rx="4" fill="#d9a400"/><circle cy="26" r="6" fill="#d9a400"/></g><path d="M38,-10 q10,10 0,20 M48,-18 q18,18 0,36" stroke="#d97a00" stroke-width="3" fill="none"/></g>
-${etiq(240, 352, 'botão da FRENTE', '#2f80ed')}${etiq(660, 352, 'botão dos FUNDOS', '#148a32')}${etiq(450, 120, 'uma campainha só', '#d97a00')}</g></svg>`,
   garagem: () => `<svg viewBox="0 0 900 380" class="mcena"><defs><clipPath id="gclip"><rect width="900" height="380" rx="30"/></clipPath></defs><g clip-path="url(#gclip)"><rect width="900" height="380" fill="#1d2b4a"/>${[[90, 60], [200, 110], [620, 50], [700, 140], [330, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#fff" opacity=".8"/>`).join('')}<path d="M806,52 a26,26 0 1 0 20,40 a20,20 0 1 1 -20,-40z" fill="#f4f1c9"/>
 <path d="M240,150 L450,80 L660,150z" fill="#5a3d3d"/><rect x="260" y="150" width="380" height="180" fill="#c9b38f"/><rect x="300" y="200" width="300" height="130" fill="#6f7b88"/>${[0, 1, 2, 3, 4].map(k => `<path d="M300,${218 + k * 24} H600" stroke="#56616d" stroke-width="4"/>`).join('')}
 <rect x="425" y="160" width="50" height="22" rx="6" fill="#4a5663"/><ellipse cx="450" cy="184" rx="18" ry="6" fill="#e3e8ee"/>
@@ -1816,8 +1810,8 @@ function render() {
   const continuar = `<span class="pdica">${toqueTela ? '' : `Aperte ${kbd('Enter')} para continuar`}</span>` + botaoP('CONTINUAR');
   if (estado.ps) [corpo, rod] = telaPensar(t);
   else if (t.tipo === 'historia') {
-    corpo = `<div class="ppalco">${t.tresD ? moldura3D(`${t.texto} ${t.destaque}`, 0, 1, CAMPAINHA) : `${CENAS[t.cena]()}<div class="phist"><p>${t.texto}</p><b>${t.destaque}</b></div>`}</div>`;
-    rod = rodape((t.tresD ? `<span class="pdica" style="margin-right:1.2em">${toqueTela ? 'Toque' : 'Clique'} nos visitantes</span>` : '') + continuar);
+    corpo = `<div class="ppalco">${CENAS[t.cena]()}<div class="phist"><p>${t.texto}</p><b>${t.destaque}</b></div></div>`;
+    rod = rodape(continuar);
   } else if (t.tipo === 'energia') {
     const et = t.etapas[estado.etapa] || t.etapas.at(-1), visto = estado.vistos;
     corpo = instr(estado.resp ? (t.fim || 'Você mandou 1 e 0!') : estado.festa || estado.bloqueio ? `Isso! ✓ ${t.etapas[estado.etapa - 1] ? `Você mandou o bit ${t.etapas[estado.etapa - 1].quer}.` : ''}` : et.instr) + `<div class="ppalco">${circuitoEnergia(estado.on, { clicavel: !estado.resp, mostraBit: visto.has(estado.on), legenda: estado.legenda || '', mao: !t.semMao && !estado.resp && !estado.bloqueio ? true : estado.dica })}</div>`;
@@ -2201,21 +2195,17 @@ function clicarPino(id, lado, k = 0) {
 }
 function ligarTela() {
   $('#pbt')?.addEventListener('click', principal);
-  ligarCarro(app, tocar);
+  ligarCarro(app, tocar); ligarCampainha(app, tocar);
   const pn = app.querySelector('.mpainel'); if (pn && !estado.resp && estado.t.lamp) pn.querySelectorAll('.pnlamp').forEach(g => {
     g.addEventListener('click', () => mexerLuz(Number(g.dataset.i)));
     g.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); mexerLuz(Number(g.dataset.i)); } });
   });
   else if (pn && !estado.resp) ligarPainel(pn, estado.pn, opPainel(), mudouPainel);
   const c3 = app.querySelector('.c3d');
-  if (c3) {
-    const casa = c3.classList.contains('c3casa'), t = estado.t;
-    (casa ? import('./campainha3d.js').then(m => m.montarCampainha3D) : import('./carro3d.js').then(m => m.montarCarro3D)).then(montar => { if (c3.isConnected) montar(c3, tocar); }).catch(() => {
-      if (!c3.isConnected) return; // aparelho sem 3D: entra a cena desenhada
-      if (casa) { app.querySelector('.pdica')?.remove(); c3.outerHTML = `${CENAS[t.cena]()}<div class="phist"><p>${t.texto}</p><b>${t.destaque}</b></div>`; return; }
-      const cam = t.camadas[estado.etapa]; c3.outerHTML = desenharZoom(cam.cena, cam.legenda, estado.etapa, t.camadas.length, cam.foco); ligarCarro(app, tocar);
-    });
-  }
+  if (c3) import('./carro3d.js').then(m => { if (c3.isConnected) m.montarCarro3D(c3, tocar); }).catch(() => {
+    if (!c3.isConnected) return; // aparelho sem 3D: entra a cena desenhada
+    const cam = estado.t.camadas[estado.etapa]; c3.outerHTML = desenharZoom(cam.cena, cam.legenda, estado.etapa, estado.t.camadas.length, cam.foco); ligarCarro(app, tocar);
+  });
   app.querySelectorAll('.interruptor.clicavel').forEach(g => g.addEventListener('click', mexerInterruptor));
   app.querySelectorAll('.no-chave.clicavel').forEach(g => g.addEventListener('click', () => mexerChave(g.dataset.id)));
   app.querySelectorAll('.pop[data-psv]').forEach(b => b.addEventListener('click', () => clicarPensar(b.dataset.psv === 'null' ? null : Number(b.dataset.psv))));
