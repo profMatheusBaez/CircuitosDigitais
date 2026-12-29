@@ -159,3 +159,13 @@ test('porta lógica nunca é chamada de "peça" nas telas (rigor técnico)', asy
   const { readdirSync, readFileSync } = await import('node:fs'), pasta = new URL('../dist/circuitos/', import.meta.url);
   for (const arq of readdirSync(pasta).filter(a => a.endsWith('.js'))) assert.doesNotMatch(readFileSync(new URL(arq, pasta), 'utf8'), /\bpeças? (AND|OR|NOT|NAND|NOR|XOR|XNOR|BUFFER|TRI)\b/, arq);
 });
+
+test('todos os desenhos de passagem (cena para símbolo) são montados sem erro', async () => {
+  const m = await import('../dist/circuitos/ponte-simbolo.js');
+  for (const cel of [false, true]) {
+    for (const k of [1, 2, 3]) for (const f of [m.quebraBarra, m.contaPartes]) assert.match(f(k, cel), /</);
+    for (const k of [1, 2]) for (const f of [m.viraBolinha, m.contaParenteses]) assert.match(f(k, cel), /</);
+    assert.match(m.gradeLinha(cel), /</);
+  }
+  assert.match(m.mesmaIdeia([['a', ['x', 'y']], ['b', ['z', 'w']]]), /</);
+});
