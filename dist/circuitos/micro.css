@@ -93,15 +93,11 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .legenda-cena{animation:sobe-legenda .35s ease-out}@keyframes sobe-legenda{from{opacity:0;transform:translateY(10px)}}
 
 .c1{color:#ff8a00}.c0{color:#3d7bff}
-.ptab{border-collapse:separate;border-spacing:10px 8px;font:800 22px var(--ui);color:#103765}.ptab th{font-size:16px;color:#52749b;text-transform:uppercase;letter-spacing:.06em;padding:0 10px}.ptab th:last-child{color:var(--c)}
-.ptab td{text-align:center}.bmini{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:12px;color:#fff;font:800 26px var(--ui)}.bmini.b1{background:#ff8a00}.bmini.b0{background:#3d7bff}
-.tcel{position:relative;display:grid;place-items:center;width:70px;height:64px;border-radius:14px;border:3px solid var(--c);background:#fff;cursor:pointer;font:800 28px var(--ui);color:var(--c);box-shadow:0 4px 0 #d6e2ee}.tcel.vazia{border-style:dashed}.tcel .k{position:absolute;right:-12px;bottom:-12px;font-size:11px}
-@media (max-width:700px){.ptab{border-spacing:6px 5px}.bmini{width:40px;height:40px;font-size:20px}.tcel{width:56px;height:50px}}
+.bmini{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:12px;color:#fff;font:800 26px var(--ui)}.bmini.b1{background:#ff8a00}.bmini.b0{background:#3d7bff}
+@media (max-width:700px){.bmini{width:40px;height:40px;font-size:20px}}
 .pmini>svg:not(.mcirc){width:min(38vw,640px);height:auto}
 .popfig svg.fporta{width:clamp(180px,17vw,340px)}
-.ptab{border-spacing:14px 12px;font-size:clamp(18px,1.6vw,28px)}.ptab .bmini{width:clamp(48px,4.4vw,84px);height:clamp(48px,4.4vw,84px);font-size:clamp(24px,2.2vw,42px);border-radius:16px}
-.ptab .tcel{width:clamp(64px,5.6vw,106px);height:clamp(58px,5vw,96px)}.ptab .tcel .bmini{width:80%;height:80%}
-@media (max-width:700px){.pmini>svg:not(.mcirc){width:100%}.ptab{border-spacing:6px 5px}.ptab .bmini{width:40px;height:40px;font-size:20px}.ptab .tcel{width:56px;height:50px}}
+@media (max-width:700px){.pmini>svg:not(.mcirc){width:100%}}
 .mlamp{width:min(92vw,1100px);height:auto;max-height:60vh}.mlamp .lamp.clicavel{cursor:pointer}.mlamp .lamp.clicavel:hover rect:first-child{stroke:#ffb020}
 .pmini>svg.mlamp{width:min(40vw,640px)}.pfig svg.mlamp{width:min(40vw,640px);max-height:40vh}.popfig svg.mlamp{width:clamp(150px,14vw,280px)}
 .memo-pulso.clicavel,.memo-dado.clicavel{cursor:pointer}.memo-pulso.bate rect{fill:#ffb020}
@@ -126,7 +122,6 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .mlamp.mconta{max-height:58vh}
 @media (prefers-reduced-motion:reduce){.mconta .vaium{animation:none}}
 /* tabela de 3 entradas (8 linhas): mais compacta */
-.ptab.t3{border-spacing:8px 4px}.ptab.t3 .bmini{width:40px;height:40px;font-size:20px;border-radius:10px}.ptab.t3 .tcel{height:44px;width:64px}
 /* expressão booleana: barra em cima = NOT */
 .nbar{display:inline-block;border-top:3px solid currentColor;line-height:1.05;padding-top:1px}
 .expr{font:900 1.3em var(--ui);letter-spacing:.04em;white-space:nowrap}
@@ -135,8 +130,6 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .kcel.clicavel{cursor:pointer}.kcel.clicavel:hover rect:first-child{stroke:#1fa463}.kgrupo{animation:kpulsa 1s ease-in-out 2}@keyframes kpulsa{50%{stroke-width:11}}
 @media (max-width:700px){.pkmapa svg.kmapa{width:100%}}
 .mcalc{width:min(100%,1180px);max-height:62vh}.cbit.clicavel,.cop.clicavel{cursor:pointer}.cbit.clicavel:hover rect{stroke:#103765}.cop.clicavel:hover rect{fill:#f1ecfb}
-.ptab.t3 .tcel .bmini{width:32px;height:32px;font-size:18px}
-@media (min-width:1200px) and (min-height:860px){.ptab.t3{border-spacing:12px 6px}.ptab.t3 .bmini{width:52px;height:52px;font-size:26px;border-radius:12px}.ptab.t3 .tcel{height:60px;width:84px}.ptab.t3 .tcel .bmini{width:42px;height:42px;font-size:22px}}
 .pseg svg.mseg{width:min(26vw,360px);height:auto;max-height:58vh}.seg.clicavel{cursor:pointer}.seg.clicavel:hover rect:last-of-type{stroke:#ff3b3b}.seg-on{filter:drop-shadow(0 0 8px #ff3b3b)}
 .pmini>svg.msegfig,.pfig svg.msegfig{width:min(22vw,300px);max-height:40vh}.popfig svg.msegfig{width:clamp(70px,6vw,120px)}
 @media (max-width:700px){.pseg svg.mseg{width:60vw}}
@@ -252,7 +245,7 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .vl{display:flex;align-items:center;gap:14px;border-radius:12px;padding:3px 8px;border:3px solid transparent}.vl.agora{background:#fff3c4;border-color:#ffcc13}.vl.nova .bmini{animation:vpop .4s ease-out}@keyframes vpop{from{transform:scale(.3)}}
 .vl .bmini,.vcab span{width:clamp(44px,2.9vw,56px)}.vtab{box-sizing:border-box}.vl .bmini{height:clamp(32px,4.4vh,46px);font-size:clamp(18px,1.4vw,26px);border-radius:10px}.vl .bmini.vaz{background:#f3f7fb;border:2px dashed #b9cbdc;color:#148a32}
 .vcab span{font:800 clamp(12px,.8vw,16px) var(--ui);color:#2f80ed;text-align:center;white-space:nowrap}.vcab .vsai{color:#148a32}.vsai{margin-left:18px;width:clamp(48px,3.8vw,72px)!important;display:flex;justify-content:center}.vl i{width:22px;font:900 20px var(--ui);color:#d97a00;text-align:center}
-.vl .bmini.vez,.ptab tr.vez .tcel{border:3px solid #ff8a00;background:#ffe08a;color:#7a4a00;animation:vvez 1s ease-in-out infinite}@keyframes vvez{50%{box-shadow:0 0 0 6px #ffcc1388}}
+.vl .bmini.vez{border:3px solid #ff8a00;background:#ffe08a;color:#7a4a00;animation:vvez 1s ease-in-out infinite}@keyframes vvez{50%{box-shadow:0 0 0 6px #ffcc1388}}
 /* setas da ordem de montar a tabela: da esquerda para a direita, de cima para baixo */
 .vtab.rumo{position:relative;padding-left:46px}.vtab.rumo:has(.vdir){padding-top:32px}.vrumo{position:absolute;background:#e2467f;border-radius:3px}.vrumo::after{content:"";position:absolute;border:9px solid transparent}
 .vrumo.vdir{left:46px;right:26px;top:15px;height:5px}.vrumo.vdir::after{left:100%;top:-6.5px;margin-left:-3px;border-left:14px solid #e2467f}
@@ -264,7 +257,7 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 @media (max-width:760px){.ppalco.pviva{flex-direction:column;gap:10px;padding:4px 2px}.vcena{width:100%;gap:8px}.mviva{width:100%;min-width:0}.vops{width:100%;gap:10px}.vbt{flex:1;justify-content:center;padding:8px 10px}.vbt .bmini{width:36px;height:36px}
   .vtab{flex-direction:row;gap:1px;padding:5px 4px;width:100%;justify-content:space-between}.vl{flex-direction:column;gap:3px;padding:3px 2px;border-width:2px}.vl .bmini{width:29px;height:27px;font-size:16px;border-radius:7px}.vcab span{width:auto;height:27px;line-height:27px;font-size:11px}.vsai{margin:5px 0 0;width:auto!important}
   .pops.emlinha{flex-wrap:nowrap;width:100%}.pops.emlinha .pop{min-width:0;flex:1 1 0;min-height:84px}.pfig svg.vfig,.pmini>svg.vfig{width:88vw;max-height:38vh}.popfig svg.vfig{width:62vw}.pop:has(svg.vfig){min-height:0;gap:2px;padding:8px}}
-@media (prefers-reduced-motion:reduce){.vdica,.vbraco,.vpisca circle,.vonda,.vl.nova .bmini,.vl .bmini.vez,.ptab tr.vez .tcel{animation:none}}
+@media (prefers-reduced-motion:reduce){.vdica,.vbraco,.vpisca circle,.vonda,.vl.nova .bmini,.vl .bmini.vez{animation:none}}
 @media (max-width:760px){.pfig svg.vfig{max-height:38vh}}
 
 /* frase → símbolos */
@@ -419,3 +412,9 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .pssome{animation:pssome .2s .65s both}@keyframes pssome{to{opacity:0}}.pssurge{animation:pssurge .25s var(--e,0s) both}@keyframes pssurge{from{opacity:0}}
 @media (max-width:760px){.psguia{flex:1 1 100%}.psguia ol{min-height:64px}.psvez{width:48px;height:48px}.psguia li:not(.aqui) .pstx{display:none}.psguia li.aqui .pstx{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}.psguia li:first-child:nth-last-child(n+6).aqui .pstx{left:0;transform:none}}
 @media (prefers-reduced-motion:reduce){.pspisca,.psvai,.pssome,.pssurge,.pop.pschama,.pspeca .bola-inv{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+/* o que acabou de chegar aparece com um pulo: 0 ou 1 na tabela, na entrada, na saída e a plaquinha de cada amigo */
+.vchega{transform-box:fill-box;transform-origin:center;animation:vchega .5s ease-out}@keyframes vchega{0%{scale:.3;opacity:0}60%{scale:1.22;opacity:1}100%{scale:1}}
+.vbaixa{animation:vbaixa .6s ease-out}@keyframes vbaixa{0%{translate:0 70px;opacity:0}55%{translate:0 -16px;opacity:1}78%{translate:0 5px}100%{translate:0 0}}
+.vguarda{animation:vguarda .35s ease-in forwards}@keyframes vguarda{to{translate:0 60px;opacity:0}}
+.vespera{opacity:.55}
+@media (prefers-reduced-motion:reduce){.vchega,.vbaixa{animation:none}.vguarda{display:none}}
