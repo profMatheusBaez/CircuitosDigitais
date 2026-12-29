@@ -1,4 +1,4 @@
-/* Tema claro do FPGA EDU sobre o estilo do RetroMCU. 1 = laranja, 0 = azul, como no resto do site. */
+/* Tema claro do Circuitos Digitais sobre o estilo do RetroMCU. 1 = laranja, 0 = azul, como no resto do site. */
 :root{--base:#e5f5ff;--well:#fff;--sheet:#fff;--line:#bcd3e7;--text:#103765;--dim:#4a6b91;--gold:#c96f00;--addr:#c96f00;--code:#d93025;--data:#007d8b;--res:#7d3fd0;--io:#148a32;--bad:#d93025;color-scheme:light}
 body{font-family:'Segoe UI',system-ui,-apple-system,'Nunito',sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"top" "main"}
 a{color:#007d8b}#top{justify-content:space-between}#top em{font-style:normal;color:#0097a7}#top b{font-size:19px;color:#103765}.volta{font-weight:700;text-decoration:none;padding:8px 0}

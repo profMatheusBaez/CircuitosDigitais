@@ -1,4 +1,4 @@
-# FPGA EDU
+# Circuitos Digitais
 
 Plataforma educacional em português para ensinar FPGA a alunos do Ensino Fundamental II, com a placa **Sipeed Tang Primer 20K + Dock** (GW2A-LV18PG256C8/I7).
 

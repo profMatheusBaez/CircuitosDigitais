@@ -4,7 +4,7 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 /* topo */
 .mtopo{display:flex;align-items:center;gap:16px;padding:16px clamp(16px,4vw,64px)}
 .mmarca{display:flex;align-items:center;gap:10px;text-decoration:none;color:#103765}.mmarca b{font-size:22px}.mmarca em{font-style:normal;color:#0097a7}
-.mlogo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#00aaba,#007e8c)}.mlogo .ui-icon{width:24px;height:24px}
+.mlogo{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#00aaba,#007e8c)}.mlogo .ui-icon{width:24px;height:24px}
 .mvoltar{display:flex;align-items:center;gap:6px;text-decoration:none;color:#103765;font-weight:700;background:#fff;border:1px solid #d6e6f2;border-radius:12px;padding:8px 14px}
 .mplacar{margin-left:auto;display:flex;gap:12px;align-items:center}.mplacar>span{display:flex;gap:6px;align-items:center;background:#fff;border:1px solid #d6e6f2;border-radius:12px;padding:8px 14px;color:#d9a400}.mplacar>span b{color:#103765}
 .msom{display:flex;gap:6px;align-items:center;background:#fff;border:1px solid #d6e6f2;border-radius:12px;padding:8px 14px;font:600 14px var(--ui);color:#52749b;cursor:pointer}.msom .ui-icon,.mplacar .ui-icon{width:18px;height:18px}

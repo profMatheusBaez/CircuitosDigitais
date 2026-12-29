@@ -93,7 +93,7 @@ const modDe = u => (MODULOS.find(m => m.unidades && m.unidades.includes(u)) || M
 const feitasDe = u => u.fases.filter((_, i) => prog.fases[u.id + '/' + i]).length;
 
 function topoApp(voltar) {
-  return `<header class="mtopo">${voltar ? `<a class="mvoltar" href="${voltar}">${icone('esq')} Voltar</a>` : ''}<a class="mmarca" href="#"><span class="mlogo">${icone('chip')}</span><b>FPGA <em>EDU</em></b></a>
+  return `<header class="mtopo">${voltar ? `<a class="mvoltar" href="${voltar}">${icone('esq')} Voltar</a>` : ''}<a class="mmarca" href="#"><span class="mlogo">${icone('chip')}</span><b>Circuitos <em>Digitais</em></b></a>
     <div class="mplacar"><span>${icone('estrela')} <b>${prog.xp}</b> XP</span>${botaoTema('msom')}<button class="msom som" aria-label="Som ligado ou desligado">${icone(sons.mudo ? 'pausa' : 'play')} Som ${sons.mudo ? 'desligado' : 'ligado'}</button></div></header>`;
 }
 function ligarSom() { const b = $('.msom.som'); if (b) b.addEventListener('click', () => { alternarMudo(); b.innerHTML = `${icone(sons.mudo ? 'pausa' : 'play')} Som ${sons.mudo ? 'desligado' : 'ligado'}`; tocar('clique'); }); }

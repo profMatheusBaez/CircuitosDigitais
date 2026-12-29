@@ -27,7 +27,7 @@ export function projetoGowin(circuito, { nome = 'oficina', pulsosPorSegundo = 2 
   const aluno = paraVerilog(circuito, 'meu_circuito');
 
   const top = [
-    '// Projeto gerado pela Oficina de circuitos do FPGA EDU',
+    '// Projeto gerado pela Oficina de circuitos do Circuitos Digitais',
     '// Placa: ' + PLACA.nome + ' (' + PLACA.part + ')',
     '',
     aluno,
