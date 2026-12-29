@@ -1,5 +1,6 @@
 // Cenas do dia a dia que respondem aos 0 e 1. Cada uma desenha 640 x 340 a partir de (entradas, saída, opções).
 // Entrada null = não existe nesta tela. Saída null = escondida ("?").
+import { luva } from './luva.js';
 import { COR } from './arte.js';
 
 export const tx = (x, y, t, tam, cor = COR.texto, anc = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anc}" style="font:900 ${tam}px var(--ui);fill:${cor}">${t}</text>`;
@@ -194,7 +195,7 @@ export function ondaViva(x, y, W, amostras, linhas, passos = 14) {
   });
   return c;
 }
-export const maoCena = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="26" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
+export const maoCena = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="26" class="mao-anel"/>${luva()}</g>`;
 // parte da cena que o aluno pode pressionar: op.toca[k] traz a classe e o nome que o jogo escuta
 export const tocavel = (op, k, x, y, w, h, corpo) => { const t = op.toca && op.toca[k], g = op.guia === k; return `<g ${t || ''}>${g ? `<rect class="vdica" x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="#ff8a00" stroke-width="6" stroke-dasharray="14 8"/>` : ''}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>${corpo}</g>`; };
 

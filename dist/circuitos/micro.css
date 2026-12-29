@@ -50,7 +50,7 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .pino{fill:#556580;stroke:#fff;stroke-width:4;cursor:pointer}.pino.sai{fill:#0097a7}.pino.sel{fill:#ffc83d;stroke:#ff8a00}.pino.alvo{fill:#1fa463;animation:pisca-term .7s infinite}
 .pino:hover{stroke:#ffc83d}
 .mao-fantasma{pointer-events:none;transform:translate(var(--x),var(--y));animation:mao-toca 1.4s ease-in-out infinite}
-.mao-anel{fill:#ffc83d33;stroke:#ffc83d;stroke-width:4}.mao-ponta{fill:#fff;stroke:#103765;stroke-width:4;stroke-linejoin:round;opacity:.9}
+.mao-anel{fill:#ffc83d33;stroke:#ffc83d;stroke-width:4}
 @keyframes mao-toca{0%,100%{transform:translate(var(--x),var(--y))}50%{transform:translate(calc(var(--x) + 6px),calc(var(--y) + 8px))}}
 .mao-fantasma.arrasta{animation:mao-arrasta 2s ease-in-out infinite}
 @keyframes mao-arrasta{0%,15%{transform:translate(var(--x),var(--y))}75%,100%{transform:translate(var(--x2),var(--y2))}}
@@ -364,7 +364,6 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 .cestrela{animation:cestrela 3.2s ease-in-out infinite}@keyframes cestrela{50%{opacity:.35}}
 .cmao{pointer-events:none;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .3s}.cmao-anel{fill:none;stroke:#ffcc13;stroke-width:6;opacity:0}.cmao.aperta .cmao-anel{animation:cmao .5s ease-out}@keyframes cmao{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
 @media (prefers-reduced-motion:reduce){.crabo,.cpisca,.cestrela,.cenergia,.ab-luz .crabo{animation:none}}
-.cmao-pele{fill:#ffe1c4;stroke:#103765;stroke-width:3.5;stroke-linejoin:round;opacity:.92}
 /* interior do carro em 3D (carro3d.js) */
 .c3d{width:min(100%,1500px,calc(62vh*1.96));display:flex;flex-direction:column;gap:12px}
 .c3tela{position:relative;aspect-ratio:900/400;border-radius:26px;overflow:hidden;background:#0d1530;border:3px solid #d6e2ee}
