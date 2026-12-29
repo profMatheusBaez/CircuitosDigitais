@@ -73,7 +73,7 @@ export const MODULO_NAND = {
       { tipo: 'escolha', instr: 'Qual porta é o contrário da OR?', ops: [['NAND', 'p-nand'], ['NOR', 'p-nor'], ['XOR', 'p-xor']], certa: 1,
         ok: 'Isso! NOR = OR + NOT.', erro: 'Procure o símbolo da OR com a bolinha vermelha na saída.' },
       { tipo: 'toque', instr: 'Deixe a NAND apagada.', circ: circ('nand', 0, 0, 'A', 'B', 'luz'), alvo: e => e.val.l === 0, mao: null,
-        ok: 'Isso! As duas em 1 apagam a NAND.' },
+        ok: 'Isso! As duas entradas em 1 apagam a NAND.' },
     ] },
     { nome: 'Desafio', micro: 'A porta que faz todas', ganho: 'Medalha das portas do contrário', telas: [
       { tipo: 'historia', cena: 'fabrica', texto: 'As fábricas de chips adoram a NAND: só com ela dá para montar qualquer outra porta.', destaque: 'Vamos fazer um NOT só com uma NAND?' },

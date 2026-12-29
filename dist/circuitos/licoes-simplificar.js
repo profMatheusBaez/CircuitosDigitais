@@ -194,9 +194,13 @@ export const MODULO_KARNAUGH = {
       E('Qual destes mapas dá para encurtar?', [['', 'k2-0001'], ['', 'k2-0110'], ['', 'k2-0101']], 2, 'Isso! Os dois 1 são vizinhos.', 'Procure dois 1 lado a lado. Na diagonal não vale.'),
     ] },
     { nome: 'Sem ajuda', micro: 'Pão, suco e fruta', ganho: 'Você fez um grupo de 4', telas: [
-      { tipo: 'conceito', nome: 'COM 3 LETRAS, 8 CASAS', frase: 'As colunas vão <b>00, 01, 11, 10</b>: assim só uma letra muda por vez.', figura: 'k3-00110011' },
+      { tipo: 'zoom', camadas: [
+        { titulo: 'Agora tem fruta. Cada coluna é um jeito de S e F.', cena: 'colunas1', legenda: 'De 01 para 10 mudam duas letras. Não são vizinhas!' },
+        { titulo: 'Troque as duas últimas colunas de lugar.', cena: 'colunas2', legenda: 'Agora só uma letra muda de cada vez.' },
+      ] },
+      { tipo: 'conceito', nome: 'COM 3 LETRAS, 8 CASAS', frase: 'As colunas ficam em <b>00, 01, 11, 10</b>. Assim, as vizinhas mudam só uma letra.', figura: 'k3-00110011' },
       K('O combo sai com 2 itens ou mais. Complete!', 3, maioria, { dadas: [0, 1], cenario: casaK(3, maioria, '2 ou mais'), ok: 'Isso! Todo par de itens ganha o combo.', erro: 'Conte os itens da cena: são 2 ou mais?' }),
-      G('Outro pedido: junte as quatro casas com 1.', 3, suco, [2, 3, 6, 7], { cenario: casaK(3, suco, 'P·S·F + ...'), ok: 'O P e o F mudam e somem. Sobrou só o S!', erro: 'Os 1 formam um quadrado de 4 casas.' }),
+      G('Outro pedido: junte as quatro casas com 1.', 3, suco, [2, 3, 6, 7], { cenario: casaK(3, suco, 'tem suco'), ok: 'O P e o F mudam e somem. Sobrou só o S!', erro: 'Os 1 formam um quadrado de 4 casas.' }),
       E('Um grupo de 4 deixou quantas letras?', ['1', '2', '3'], 0, 'Isso! Grupo de 4 tira duas letras.', 'Eram P, S e F. Duas mudaram e sumiram.', { emLinha: true, figura: 'k3-00110011-g2367' }),
     ] },
     { nome: 'Desafio', micro: 'Encurte o pedido', ganho: 'Medalha do mapa', telas: [

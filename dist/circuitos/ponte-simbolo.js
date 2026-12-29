@@ -33,7 +33,7 @@ export function faixaConta({ porta, nomes, letras, sinal, falas }, xs, ents, sai
 // ---------- desenho de passagem com a cena do lado (PC) ou em cima (celular). corpo: desenhado numa folha de 460 de largura, de y0 a y1 ----------
 export function comCena(cena, corpo, y0, y1, cel = false) {
   const h = y1 - y0, e = cel ? Math.min(1, 236 / h) : Math.min(1.12, 330 / h), clip = `cc${Math.round(h)}${cel ? 'c' : ''}`;
-  const quadro = (x, y, k) => `<clipPath id="${clip}"><rect width="640" height="330" rx="26"/></clipPath><g transform="translate(${x},${y}) scale(${k})"><g clip-path="url(#${clip})">${cena}</g></g>`;
+  const quadro = (x, y, k) => `<clipPath id="${clip}"><rect width="640" height="330" rx="26"/></clipPath><g transform="translate(${x},${y}) scale(${k})"><g class="corviva" clip-path="url(#${clip})">${cena}</g></g>`;
   return '<rect width="900" height="460" fill="#f4fbff"/>' + (cel ? quadro(66, 6, 0.512) + `<g transform="translate(${230 - 230 * e},${182 - y0 * e}) scale(${e})">${corpo}</g>` : quadro(16, 74, 0.59) + `<g transform="translate(${650 - 230 * e},${170 - (y0 + h / 2) * e}) scale(${e})">${corpo}</g>`);
 }
 // ---------- a barra comprida que se quebra (De Morgan), em 3 etapas ----------
@@ -102,4 +102,11 @@ export function contaParenteses(etapa) {
   return `<rect x="${par ? X(2) - 50 : X(0) - 42}" y="${y - 48}" width="${par ? 268 : 252}" height="166" rx="20" fill="#fff3c4" stroke="#ffcc13" stroke-width="5"/>` + linha(B, y) + linha(V, 214)
     + (par ? bit(X(0), y3 - 16, 0) + tx(X(1), y3 + 8, '·', 72, AZUL) + bit(X(2), y3 - 16, 1) : bit(X(0), y3 - 16, 0) + tx(X(1), y3, '+', 48, AZUL) + bit(X(2), y3 - 16, 1))
     + tx(X(3), y3, '=', 44, '#17375e') + bit(X(4), y3 - 16, res) + tx(X(1), y3 + 50, par ? 'certo!' : 'errado!', 28, par ? '#148a32' : '#d63a4a');
+}
+
+// por que o mapa de 3 letras usa 00, 01, 11, 10: o suco (S) e a fruta (F) nas colunas, uma mudança por vez
+export function ordemColunas(etapa) {
+  const cols = etapa === 1 ? ['00', '01', '10', '11'] : ['00', '01', '11', '10'], X = k => 98 + k * 100;
+  return tx(24, 62, 'S', 28, ROXO) + tx(24, 118, 'F', 28, ROXO) + cols.map((c, k) => `<rect x="${X(k) - 36}" y="18" width="72" height="124" rx="16" fill="#fff" stroke="#8b4fd8" stroke-width="4"/>${bit(X(k), 52, +c[0])}${bit(X(k), 108, +c[1])}`).join('')
+    + cols.slice(1).map((c, k) => { const m = (c[0] !== cols[k][0]) + (c[1] !== cols[k][1]), x = X(k) + 50, cor = m === 1 ? '#148a32' : '#d63a4a'; return `<g class="vchega"><path d="M${x - 40},150 q40,34 80,0" fill="none" stroke="${cor}" stroke-width="6"/>${tx(x, 196, `muda ${m}`, 24, cor)}</g>`; }).join('');
 }

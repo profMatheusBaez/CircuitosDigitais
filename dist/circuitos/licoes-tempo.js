@@ -107,7 +107,7 @@ export const MODULO_MEM = {
         { titulo: 'Duas dançarinas formam um número.', cena: 'dancaConta', legenda: 'A Ana vale 2 e a Bia vale 1. Ana levantada, Bia abaixada: 2.' },
       ] },
       memo('conta', [
-        P('Bata o tambor.', 'Ana 0, Bia 1: número 1.'), P('De novo.', 'Ana 1, Bia 0: número 2.'), P('De novo.', 'As duas em 1: número 3.'), P('Agora o próximo pulso.', 'Depois do 3, volta para o 0!'),
+        P('Bata o tambor.', 'Ana 0, Bia 1: número 1.'), P('De novo.', 'Ana 1, Bia 0: número 2.'), P('De novo.', 'Ana 1, Bia 1: número 3.'), P('Agora o próximo pulso.', 'Depois do 3, volta para o 0!'),
       ], 'Elas contaram as batidas em binário!'),
       { tipo: 'conceito', nome: 'CONTADOR (conta os pulsos)', frase: 'Duas memórias juntas <b>contam</b>: 0, 1, 2, 3 e de volta ao 0.', figura: 'm-conta-2' },
       E('Está no 3. Uma batida depois, mostra...', ['4', '0', '2'], 1, 'Isso! Com 2 memórias, depois do 3 volta ao 0.', 'Duas dançarinas só chegam até 3. E depois?', { emLinha: true, cenario: ({ visto }) => ['danca', [0, visto ? 0 : 3], 1, { modo: 'conta', bate: visto }] }),
