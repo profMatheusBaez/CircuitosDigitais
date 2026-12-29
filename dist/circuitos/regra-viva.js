@@ -1,6 +1,7 @@
 // A regra da tabela vira uma figurinha: ela aparece grande na cena, cola no quadro REGRA e espera o clique.
 // O clique abre a regra num popup, com a condição acontecendo passo a passo; só então a tabela começa.
 // Aqui ficam a frase e os passos de cada regra (sem tela, para poder ser testado) e os desenhos.
+import { luva } from './luva.js';
 import { COR } from './arte.js';
 import { barraSvg } from './viva.js';
 
@@ -73,7 +74,7 @@ export function figurinha(cx, cy, w, h, corpo, { selo, de = [0, -200], grande = 
     <path d="M${-x},${-y - dobra} L${-x - dobra},${-y} V${-y - dobra + 7} a7,7 0 0 1 7,-7z" fill="#d9c8f3" stroke="#b79ae6" stroke-width="1.5" stroke-linejoin="round"/>
     <g transform="translate(${-x - 9},${y + 9})"><circle r="15" fill="#8b4fd8" stroke="#fff" stroke-width="3"/><circle cx="-2" cy="-2" r="5.5" fill="none" stroke="#fff" stroke-width="3"/><path d="M2.5,2.5 l5,5" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>
     ${selo === 'gira' ? `<g class="vadgiro" style="--t:-${Date.now() % 24000}ms">${['fundo', 'risco'].map(c => `<rect class="${c}" x="${x - 8}" y="${y - 8}" width="${w + 16}" height="${h + 16}" rx="21" pathLength="240" fill="none"/>`).join('')}</g>` : ''}
-    ${nova ? `<rect class="vadanel" x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" rx="20" fill="none" stroke="#ffcc13" stroke-width="7"/><g class="vadmao" transform="translate(${w * 0.2},${h * 0.18})"><g><circle r="22" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g></g>` : ''}</g></g></g>`;
+    ${nova ? `<rect class="vadanel" x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" rx="20" fill="none" stroke="#ffcc13" stroke-width="7"/><g class="vadmao" transform="translate(${w * 0.2},${h * 0.18})"><g><circle r="22" class="mao-anel"/>${luva()}</g></g>` : ''}</g></g></g>`;
 }
 // a figurinha das tabelas com circuito: só a frase
 export const textoRegra = (linhas, w, h) => { const tam = Math.min(20, (w - 34) / (Math.max(...linhas.map(l => l.length)) * 0.56)); return `<rect x="-40" y="${-h / 2 - 9}" width="80" height="20" rx="10" fill="#8b4fd8"/>${tx(0, -h / 2 + 6, 'REGRA', 13, '#fff')}` + linhas.map((l, i) => tx(0, (i ? 27 : 3) + (h > 80 ? 0 : -2), l, tam, '#5b2ea6')).join(''); };

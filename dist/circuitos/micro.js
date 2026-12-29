@@ -39,7 +39,7 @@ const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MO
 import { tocar, sons, alternarMudo } from './sons.js';
 import { encaixar, aoMudarJanela } from './encaixe.js';
 import { marcaLetras } from './inversa.js';
-import { apontarOpcoes } from './luva.js';
+import { apontarOpcoes, deitarLuva, luva } from './luva.js';
 import { daParaPensar, preparar, novoPensar, passoAtual, acabou, responderPasso, andar, irPara, titulo as tituloPensar, aparencia, opcoes as opcoesPensar, guia, tipoDe } from './pensar.js';
 import { botaoTema, cuidarDosDesenhos } from '../noturno.js';
 
@@ -359,8 +359,8 @@ function seguirPensar() {
   tocar('clique'); if (!ps.ajuda) { estado.i++; return tela(); }
   estado.ps = null; estado.resp = null; estado.sel = null; render();
 }
-const maoEm = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="30" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
-const maoArrasta = (p, q) => `<g class="mao-fantasma arrasta" style="--x:${p[0]}px;--y:${p[1]}px;--x2:${q[0]}px;--y2:${q[1]}px"><circle r="22" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
+const maoEm = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="30" class="mao-anel"/>${luva()}</g>`;
+const maoArrasta = (p, q) => `<g class="mao-fantasma arrasta" style="--x:${p[0]}px;--y:${p[1]}px;--x2:${q[0]}px;--y2:${q[1]}px"><circle r="22" class="mao-anel"/>${luva()}</g>`;
 
 // ---------- circuito de energia (pilha, interruptor, lâmpada) ----------
 function lampada(x, y, acesa, s = 1) {
@@ -1941,6 +1941,7 @@ function render() {
   app.innerHTML = `<div class="pjogo${estiloNovo() ? ' novo' : ''}">${barra()}${corpo}${rod}</div>`;
   if (t.tipo === 'viva') { estado.vv.chegou = null; estado.vv.entrou = false; } // cada chegada se mexe uma vez só
   const chaveTela = estado.ps ? estado.ps.circ : t.tipo === 'viva' && estado.vv.selo === 'nova' ? estado.vv.prontas : t.tipo === 'viva' && estado.vv.etapa === 'saida' ? estado.vv : t; marcaLetras(app); encaixar(app, chaveTela); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, chaveTela); });
+  deitarLuva(app);
   { const v = estado.vv || {}; apontarOpcoes($('.vops'), estado, [estado.i, v.etapa, v.col, v.casa, v.i, v.linha, estado.ku].join()); }
   ligarTela();
 }

@@ -1,6 +1,8 @@
 // Identidade visual da Oficina: ícones, peças ilustradas e figuras animadas dos conceitos.
 // Tudo é SVG feito à mão para o FPGA EDU (nada copiado do GCompris).
 
+import { luva } from './luva.js';
+
 export const COR = {
   um: '#ff8a00', zero: '#3d7bff', teal: '#0097a7', tealEsc: '#007d8b',
   not: '#e2467f', and: '#2f80ed', or: '#1fa463', xor: '#8b4fd8', nand: '#2f80ed', nor: '#1fa463', xnor: '#8b4fd8', buffer: '#0097a7', tri: '#a8452f', inverte: '#e02020', exclusivo: '#5f8f00',
@@ -292,7 +294,7 @@ function comoLigar(t) {
   if (t === 1) c += '<path d="M146,100 H260" stroke="#9fb6cc" stroke-width="6" stroke-dasharray="4 8" stroke-linecap="round"/>';
   if (t === 2) c += fioArte('M146,100 H306', 1, 8);
   const mao = t === 0 ? [150, 110] : [310, 110];
-  c += `<g transform="translate(${mao[0]},${mao[1]})"><svg x="0" y="0" width="44" height="44" viewBox="0 0 24 24" class="mao">${I.dedo}</svg></g>`;
+  c += `<g transform="translate(${mao[0]},${mao[1]})">${luva(0.4)}</g>`;
   c += T(230, 185, ['1º clique: no pino que ENVIA (à direita da peça)', '2º clique: no pino que RECEBE (à esquerda da outra)', 'pronto: o fio leva o bit!'][t], 'fnome', `fill="${COR.texto}"`);
   return fig(460, 200, c);
 }

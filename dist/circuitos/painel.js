@@ -1,5 +1,6 @@
 // Painel de cores em hexa: 3 luzes (vermelho, verde, azul), cada uma um byte de 00 a FF.
 // A parte de cima é só conta e roda no Node (tests/painel.test.mjs). Embaixo ficam o desenho e o arrastar.
+import { luva } from './luva.js';
 import { ZONA } from './arte.js';
 
 export const LUZES = [
@@ -41,9 +42,9 @@ const zona = ([x0, x1, y0, y1, tipo], txt) => { const z = ZONA[tipo], w = txt.le
 function maoDe(m, st, op) {
   const i = !op.clicavel ? -1 : op.alvo ? (op.dica || (op.mao && !st.mexidos.size) ? errada(st, op.alvo) : -1) : [0, 1, 2].findIndex(k => !st.mexidos.has(k));
   if (i < 0) return '';
-  if (op.lamp) { const p = m.lampada(i); return `<g class="mao-fantasma" style="--x:${p.x + 14}px;--y:${p.y - 6}px"><circle r="22" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`; }
+  if (op.lamp) { const p = m.lampada(i); return `<g class="mao-fantasma" style="--x:${p.x + 14}px;--y:${p.y - 6}px"><circle r="22" class="mao-anel"/>${luva()}</g>`; }
   const de = pontoDe(m, i, st.v[i]), ate = pontoDe(m, i, op.alvo ? parseInt(paresDe(op.alvo)[i], 16) : 170);
-  return `<g class="mao-fantasma arrasta" style="--x:${de[0]}px;--y:${de[1]}px;--x2:${ate[0]}px;--y2:${ate[1]}px"><circle r="26" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
+  return `<g class="mao-fantasma arrasta" style="--x:${de[0]}px;--y:${de[1]}px;--x2:${ate[0]}px;--y2:${ate[1]}px"><circle r="26" class="mao-anel"/>${luva()}</g>`;
 }
 export function desenharPainel(st, op = {}) {
   const pe = !!op.pe, m = medidas(pe), [mx, my, me] = m.mistura, [tx, ty, tw, th] = m.tela, [cx, cy, letra, passo] = m.codigo;
