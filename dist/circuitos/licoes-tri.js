@@ -15,7 +15,7 @@ const vez = (v, fios) => ({ nos: [ch('ra', 1, 90, 'recado da Ana', { s: p, nomeC
   { id: 'ta', tipo: 'tri', x: 460, y: 90, s: 0.72 }, { id: 'tb', tipo: 'tri', x: 460, y: 292, s: 0.72, cima: true }, { id: 'k', tipo: 'canal', x: 560, y: 189, dy: 72, s: 0.3 }, { ...visor, y: 189, rotulo: 'canal' }],
   fios: [['ra', 'ta', 0], ['rb', 'tb', 0], ['ta', 'k', 0], ['tb', 'k', 1], ['k', 'l'], ...[['v', 'tb', 1], ['v', 'n'], ['n', 'ta', 1]].slice(0, fios)] });
 
-const radio = (instr, extra) => ({ tipo: 'viva', cena: 'radio', n: 2, f: e => e[0] ^ e[1], rot: ['Ana', 'Caio', 'dá p/ ouvir'], regra: 'uma voz?', ondeClicar: 'nos rádios', voto: ['Botão livre', 'Botão pressionado'], resp: ['Não dá', 'Dá para ouvir'], instr, ...extra });
+const radio = (instr, extra) => ({ tipo: 'viva', cena: 'radio', n: 2, f: e => e[0] ^ e[1], rot: ['Ana', 'Caio', 'você ouve?'], regraTxt: ['Só uma pessoa', 'pode falar por vez'], ondeClicar: 'nos rádios', voto: ['Botão livre', 'Botão pressionado'], resp: ['Não dá para ouvir', 'Dá para ouvir'], instr, ...extra });
 const soAna = ({ val }) => ['radio', [val.f, 0], 1, {}];
 const doisRadios = ({ val }) => ['radio', [val.fa, val.fb], 1, {}];
 const naVez = ({ val }) => ['radio', [1 - val.v, val.v], 1, {}];
@@ -25,7 +25,7 @@ export const MODULO_TRI = {
   fases: [
     { nome: 'Conheça', micro: 'Uma voz por vez', ganho: 'Você conheceu a Tri-state', telas: [
       radio('A Ana quer falar com você. Pressione o botão do rádio dela.', { modo: 'mexer', alvo: e => e[0] === 1 && e[1] === 0, mao: true, ok: 'Botão pressionado: a voz da Ana chega ao seu rádio.' }),
-      radio(e => `${['Ninguém está falando', 'Só o Caio está falando', 'Só a Ana está falando', 'Ana e Caio falam juntos'][e[0] * 2 + e[1]]}. Dá para ouvir?`, { modo: 'linha', porque: () => 'Só dá para ouvir com UMA voz no canal.', ok: 'Só vira chiado com Ana e Caio falando ao mesmo tempo.' }),
+      radio(e => `${['Ninguém está falando', 'Só o Caio está falando', 'Só a Ana está falando', 'Ana e Caio falam juntos'][e[0] * 2 + e[1]]}. Dá para ouvir?`, { modo: 'linha', porque: () => 'Só dá para ouvir quando UMA pessoa fala por vez.', ok: 'Só vira chiado com Ana e Caio falando ao mesmo tempo.' }),
       E('A Ana está falando. O que o Caio deve fazer?', ['Falar mais alto', 'Deixar o botão livre'], 1, 'Isso! Com o botão livre, o rádio dele não atrapalha o canal.', 'Duas vozes no mesmo canal viram chiado.', { cenario: () => ['radio', [1, 0], 1, {}] }),
       { tipo: 'toque', instr: 'No circuito é igual: ligue o "falar" da Ana.', circ: { ...uma(1, 0), nos: uma(1, 0).nos.map(n => ({ ...n, semNome: true })) }, mao: 'f', alvo: e => e.val.f === 1 && e.val.l === 1, cenario: soAna, ok: 'Com o falar em 1, o recado passa para o fio.' },
       { tipo: 'conceito', nome: 'TRI-STATE (a porta de três estados)', frase: 'Com o falar em 1, passa <b>0</b> ou <b>1</b>. Com o falar em 0, a peça sai do fio (<b>Z</b>).', figura: uma(1, 0) },

@@ -107,7 +107,7 @@ export const MODULO_REGRAS = {
       E(`${x(`P + ${b('P')}`)} = ?`, [x('0'), x('1'), x('P')], 1, 'Isso! Um dos lados está sempre em 1.', 'Com pão, o P é 1. Sem pão, quem é 1?', { emLinha: true, cenario: pergunta([0], [p('P + ~P', () => 1, 'toca quando')], { saida: 'sino' }) }),
     ] },
     { nome: 'Desafio', micro: 'O suco importa?', ganho: 'Medalha das regras', telas: [
-      cant('', 2, pao, [p('P + P · S', pao, 'pão, OU pão E suco')], { modo: 'linha', instr: e => `${e[0] ? 'Tem' : 'Sem'} pão, ${e[1] ? 'tem' : 'sem'} suco. Sai lanche?`, conta: e => `${e[0]} + ${e[0]} · ${e[1]}`, porque: e => `Primeiro o ponto: ${e[0]} · ${e[1]} = ${e2(e)}. Depois ${e[0]} + ${e2(e)}.`, ok: 'Olhe a tabela: o lanche copia a coluna do P!' }),
+      cant('', 2, pao, [p('P + P · S', pao, 'pão, OU pão E suco')], { modo: 'linha', instr: e => `${['A bandeja está vazia', 'A bandeja tem só suco', 'A bandeja tem só pão', 'A bandeja tem pão e suco'][e[0] * 2 + e[1]]}. O lanche sai?`, conta: e => `${e[0]} + ${e[0]} · ${e[1]}`, porque: e => `Primeiro o ponto: ${e[0]} · ${e[1]} = ${e2(e)}. Depois ${e[0]} + ${e2(e)}.`, ok: 'Olhe a tabela: o lanche copia a coluna do P!' }),
       E(`${x('P + P · S')} é gêmeo de quem?`, [x('P'), x('P · S'), x('S')], 0, 'Isso! O suco não muda nada. Basta o pão.', 'Compare a saída com a coluna do P.', { emLinha: true, cenario: pergunta([1, 0], [p('P + P · S', pao, 'pedido')]) }),
       { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'O QUE NÃO MUDA A RESPOSTA PODE SAIR', frase: 'Cada peça que sai deixa o circuito <b>menor</b>, com o mesmo resultado.', figura: 'regras4' },
     ] },
@@ -117,7 +117,7 @@ export const MODULO_REGRAS = {
 const DM1 = [p('~(P + S)', nor, 'NÃO (pão OU suco)'), p('~P · ~S', nor, 'NÃO pão E NÃO suco')], DM2 = [p('~(P · S)', nand, 'NÃO (pão E suco)'), p('~P + ~S', nand, 'NÃO pão OU NÃO suco')];
 const BIA = { saida: 'bia' };
 const bia = (instr, f, pedidos, extra) => cant(instr, 2, f, pedidos, { ...BIA, rot: ['P', 'S', 'Bia'], resp: ['Recusa', 'Aceita'], ...extra });
-const linhaBia = (f, regra, ped, extra) => bia('', f, ped, { modo: 'linha', regra, instr: e => `Bandeja com ${['nada', 'suco', 'pão', 'pão e suco'][e[0] * 2 + e[1]]}. A Bia aceita?`, ...extra });
+const linhaBia = (f, regra, ped, extra) => bia('', f, ped, { modo: 'linha', regra, instr: e => `${['A bandeja está vazia', 'A bandeja tem só suco', 'A bandeja tem só pão', 'A bandeja tem pão e suco'][e[0] * 2 + e[1]]}. A Bia aceita?`, ...extra });
 export const MODULO_DEMORGAN = {
   id: 'demorgan', titulo: 'De Morgan', historia: 'Dizer NÃO de dois jeitos', capa: 'simplificar',
   fases: [

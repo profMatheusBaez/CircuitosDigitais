@@ -28,8 +28,8 @@ const maioria = e => (e[0] + e[1] + e[2] >= 2 ? 1 : 0);
 // ---------- o cofre da Ana e da Bia (blocos 1 a 3) e o placar do jogo (bloco 4) ----------
 const S = e => e.reduce((t, v) => t ^ v, 0), V = e => (e.reduce((t, v) => t + v, 0) >= 2 ? 1 : 0);
 const conta3 = e => e.join(' + ');
-const cofre = (instr, n, f, extra = {}) => ({ tipo: 'viva', cena: 'cofre', instr, n, f, rot: [...['A', 'B', 'vem'].slice(0, n), f === S ? 'fica' : 'vai'], regra: f === S ? 'o que fica' : 'o que vai', conta: conta3, resp: f === S ? ['Fica 0', 'Fica 1'] : ['Vai 0', 'Vai 1'], ondeClicar: 'nas moedas', ...extra });
-const linha = (n, f, dadas, extra) => cofre('', n, f, { modo: 'linha', dadas, instr: e => `${['Não chega moeda', 'Chega 1 moeda', 'Chegam 2 moedas', 'Chegam 3 moedas'][e.reduce((t, v) => t + v, 0)]} de 1. ${f === S ? 'Quanto fica na casa do 1?' : 'Vai uma para a casa do 2?'}`, porque: e => (e.reduce((t, v) => t + v, 0) >= 2 ? 'Duas moedas de 1 viram uma de 2 e mudam de casa.' : 'Cabe na casa do 1: ninguém muda de casa.'), ...extra });
+const cofre = (instr, n, f, extra = {}) => ({ tipo: 'viva', cena: 'cofre', instr, n, f, rot: [...['A', 'B', 'vem'].slice(0, n), f === S ? 'fica' : 'vai'], regraTxt: f === S ? ['Quantas moedas', 'ficam na casa do 1?'] : ['Vai uma moeda para', 'a casa do 2?'], conta: conta3, resp: f === S ? ['Fica 0', 'Fica 1'] : ['Vai 0', 'Vai 1'], ondeClicar: 'nas moedas', ...extra });
+const linha = (n, f, dadas, extra) => cofre('', n, f, { modo: 'linha', dadas, instr: e => `${['Não chegou nenhuma moeda', 'Chegou 1 moeda', 'Chegaram 2 moedas', 'Chegaram 3 moedas'][e.reduce((t, v) => t + v, 0)]} de 1. ${f === S ? 'Quantas ficam na casa do 1?' : 'Vai uma moeda para a casa do 2?'}`, porque: e => (e.reduce((t, v) => t + v, 0) >= 2 ? 'Duas moedas de 1 viram uma de 2 e mudam de casa.' : 'Uma moeda cabe na casa do 1, então nenhuma muda de casa.'), ...extra });
 const segue = ({ val }) => ['cofre', val.c === undefined ? [val.a, val.b] : [val.a, val.b, val.c], 1, {}];
 const pergunta = (...ents) => ({ visto }) => ['cofre', ents, visto ? 1 : null, {}];
 const cofre4 = ({ e }) => ['cofre4', [], 1, { A: e.ca, B: e.cb }];

@@ -71,8 +71,8 @@ export function instrColuna(t, st) {
   return st.col === t.n - 1 ? `Comece pela direita: a coluna ${nomeCol(t, st.col)} troca a cada linha.` : `${st.col ? 'Agora' : 'Por último,'} a coluna ${nomeCol(t, st.col)}: troca a cada ${q} linhas.`;
 }
 // ---- 'contar': por que a tabela começa no 0 e por que cada coluna troca no seu ritmo
-export const PASSOS_CONTAR = ['Toda contagem começa no 0: nenhuma lâmpada acesa.', 'Chegou no 1: a lâmpada que vale 1 já está no máximo.', 'No 2, acende a que vale 2. A que vale 1 volta para 0.', '2 + 1 = 3. Sem a lâmpada que vale 4, o máximo é 3!',
-  'Por isso a que vale 4 só acende agora, no 4.', '4 + 1 = 5. A que vale 4 continua acesa.', '4 + 2 = 6. Falta só uma lâmpada para o máximo.', '4 + 2 + 1 = 7: todas acesas. Este é o máximo!'];
+export const PASSOS_CONTAR = ['Toda contagem começa no 0: nenhuma lâmpada acesa.', 'No 1, acende a lâmpada que vale 1.', 'No 2, acende a lâmpada 2 e a lâmpada 1 apaga.', '2 + 1 = 3. Sem a lâmpada 4, o máximo é 3!',
+  'Por isso a lâmpada 4 só acende agora, no 4.', '4 + 1 = 5. A lâmpada 4 continua acesa.', '4 + 2 = 6. Falta só a lâmpada 1 para o máximo.', '4 + 2 + 1 = 7: todas acesas. Este é o máximo!'];
 export function tabelaContar(t, st) { // cada número contado vira uma linha; o contorno junta as casas iguais de cada coluna
   const linhas = Array.from({ length: 2 ** t.n }, (_, r) => `<div class="vl${r === st.linha ? ' agora' : ''}"><i>${r}</i>${entsDe(r, t.n).map((v, k) => {
     const q = grupoDe(t, k), tem = r <= st.linha; return `<span class="bmini ${tem ? `b${v}` : 'vaz'}${r === st.linha ? ' entra' : ''}">${tem ? v : ''}${r % q === 0 && r + q - 1 <= st.linha ? `<em class="vgrupo" style="--q:${q}"></em>` : ''}</span>`; }).join('')}</div>`);
@@ -173,9 +173,31 @@ const naCena = (t, ents) => { if (!t.mapa) return ents; const c = [null, null, n
 function faixa(t, ents, sai, conta, chegou) {
   const cx = (x, w, z, corpo) => `<rect x="${x}" y="352" width="${w}" height="104" rx="14" fill="${ZONA[z].fundo}" stroke="${ZONA[z].cor}" stroke-width="2.5" stroke-dasharray="7 5"/><rect x="${x + w / 2 - 44}" y="342" width="88" height="22" rx="11" fill="${ZONA[z].cor}"/>${tx(x + w / 2, 358, { entrada: 'ENTRADA', regra: 'REGRA', saida: 'SAÍDA' }[z], 14, '#fff')}${corpo}`;
   const seta = x => `<path d="M${x},404 h14" stroke="#52749b" stroke-width="5"/><path d="M${x + 22},404 l-11,-8 v16z" fill="#52749b"/>`;
-  return `<rect y="340" width="640" height="124" fill="#fff"/>` + cx(6, 256, 'entrada', ents.map((v, k) => { const x = 6 + 256 * (k + 0.5) / t.n; return chip(x, 394, v, 44, chegou === k || chegou === 'todas') + tx(x, 440, t.rot[k], 17); }).join('')) + seta(265)
-    + cx(290, 182, 'regra', tx(381, conta ? 398 : 410, barraSvg(t.regra), t.regra.replace(/~/g, '').length > 13 ? 18 : 23, '#5b2ea6') + (conta ? tx(381, 432, conta, conta.length > 14 ? 17 : 19, '#5b2ea6') : '')) + seta(475)
-    + cx(500, 134, 'saida', chip(567, 394, sai, 44, chegou === t.n) + tx(567, 440, t.rot[t.n], 17));
+  // a regra em palavras (duas linhas) e desenhada, ou em símbolos (P · N)
+  const tam = t.regraTxt && Math.min(20, 216 / (Math.max(...t.regraTxt.map(l => l.length)) * 0.58));
+  const regra = t.regraTxt ? t.regraTxt.map((l, i) => tx(364, 383 + i * 21, l, tam, '#5b2ea6')).join('') + (t.precisa ? regraVotos(t, ents) : DESENHO[t.cena] && !conta ? `<g transform="translate(364,433)">${DESENHO[t.cena]}</g>` : conta ? tx(364, 440, conta, conta.length > 16 ? 19 : 25, '#d97a00') : '')
+    : tx(364, conta ? 398 : 410, barraSvg(t.regra), t.regra.replace(/~/g, '').length > 13 ? 21 : 25, '#5b2ea6') + (conta ? tx(364, 432, conta, 20, '#5b2ea6') : '');
+  return `<rect y="340" width="640" height="124" fill="#fff"/>` + cx(6, 216, 'entrada', ents.map((v, k) => { const x = 6 + 216 * (k + 0.5) / t.n; return chip(x, 394, v, 44, chegou === k || chegou === 'todas') + tx(x, 440, t.rot[k], t.rot[k].length > 7 ? 14 : 17); }).join('')) + seta(224)
+    + cx(250, 228, 'regra', regra) + seta(481) + cx(507, 127, 'saida', chip(570, 394, sai, 44, chegou === t.n) + tx(570, 440, t.rot[t.n], 17));
+}
+// a regra do voto desenhada: tantas plaquinhas QUERO quantas a regra pede → o prêmio. Os votos da linha pintam as plaquinhas
+const PREMIO = {
+  porta: '<rect x="-15" y="-20" width="30" height="40" rx="4" fill="#8e3148"/><rect x="-10" y="-15" width="20" height="35" rx="2" fill="#ffe9a8"/><circle cx="6" cy="4" r="2.5" fill="#8e3148"/>',
+  ingresso: '<path d="M-22,-14 H22 V-5 a5,5 0 0 0 0,10 V14 H-22 V5 a5,5 0 0 0 0,-10z" fill="#ffcc13" stroke="#d97a00" stroke-width="2.5"/><path d="M0,-9 l2.8,5.8 6.4,.9 -4.6,4.5 1.1,6.3 -5.7,-3 -5.7,3 1.1,-6.3 -4.6,-4.5 6.4,-.9z" fill="#d97a00"/>',
+  pipoca: '<g fill="#fff3c4" stroke="#e0a800" stroke-width="2"><circle cx="-9" cy="-9" r="7"/><circle cx="9" cy="-9" r="7"/><circle cx="0" cy="-14" r="8"/></g><path d="M-16,-6 H16 L11,20 H-11z" fill="#fff" stroke="#c43b56" stroke-width="2.5"/><path d="M-8,-5 L-5.5,19 H-1.5 L-2,-5z M8,-5 L5.5,19 H1.5 L2,-5z" fill="#c43b56"/>',
+};
+// outras regras em figuras: cinto aberto → aviso; uma voz → alto-falante; alarme E (porta OU janela) → sirene
+const SETINHA = x => `<path d="M${x},0 h9" stroke="#5b2ea6" stroke-width="4"/><path d="M${x + 17},0 l-9,-7 v14z" fill="#5b2ea6"/>`;
+const DESENHO = {
+  cinto: `<path d="M-82,0 H-52" stroke="#52749b" stroke-width="8"/><rect x="-54" y="-8" width="14" height="16" rx="3" fill="#9fb0c2"/><rect x="-26" y="-13" width="26" height="26" rx="5" fill="#d8434f"/><path d="M0,0 h10" stroke="#52749b" stroke-width="8"/>${SETINHA(22)}<path d="M66,-18 L86,17 H46z" fill="#ffcc13" stroke="#d97a00" stroke-width="3" stroke-linejoin="round"/>${tx(66, 13, '!', 22, '#7a4a00')}`,
+  radio: `<path d="M-70,-17 h56 a8,8 0 0 1 8,8 v14 a8,8 0 0 1 -8,8 h-34 l-10,9 v-9 h-12 a8,8 0 0 1 -8,-8 v-14 a8,8 0 0 1 8,-8z" fill="#fff" stroke="#5b2ea6" stroke-width="2.5"/>${tx(-42, 4, 'Oi!', 17)}${SETINHA(8)}<path d="M36,-7 h9 l12,-10 v34 l-12,-10 h-9z" fill="#263445"/><path d="M63,-8 q7,8 0,16 M70,-14 q12,14 0,28" fill="none" stroke="#148a32" stroke-width="4" stroke-linecap="round"/>`,
+  alarme: `<rect x="-106" y="-10" width="36" height="20" rx="10" fill="${COR.um}"/><circle cx="-81" cy="0" r="7" fill="#fff"/>${tx(-62, 6, 'E', 16, '#5b2ea6')}<rect x="-42" y="-17" width="22" height="34" rx="2" fill="#ffe08a" stroke="#6e4a33" stroke-width="3"/><path d="M-42,-17 l-8,5 v30 l8,-2z" fill="#2f80ed"/>${tx(-7, 6, 'OU', 14, '#5b2ea6')}<rect x="8" y="-14" width="30" height="28" rx="2" fill="#ffe08a" stroke="#6e4a33" stroke-width="3"/><path d="M23,-14 V14" stroke="#6e4a33" stroke-width="3"/>${SETINHA(46)}<path d="M72,12 v-12 a14,14 0 0 1 28,0 v12z" fill="#ff3b3b"/><rect x="68" y="11" width="36" height="7" rx="3" fill="#4a5663"/>`,
+};
+function regraVotos(t, ents) {
+  const quer = t.conta === null || ents.includes(null) ? 0 : ents.reduce((s, v) => s + v, 0), n = t.precisa, mais = t.ouMais ? 22 : 0, larg = n * 50 + mais + 26 + 40, x0 = 364 - larg / 2;
+  const placa = (x, on) => `<g transform="translate(${x},432)"><rect x="-2.5" y="8" width="5" height="14" rx="2" fill="#b98a5e"/><rect x="-23" y="-14" width="46" height="25" rx="6" fill="${on ? COR.um : '#fff'}" stroke="${COR.um}" stroke-width="2" ${on ? '' : 'stroke-dasharray="4 3"'}/>${tx(0, 3, 'QUERO', 12, on ? '#fff' : '#b35c00')}</g>`;
+  return Array.from({ length: n }, (_, k) => placa(x0 + 25 + k * 50, k < quer)).join('') + (mais ? tx(x0 + n * 50 + 10, 441, '+', 24, '#b35c00') : '')
+    + `<path d="M${x0 + n * 50 + mais + 4},432 h9" stroke="#5b2ea6" stroke-width="4"/><path d="M${x0 + n * 50 + mais + 21},432 l-9,-7 v14z" fill="#5b2ea6"/><g transform="translate(${x0 + larg - 21},432)">${PREMIO[t.premio]}</g>`;
 }
 // onde a mão-guia aponta em cada cena (por cima de tudo); no cinema, no peito de cada amigo (pedido do Matheus)
 const MAO = { radio: [[166, 220], [474, 220]], cinto: [[74, 236], [566, 236]], cinema: [[106, 238], [296, 238], [486, 238]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
