@@ -461,3 +461,5 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 @media (prefers-reduced-motion:reduce){.vadgiro,.vadgiro .risco{animation:none}}
 /* entrada que vem primeiro (o alarme): coluna de outra cor */
 .vtab{isolation:isolate}.vl .bmini>.vgrupo.vcoluna{border:3px solid #8b4fd8;background:#e6d8fa;z-index:-1;left:-10px;right:-10px;top:-9px;border-radius:12px;box-sizing:content-box;translate:0 -1px}.vcab span.dest{color:#fff;background:#8b4fd8;border-radius:8px;box-shadow:0 0 0 3px #8b4fd8}
+/* portão da garagem: enrola para cima quando abre */
+.pgsobe{animation:pgsobe 1s cubic-bezier(.4,0,.3,1)}@keyframes pgsobe{from{transform:translate(0,0)}to{transform:translate(0,-170px)}}@media (prefers-reduced-motion:reduce){.pgsobe{animation:none}}

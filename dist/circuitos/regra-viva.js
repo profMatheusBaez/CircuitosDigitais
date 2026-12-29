@@ -28,7 +28,7 @@ const CENAS = {
   },
 };
 const CONTAS = {
-  'P + N': ['A luz acende com a porta aberta OU quando é noite.', [[[0, 0], 'É dia e a porta está fechada: a luz fica apagada.'], [[0, 1], 'Ficou noite: a luz acende!'], [[1, 0], 'É dia, mas a porta abriu: a luz também acende!']]],
+  'C + B': ['O portão abre com o controle OU com o botão da parede.', [[[0, 0], 'Ninguém pressionou nada: o portão fica fechado.'], [[1, 0], 'O controle foi pressionado: já basta, o portão abre!'], [[0, 1], 'O botão da parede foi pressionado: também basta, o portão abre!'], [[1, 1], 'Os dois foram pressionados: o portão também abre!']]],
   'P · ~N': ['O cão sai com a porta aberta E quando NÃO é noite.', [[[1, 1], 'A porta está aberta, mas é noite: o cão dorme.'], [[1, 0], 'A porta está aberta e é dia: o cão sai!']]],
   'P · N + B': ['A luz acende com a porta aberta E noite, OU com o botão.', [[[1, 0, 0], 'A porta está aberta, mas é dia: a luz fica apagada.'], [[1, 1, 0], 'A porta está aberta e é noite: a luz acende!'], [[0, 0, 1], 'O botão foi pressionado: a luz também acende!']]],
   '(P + N) · B': ['A luz acende com o botão pressionado E a porta aberta OU noite.', [[[1, 0, 0], 'A porta está aberta, mas o botão está solto: a luz fica apagada.'], [[1, 0, 1], 'O botão foi pressionado: a luz acende!'], [[0, 1, 1], 'É noite e o botão está pressionado: a luz também acende!']]],
@@ -109,7 +109,7 @@ export function painelRegra(t, passo, antes, fim, deitado = false) {
     if (deitado) { larg = fx + 186; alt = 150; }
   } else {
     const vao = 100, x0 = deitado ? 50 : 160 - (t.n - 1) * vao / 2, conta = t.regra && t.conta && passo ? t.conta(ents) : '', nome = r => (r.length > 9 ? 17 : 21), y0 = deitado ? 56 : 44, fx = t.n * vao, lc = deitado && conta ? conta.length * 15 + 16 : 0, sx = deitado ? fx + lc + 100 : 160, sy = deitado ? 62 : 252;
-    c = ents.map((v, k) => bit(x0 + k * vao, y0, passo ? v : null, 70, mudou(k)) + tx(x0 + k * vao, y0 + 60, t.rot[k], nome(t.rot[k]), '#2f80ed')).join('')
+    c = ents.map((v, k) => bit(x0 + k * vao, y0, passo ? v : null, 70, mudou(k)) + tx(x0 + k * vao, y0 + 60, (t.nomes || t.rot)[k], nome((t.nomes || t.rot)[k]), '#2f80ed')).join('')
       + (deitado ? (conta ? tx(fx + lc / 2, 72, conta, 28, '#5b2ea6') : '') + `<g transform="translate(0,-13)">${setaLado(fx + lc + 8)}</g>` : conta ? tx(160, 137, conta, 30, '#5b2ea6') + seta(143) : seta(130)) + `<g transform="translate(${sx},${sy})">${raios(deitado ? 0.66 : 0.8)}<g class="${fim ? 'vpganha' : ''}">${bit(0, 0, sai, deitado ? 70 : 84, false)}</g></g>` + tx(sx, deitado ? 136 : 342, t.rot[t.n], 21, '#148a32');
     if (deitado) { larg = sx + 70; alt = 146; }
   }

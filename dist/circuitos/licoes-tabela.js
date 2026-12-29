@@ -76,12 +76,15 @@ export const MODULO_TAB3 = {
   ],
 };
 
-// ---------- blocos 2, 3 e 4: a mesma casa do começo ao fim. P = porta aberta, N = noite, B = botão pressionado ----------
+// ---------- blocos 2, 3 e 4: a mesma casa do começo ao fim, menos no OU (portão). P = porta aberta, N = noite, B = botão pressionado ----------
 const sn = v => (v ? '1' : '0');
 const casaV = extra => ({ tipo: 'viva', cena: 'casa', n: 2, mapa: [0, 1], f: e => e[0] & e[1], rot: ['P', 'N', 'luz'], regra: 'P · N', resp: ['Apagada', 'Acesa'], ondeClicar: 'na porta e no céu',
   instr: e => `É ${e[1] ? 'noite' : 'dia'} e a porta está ${e[0] ? 'aberta' : 'fechada'}. A luz acende?`, ...extra });
 const casa3 = extra => casaV({ n: 3, mapa: [0, 1, 2], rot: ['P', 'N', 'B', 'luz'], ondeClicar: 'na porta, no céu e no botão', instr: e => `É ${e[1] ? 'noite' : 'dia'}, a porta está ${e[0] ? 'aberta' : 'fechada'} e o botão está ${e[2] ? 'pressionado' : 'solto'}. A luz acende?`, ...extra });
 const caoV = extra => casaV({ saida: 'cao', rot: ['P', 'N', 'cão sai?'], resp: ['Dorme', 'Sai'], instr: e => `É ${e[1] ? 'noite' : 'dia'} e a porta está ${e[0] ? 'aberta' : 'fechada'}. O cão sai?`, ...extra });
+// o OU usa outra cena: o portão da garagem. C = controle pressionado, B = botão da parede pressionado
+const portaoV = extra => ({ tipo: 'viva', cena: 'portao', n: 2, f: e => e[0] | e[1], rot: ['C', 'B', 'portão'], nomes: ['controle', 'botão'], regra: 'C + B', resp: ['Fica fechado', 'Abre'], ondeClicar: 'no controle ou no botão',
+  instr: e => `${e[0] && e[1] ? 'O controle e o botão foram pressionados' : e[0] ? 'Só o controle foi pressionado' : e[1] ? 'Só o botão foi pressionado' : 'Ninguém pressionou nada'}. O portão abre?`, ...extra });
 const traduz = (instr, frase, ops, ok, extra = {}) => ({ tipo: 'traduz', instr, frase, ops, ok, ...extra });
 const cen = (p, n, bt, sai, saida) => () => ['casa', [p, n, bt], sai, { saida }];
 // a cena acompanha o circuito: a chave vira a porta, o céu ou o botão, e a luz vira a saída
@@ -104,11 +107,11 @@ export const MODULO_EXPR = {
       { tipo: 'conceito', nome: 'EXPRESSÃO (a regra escrita em símbolos)', frase: 'O <b>E</b> da peça AND vira <b>ponto</b>. É como a vezes: <nobr>1 · 1 = 1.</nobr>', figura: 'cena-casaCurta' },
       E('Porta aberta, mas é dia. Quanto dá 1 · 0?', ['1', '0'], 1, 'Isso! 1 × 0 = 0: a luz fica apagada.', 'É como a vezes: 1 × 0.', { emLinha: true, cenario: ({ visto }) => ['casa', [1, 0, null], visto ? 0 : null] }),
     ] },
-    { nome: 'Faça igual', micro: 'OU vira mais', ganho: 'Você escreveu P + N', telas: [
-      casaV({ modo: 'mexer', inicio: [1, 1], f: e => e[0] | e[1], regra: 'porta OU noite', instr: 'Regra nova: porta OU noite. Apague a luz.', alvo: (e, s) => s === 0, mao: true, ok: 'Isso! Só apaga com a porta fechada e de dia.' }),
-      traduz('Escreva a regra nova.', [['porta aberta', 'P'], ['OU', '+', 'O "OU" vira mais.'], ['noite', 'N']], ['P', '·', 'N', '+'], 'P + N: lê-se "P ou N".', { cenario: cen(0, 1, null, 1) }),
-      casaV({ modo: 'linha', f: e => e[0] | e[1], regra: 'P + N', conta: e => `${sn(e[0])} + ${sn(e[1])}`, porque: () => 'Na regra do OU, basta um 1 para acender.', ok: '1 + 1 deu 1: a luz já está acesa, não acende duas vezes.' }),
-      E('É dia, a porta abriu e a luz acendeu. Qual é a regra?', [x('P + N'), x('P · N')], 0, 'Isso! Bastou a porta: é OU.', 'No ponto, precisa dos dois. Aqui só a porta bastou.', { emLinha: true, cenario: cen(1, 0, null, 1) }),
+    { nome: 'Faça igual', micro: 'OU vira mais', ganho: 'Você escreveu C + B', telas: [
+      portaoV({ modo: 'mexer', regra: 'controle OU botão', instr: 'Abra o portão: ele abre de dois jeitos.', alvo: (e, s) => s === 1, mao: true, ok: 'Abriu! Basta o controle OU o botão da parede.' }),
+      traduz('Escreva a regra do portão.', [['controle', 'C', 'Controle começa com C.'], ['OU', '+', 'O "OU" vira mais.'], ['botão', 'B', 'Botão começa com B.']], ['C', '·', 'B', '+'], 'C + B: lê-se "C ou B".', { cenario: () => ['portao', [0, 1], 1] }),
+      portaoV({ modo: 'linha', conta: e => `${sn(e[0])} + ${sn(e[1])}`, porque: e => (e[0] | e[1] ? 'Na regra do OU, basta um 1 para abrir.' : 'Ninguém pressionou nada: 0 + 0.'), ok: '1 + 1 deu 1: o portão já abriu, não abre duas vezes.' }),
+      E('Só o controle foi pressionado e o portão abriu. Qual é a regra?', [x('C + B'), x('C · B')], 0, 'Isso! Bastou o controle: é OU.', 'No ponto, precisa dos dois. Aqui só o controle bastou.', { emLinha: true, cenario: () => ['portao', [1, 0], 1] }),
     ] },
     { nome: 'Varie', micro: 'A barra é o NÃO', ganho: 'Você usou a barra em cima', telas: [
       caoV({ n: 1, mapa: [1], modo: 'mexer', inicio: [1], f: e => 1 - e[0], rot: ['N', 'acorda?'], regra: 'NÃO é noite', instr: 'O cão só acorda se NÃO for noite. Acorde ele!', ondeClicar: 'no céu', alvo: (e, s) => s === 1, mao: true, ok: 'Bom dia! NÃO é noite: ele acorda.' }),
