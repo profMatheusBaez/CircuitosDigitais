@@ -3,6 +3,7 @@
 //
 // modos:
 //   'mexer'     → mexe nas entradas até a saída chegar no alvo
+//   'descobrir' → mexe na cena até ver todos os jeitos; cada jeito novo vira uma linha da tabela, que fica ao lado
 //   'linha'     → primeiro as ENTRADAS: uma coluna inteira por vez, da direita para a esquerda (0 1 0 1, 0 0 1 1, 0 0 0 0 1 1 1 1);
 //                 cada casa com o seu clique. Depois a SAÍDA: linha por linha, de cima para baixo
 //   'escrever'  → só as colunas das entradas, sem a legenda "2 em 2"
@@ -24,17 +25,18 @@ export const linhaDe = ents => ents.reduce((t, v) => t * 2 + v, 0);
 // de quantas em quantas linhas a coluna troca: 1 na última, depois 2, 4... (dobra)
 export const grupoDe = (t, k) => 2 ** (t.n - 1 - k);
 // etapa: 'colunas' (entradas) ou 'saida'. Nas colunas, col e casa dizem qual casa preencher agora
+export const livreViva = t => t.modo === 'mexer' || t.modo === 'descobrir'; // o aluno mexe direto na cena
 export const colunasViva = st => st.etapa === 'colunas';
 export function novaViva(t) {
-  const total = 2 ** t.n, dadas = t.dadas || [], mexe = t.modo === 'mexer' || t.modo === 'contar';
+  const total = 2 ** t.n, dadas = t.dadas || [], mexe = livreViva(t) || t.modo === 'contar', ents0 = t.inicio || Array(t.n).fill(0), acha = t.modo === 'descobrir';
   const fila = t.modo === 'linha' ? Array.from({ length: total }, (_, r) => r).filter(r => !dadas.includes(r)) : [];
   // chegou: o que acabou de mudar no desenho (uma coluna, ou 'todas' quando a linha inteira troca)
-  return { etapa: mexe ? null : 'colunas', col: mexe ? 0 : t.n - 1, casa: 0, cheia: false, ents: mexe ? [...(t.inicio || Array(t.n).fill(0))] : Array(t.n).fill(null),
-    fila, i: 0, prontas: new Set(), nova: null, mostra: false, erro: false, mexeu: 0, linha: 0, chegou: null,
+  return { etapa: mexe ? null : 'colunas', col: mexe ? 0 : t.n - 1, casa: 0, cheia: false, ents: mexe ? [...ents0] : Array(t.n).fill(null),
+    fila, i: 0, prontas: new Set(acha ? [linhaDe(ents0)] : []), nova: null, mostra: false, erro: false, mexeu: 0, linha: acha ? linhaDe(ents0) : 0, chegou: null,
     selo: mexe ? null : 'nova' }; // a figurinha da regra: 'nova' espera o clique, 'lida' já foi aberta
 }
-export function mexerViva(t, st, k) { st.mexeu++; st.erro = false; st.ents[k] = 1 - st.ents[k]; st.chegou = k; return true; }
-export const venceuViva = (t, st) => (t.modo === 'mexer' ? t.alvo(st.ents, t.f(st.ents)) : t.modo === 'contar' ? st.linha === 2 ** t.n - 1 : !colunasViva(st) && st.i >= st.fila.length);
+export function mexerViva(t, st, k) { st.mexeu++; st.erro = false; st.ents[k] = 1 - st.ents[k]; st.chegou = k; if (t.modo === 'descobrir') { const r = linhaDe(st.ents); st.nova = st.prontas.has(r) ? null : r; st.linha = r; st.prontas.add(r); } return true; }
+export const venceuViva = (t, st) => (t.modo === 'descobrir' ? st.prontas.size === 2 ** t.n : t.modo === 'mexer' ? t.alvo(st.ents, t.f(st.ents)) : t.modo === 'contar' ? st.linha === 2 ** t.n - 1 : !colunasViva(st) && st.i >= st.fila.length);
 // a figurinha 'gira' da primeira à última saída: é a hora de usar a regra
 export const seloViva = (t, st) => (st.selo === 'lida' && st.etapa === 'saida' && !venceuViva(t, st) ? 'gira' : st.selo);
 // a resposta certa de agora: o 0 ou 1 da casa da vez, ou a saída da linha da vez
@@ -85,10 +87,11 @@ export function tabelaContar(t, st) { // cada número contado vira uma linha; o 
 }
 // qual entrada mexer agora: o caminho mais curto até o alvo
 export function dicaViva(t, st) {
+  const chega = t.modo === 'descobrir' ? r => !st.prontas.has(r) : r => t.alvo(entsDe(r, t.n), t.f(entsDe(r, t.n)));
   const ini = linhaDe(st.ents), fila = [[ini, null]], vistos = new Set([ini]);
   while (fila.length) {
     const [r, k0] = fila.shift();
-    if (k0 !== null && t.alvo(entsDe(r, t.n), t.f(entsDe(r, t.n)))) return k0;
+    if (k0 !== null && chega(r)) return k0;
     for (let k = 0; k < t.n; k++) { const v = r ^ (1 << (t.n - 1 - k)); if (!vistos.has(v)) { vistos.add(v); fila.push([v, k0 === null ? k : k0]); } }
   }
   return null;
@@ -223,7 +226,7 @@ const maoCantina = (n, k) => [164 - (n - 1) * (n > 2 ? 100 : 128) / 2 + k * (n >
 const maoNaCena = (t, st, k) => (t.cena === 'cantina' ? maoCantina(t.n + (t.cenaOp?.sempre ? 1 : 0), k) : t.cena === 'cinto' && st.ents[k] ? [[100, 181], [540, 181]][k] : MAO[t.cena][k]);
 export function desenharViva(t, st, op = {}) {
   // montando as colunas, só aparece a entrada da coluna da vez; no cinema os outros amigos ficam sem plaquinha
-  const naTela = t.cena === 'cinema' ? st.ents : st.ents.map(v => v ?? 0), sai = colunasViva(st) || (t.modo !== 'mexer' && !st.mostra) ? null : t.f(st.ents), idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
+  const naTela = t.cena === 'cinema' ? st.ents : st.ents.map(v => v ?? 0), sai = colunasViva(st) || (!livreViva(t) && !st.mostra) ? null : t.f(st.ents), idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
   return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k] ?? '?'}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, naTela), sai, { ...op, chegou: st.chegou, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...maoNaCena(t, st, idx)) : ''}${faixa(t, st.ents, sai, st.chegou, regraDe(t) && seloViva(t, st))}</svg>`;
 }
 // o popup da regra usa a mesma cena, com as entradas de cada passo

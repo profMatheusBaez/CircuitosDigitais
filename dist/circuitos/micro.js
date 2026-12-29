@@ -18,7 +18,7 @@ import { MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA } from './lic
 import { MODULO_FREQ, MODULO_SR, MODULO_ENRST } from './licoes-tempo2.js';
 import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mux.js';
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
-import { novaViva, mexerViva, venceuViva, seloViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, cenaDaRegra, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
+import { livreViva, novaViva, mexerViva, venceuViva, seloViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, cenaDaRegra, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
 import { regraDe, tempoDe, figurinha as adesivo, textoRegra, linhasDaPorta, painelRegra, tituloRegra } from './regra-viva.js';
 import { cenaCasa } from './cenas.js';
 import { CAMADAS_CINTO } from './cena-cinto.js';
@@ -1868,13 +1868,13 @@ function render() {
     corpo = instr(st.erro ? `Quase! ${atual[2] || DICA_SIMB[atual[1]] || 'Leia de novo o pedaço amarelo.'}` : t.instr) + `<div class="ppalco pcolwrap ptraduz">${estado.circ ? `<div class="pmini">${desenharCirc(estado.circ, {})}</div>` : ''}<div class="tdfrase">${t.frase.map(([p, s], i) => `<div class="tdpeca${i === st.k ? ' agora' : i < st.k ? ' pronta' : ''}"><span>${p}</span><b>${i < st.k ? barraHtml(s) : i === st.k ? '?' : ''}</b></div>`).join('')}</div>${estado.resp ? '' : `<div class="tdops">${t.ops.map((o, i) => `<button class="tdbt" data-i="${i}" ${estado.bloqueio ? 'disabled' : ''}>${barraHtml(o)}</button>`).join('')}</div>`}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} no símbolo do pedaço amarelo</span>`);
   } else if (t.tipo === 'viva') {
-    const st = estado.vv, livre = t.modo === 'mexer', cols = colunasViva(st), pode = livre && !estado.resp && !estado.bloqueio;
+    const st = estado.vv, livre = livreViva(t), cols = colunasViva(st), pode = livre && !estado.resp && !estado.bloqueio;
     const antes = st.selo === 'nova', espera = estado.bloqueio || antes; // antes da tabela, o aluno abre a regra
     const guia = pode && ((t.mao && !st.mexeu) || st.mexeu >= 6) ? dicaViva(t, st) : null, conta = t.modo === 'contar';
     const desenho = conta ? desenharLamp(st.ents, { pesos: true }) : t.circDe ? comRegra(t, st, desenharCirc(t.circDe(st.ents), { nomeComBit: true, esconde: st.mostra ? '' : ['l'], chegou: st.chegou === null ? null : st.chegou === 'todas' ? 'todas' : t.ids[st.chegou] })) : desenharViva(t, st, { clicavel: pode, dica: guia, mao: maoEm });
-    corpo = instr(antes ? `Antes da tabela, ${toqueTela ? 'toque' : 'clique'} na figurinha da regra.` : conta ? PASSOS_CONTAR[st.linha] : cols ? instrColuna(t, st) : st.erro ? `Quase! ${t.porque(st.ents, st)}` : typeof t.instr === 'function' ? t.instr(st.ents) : t.instr) + `<div class="ppalco pviva${antes ? ' antes' : ''}"><div class="vcena">${desenho}${!livre && !estado.resp ? `<div class="vops">${conta ? botaoMais(estado.bloqueio) : cols || t.modo === 'escrever' ? botoesBit([0, 1], t.voto || ['', ''], espera) : botoesBit(t.saidas || [0, 1], t.resp, espera)}</div>` : ''}</div>${livre ? '' : conta ? tabelaContar(t, st) : tabelaViva(t, st)}</div>`;
+    corpo = instr(antes ? `Antes da tabela, ${toqueTela ? 'toque' : 'clique'} na figurinha da regra.` : conta ? PASSOS_CONTAR[st.linha] : cols ? instrColuna(t, st) : st.erro ? `Quase! ${t.porque(st.ents, st)}` : typeof t.instr === 'function' ? t.instr(st.ents) : t.instr) + `<div class="ppalco pviva${antes ? ' antes' : ''}"><div class="vcena">${desenho}${!livre && !estado.resp ? `<div class="vops">${conta ? botaoMais(estado.bloqueio) : cols || t.modo === 'escrever' ? botoesBit([0, 1], t.voto || ['', ''], espera) : botoesBit(t.saidas || [0, 1], t.resp, espera)}</div>` : ''}</div>${t.modo === 'mexer' ? '' : conta ? tabelaContar(t, st) : tabelaViva(t, st)}</div>`;
     const falta = Math.max(1, st.fila.length - st.i), verbo = toqueTela ? 'toque' : 'clique';
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${antes ? 'A regra explica como preencher a tabela' : livre ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar}` : conta ? `${toqueTela ? 'Toque' : 'Clique'} para somar 1 e veja qual lâmpada muda` : cols ? 'Escolha 0 ou 1 para a casa que brilha' : `${t.circDe ? 'Olhe o circuito' : 'Olhe a cena'} e ${verbo} na resposta`}</span><span class="pdica vconta">${livre ? '' : conta ? `${st.linha + 1} de ${2 ** t.n} linhas` : cols ? `coluna ${t.n - st.col} de ${t.n}` : `falta${falta > 1 ? 'm' : ''} ${falta} linha${falta > 1 ? 's' : ''}`}</span>`);
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${antes ? 'A regra explica como preencher a tabela' : livre ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar}` : conta ? `${toqueTela ? 'Toque' : 'Clique'} para somar 1 e veja qual lâmpada muda` : cols ? 'Escolha 0 ou 1 para a casa que brilha' : `${t.circDe ? 'Olhe o circuito' : 'Olhe a cena'} e ${verbo} na resposta`}</span><span class="pdica vconta">${t.modo === 'descobrir' ? `${st.prontas.size} de ${2 ** t.n} jeitos` : livre ? '' : conta ? `${st.linha + 1} de ${2 ** t.n} linhas` : cols ? `coluna ${t.n - st.col} de ${t.n}` : `falta${falta > 1 ? 'm' : ''} ${falta} linha${falta > 1 ? 's' : ''}`}</span>`);
   } else if (t.tipo === 'falta') {
     corpo = instr(estado.fa.erro ? `Quase! Qual das duas contas ${estado.fa.j ? 'termina em' : 'dá'} ${estado.fa.chegar[estado.fa.j]}?` : t.instr) + `<div class="ppalco pcolwrap">${desenharFalta(t, estado.fa)}${estado.resp ? '' : botoesFalta(t, estado.fa)}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} na lâmpada que falta</span><span class="pdica">${estado.fa.j === t.n - 1 ? 'comece pela DIREITA' : 'agora, a coluna da esquerda'}</span>`);
@@ -2124,7 +2124,7 @@ function clicarPerto(e) {
 window.__traduz = () => estado.t.ops.indexOf(estado.t.frase[estado.td.k]?.[1]);
 // tabela viva: a cena e a linha da tabela andam juntas
 function mexerEntViva(k) {
-  const t = estado.t, st = estado.vv; if (estado.resp || estado.bloqueio || t.modo !== 'mexer') return;
+  const t = estado.t, st = estado.vv; if (estado.resp || estado.bloqueio || !livreViva(t)) return;
   mexerViva(t, st, k); tocar(st.ents[k] ? 'liga' : 'desliga');
   if (venceuViva(t, st)) { estado.bloqueio = true; render(); setTimeout(() => { if (estado && estado.vv === st) responder(true); }, 900); } else render();
 }
@@ -2177,7 +2177,7 @@ function responderLinha(v) {
   const coluna = colunasViva(st); estado.bloqueio = true; tocar(coluna ? 'brilho' : v ? 'liga' : 'desliga'); render();
   setTimeout(() => { if (!estado || estado.vv !== st) return; estado.bloqueio = false; avancarViva(t, st); if (venceuViva(t, st)) responder(true); else render(); }, coluna ? 700 : 1000);
 }
-window.__viva = () => { const t = estado.t, st = estado.vv; return t.tipo === 'mapa' ? valK(t, estado.ku) : t.modo === 'mexer' ? dicaViva(t, st) : certaViva(t, st); };
+window.__viva = () => { const t = estado.t, st = estado.vv; return t.tipo === 'mapa' ? valK(t, estado.ku) : livreViva(t) ? dicaViva(t, st) : certaViva(t, st); };
 // mostra, para cada letra, os valores que ela tem dentro do grupo: quem muda some, quem fica vira a resposta
 function quemMuda(t) {
   const ids = [...(estado.resp === 'ok' ? t.grupo : estado.ksel)].sort((a, b) => a - b), so1 = ids.every(i => valK(t, i));
@@ -2319,7 +2319,7 @@ document.addEventListener('keydown', e => {
     const foco = document.activeElement?.closest?.('.vent.clicavel');
     if (foco && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); const k = foco.dataset.i; mexerEntViva(t.mapa ? t.mapa.indexOf(Number(k)) : Number(k)); app.querySelector(`.vent[data-i="${k}"]`)?.focus?.(); }
     else if ((t.modo === 'linha' || t.modo === 'escrever') && /^[01]$/.test(e.key)) responderLinha(Number(e.key));
-    else if (t.modo === 'mexer' && Number(e.key) >= 1 && Number(e.key) <= t.n) mexerEntViva(Number(e.key) - 1);
+    else if (livreViva(t) && Number(e.key) >= 1 && Number(e.key) <= t.n) mexerEntViva(Number(e.key) - 1);
   }
   if (t.tipo === 'reg') { if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); acaoReg('p'); } else if (t.modo === 'desloca' && e.key === '1') acaoReg('e'); else if (/^[1-8]$/.test(e.key)) acaoReg('d' + (Number(e.key) - 1)); else if (t.modo === 'carga' && (e.key === 'l' || e.key === 'L')) acaoReg('l'); }
   if (t.tipo === 'cpu' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); pulsoCpu(); }
