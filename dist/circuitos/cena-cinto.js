@@ -20,18 +20,18 @@ let antes = [0, 0];
 const iconeCinto = cor => `<circle cy="-15" r="8" fill="${cor}"/><path d="M-14,20 V6 q0,-10 10,-10 h8 q10,0 10,10 V20z" fill="${cor}"/><path d="M-10,-2 L12,18" stroke="#1b2431" stroke-width="5" stroke-linecap="round"/>`;
 export const luzCinto = (aceso, s = 1) => `<g class="corviva" transform="scale(${s})">${aceso ? '<circle r="50" fill="#ff3b3b" opacity=".25"/>' : ''}<circle r="35" fill="#1b2431" stroke="${aceso ? '#ff3b3b' : '#5d6874'}" stroke-width="5"/>${aceso === null ? tx(0, 14, '?', 40, '#fff') : `<g class="${aceso ? 'cintopisca' : ''}">${iconeCinto(aceso ? '#ff4b4b' : '#5d6874')}</g>`}</g>`;
 
-// amigo sentado de frente. O cinto preso passa por cima da camisa e por baixo da mão
+// amigo sentado de frente. O braço sai de dentro da manga; o cinto preso passa por cima
+// do braço do lado da janela e por baixo do outro
 const amigo = (p, preso, cinto) => {
-  const braco = l => `<path d="M${l * 64},244 Q${l * 74},282 ${l * 58},312" fill="none" stroke="${p.pele}" stroke-width="22" stroke-linecap="round"/><circle cx="${l * 56}" cy="314" r="13" fill="${p.pele}"/>`;
-  const manga = l => `<path d="M${l * 34},188 Q${l * 62},190 ${l * 82},242 q${l * 2},9 ${l * -7},11 l${l * -29},4z" fill="${p.manga}"/>`;
+  const braco = l => `<path d="M${l * 61},238 Q${l * 74},282 ${l * 58},312" fill="none" stroke="${p.pele}" stroke-width="22" stroke-linecap="round"/><circle cx="${l * 56}" cy="314" r="13" fill="${p.pele}"/><path d="M${l * 34},188 Q${l * 62},190 ${l * 82},242 q${l * 2},9 ${l * -7},11 l${l * -29},4z" fill="${p.manga}"/>`;
   return `<g transform="translate(${p.x},0)"><g fill="${p.cabelo}">${p.forma[0]}</g>
-    <path d="M-48,330 L-50,210 Q-50,187 -26,186 H26 Q50,187 50,210 L48,330z" fill="${p.camisa}"/>${manga(-1)}${manga(1)}
+    <path d="M-48,330 L-50,210 Q-50,187 -26,186 H26 Q50,187 50,210 L48,330z" fill="${p.camisa}"/>
     <rect x="-14" y="150" width="28" height="38" fill="${p.pele}"/><path d="M-19,186 Q0,202 19,186" fill="${p.pele}" stroke="${p.gola}" stroke-width="6" stroke-linecap="round"/>
     <path d="M-82,350 Q-68,300 -34,300 Q2,300 -4,350z M82,350 Q68,300 34,300 Q-2,300 4,350z" fill="${p.calca}"/>
     <circle cx="-44" cy="120" r="9" fill="${p.pele}"/><circle cx="44" cy="120" r="9" fill="${p.pele}"/><circle cy="118" r="44" fill="${p.pele}"/><g fill="${p.cabelo}">${p.forma[1]}</g>
     <g fill="#263445"><circle cx="-16" cy="121" r="5.5"/><circle cx="16" cy="121" r="5.5"/></g><g fill="#e2467f" opacity=".25"><circle cx="-28" cy="135" r="7"/><circle cx="28" cy="135" r="7"/></g>
     ${preso ? '<path d="M-14,137 Q0,158 14,137z" fill="#fff" stroke="#263445" stroke-width="4" stroke-linejoin="round"/>' : '<path d="M-9,143 H9" stroke="#263445" stroke-width="4.5" stroke-linecap="round"/>'}</g>
-    ${cinto}<g transform="translate(${p.x},0)">${braco(-1)}${braco(1)}</g>`;
+    <g transform="translate(${p.x},0)">${braco(p.lado)}</g>${cinto}<g transform="translate(${p.x},0)">${braco(-p.lado)}</g>`;
 };
 // x = distância do meio do amigo, para o lado da janela dele
 const X = (p, d) => p.x + p.lado * d;
