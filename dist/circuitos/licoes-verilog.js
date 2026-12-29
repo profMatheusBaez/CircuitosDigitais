@@ -105,20 +105,20 @@ export const MODULO_VASSIGN = {
     ] },
     { nome: 'Faça igual', micro: 'Cada porta, uma tecla', ganho: 'Você escreveu AND e OR', telas: [
       G('CADA PORTA É UMA TECLA', 'São as <b>mesmas portas</b> do módulo 1.', 'simbolos'),
-      Q('O LED só pode acender com os dois botões. Qual símbolo?', porta('a ▢ b'), ['|', '&'], '&', '& é a porta AND.', 'Escolha um símbolo e teste os botões.', { zonas: true }),
-      Q('Agora qualquer botão acende. Qual símbolo?', porta('a ▢ b'), ['&', '^', '|'], '|', '| é a porta OR.', 'Teste: precisa acender com um e também com os dois.', { zonas: true }),
+      Q('O LED só pode acender com os dois botões. Qual símbolo faz isso?', porta('a ▢ b'), ['|', '&'], '&', '& é a porta AND.', 'Escolha um símbolo e teste os botões.', { zonas: true }),
+      Q('Agora qualquer botão acende o LED. Qual símbolo faz isso?', porta('a ▢ b'), ['&', '^', '|'], '|', '| é a porta OR.', 'Teste: precisa acender com um e também com os dois.', { zonas: true }),
     ] },
     { nome: 'Varie', micro: 'O contrário e os diferentes', ganho: 'Você usou NOT e XOR', telas: [
       T('O ~ é o NOT (contrário). Acenda o LED.', COD.not, (st, led) => led === 1, 'Com a em 0, o contrário é 1.', { inicio: { a: 1 }, zonas: true }),
-      Q('O LED só acende com botões diferentes. Qual símbolo?', porta('a ▢ b'), ['^', '&', '|'], '^', '^ é a porta XOR.', 'Teste os dois em 1: o LED tem que apagar.', { zonas: true }),
+      Q('O LED só acende com botões diferentes. Qual símbolo faz isso?', porta('a ▢ b'), ['^', '&', '|'], '^', '^ é a porta XOR.', 'Teste os dois em 1: o LED tem que apagar.', { zonas: true }),
     ] },
     { nome: 'Sem ajuda', micro: 'Ler a regra', ganho: 'Você lê regras', telas: [
       E('No código, a está em 0 e b está em 1. O LED...', ['apaga', 'acende'], 1, 'Isso! | é OR: um botão basta.', 'Qual porta é o símbolo | ?', { figura: 'codsem-or', emLinha: true }),
-      Q('Porta e botão do micro-ondas: só liga com os dois em 1. Qual símbolo?', porta('a ▢ b'), ['^', '|', '&'], '&', 'O mesmo AND do módulo 1!', 'Escolha um símbolo e teste os botões.'),
+      Q('O micro-ondas só liga com a porta e o botão em 1. Qual símbolo faz isso?', porta('a ▢ b'), ['^', '|', '&'], '&', 'O mesmo AND do módulo 1!', 'Escolha um símbolo e teste os botões.'),
     ] },
     { nome: 'Desafio', micro: 'Duas regras juntas', ganho: 'Medalha do assign', telas: [
       T('Leia a regra e acenda o LED com o botão c em 0.', porta('(a & b) | c', ['a', 'b', 'c']), (st, led) => led === 1 && st.v.c === 0, 'Com c em 0, precisa de a e b.'),
-      E('E com a = 0, b = 0 e c = 1 na mesma regra?', ['acende', 'apaga'], 0, 'Isso! O | c basta sozinho.', 'Leia: (a E b) OU c.', { figura: 'cod-duas', emLinha: true }),
+      E('Na mesma regra, com a = 0, b = 0 e c = 1, o LED acende?', ['acende', 'apaga'], 0, 'Isso! O | c basta sozinho.', 'Leia: (a E b) OU c.', { figura: 'cod-duas', emLinha: true }),
       G('A REGRA CABE EM UMA LINHA', 'Primeiro os <b>parênteses</b>, como na conta da escola.', 'cod-duas', 'Guarde isso!'),
     ] },
   ],
@@ -150,7 +150,7 @@ export const MODULO_VALWAYS = {
       E('Quero ver o LED piscar devagar. Qual bit eu uso?', ['cont[24]', 'cont[0]', 'cont[1]'], 0, 'Isso! Quanto mais alto o bit, mais devagar.', 'Cada bit a mais divide por 2.', { figura: 'codsem-lento', emLinha: true }),
     ] },
     { nome: 'Desafio', micro: 'Quantos bits?', ganho: 'Medalha do always', telas: [
-      Q('O cont precisa de 25 bits, começando no 0. O que falta?', { linhas: [['  reg [▢:0] cont;', 'r', 'os bits do cont']], fig: 'cena-piscaCaminho' }, ['25', '3', '24'], '24', 'Do 24 até o 0 são 25 bits.', 'Com 4 bits era [3:0]. E com 25?'),
+      Q('O cont precisa de 25 bits, começando no 0. O que falta?', { linhas: [['  reg [▢:0] cont;', 'r', 'os bits do cont']], fig: 'cena-piscaCaminho' }, ['25', '3', '24'], '24', 'Do 24 até o 0 são 25 bits.', 'Com 4 bits era [3:0]. E com 25 bits?'),
       E('Sem o always e a soma, o que acontece com o cont?', ['Conta mais rápido', 'Fica parado', 'Conta para trás'], 1, 'Isso! Ninguém avisa a hora de somar.', 'Quem manda somar a cada pulso?', { figura: 'cod-conta', emLinha: true }),
       G('O CLOCK NO CÓDIGO', '<b>always</b> espera o pulso. <b><=</b> guarda o valor novo.', 'cod-conta', 'Guarde isso!'),
     ] },

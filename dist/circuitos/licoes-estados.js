@@ -26,11 +26,11 @@ export const MODULO_ESTADO = {
     ] },
     { nome: 'Varie', micro: 'Dar a volta', ganho: 'Você previu o próximo estado', telas: [
       M('fan', 'O vento está forte. Deixe o ventilador parado.', 'P', ['botão'], 'Do FORTE, a seta volta para PARADO.', { inicio: 'FO' }),
-      E('Está FRACO. Pressionando o botão 2 vezes, fica...', ['PARADO', 'FORTE', 'FRACO'], 0, 'Isso! Primeiro FORTE, depois PARADO.', 'Siga as setas: uma, duas.', { emLinha: true, figura: 'maq-fan-FR' }),
+      E('O vento está FRACO. Depois de 2 toques, ele fica...', ['PARADO', 'FORTE', 'FRACO'], 0, 'Isso! Primeiro FORTE, depois PARADO.', 'Siga as setas: uma, duas.', { emLinha: true, figura: 'maq-fan-FR' }),
     ] },
     { nome: 'Sem ajuda', micro: 'A volta inteira', ganho: 'Você passou por todos', telas: [
       M('fan', 'Passe por todos os estados e volte para PARADO.', r => r.estado === 'P' && r.hist.includes('FR') && r.hist.includes('FO'), ['botão', 'botão', 'botão'], 'Deu a volta completa.'),
-      E('Está PARADO. Quantas vezes pressionar para ficar FORTE?', ['1', '3', '2'], 2, 'Isso! PARADO, FRACO, FORTE.', 'Conte as setas até FORTE.', { emLinha: true, cenario: quadro('fan', 'P', 'FO') }),
+      E('O ventilador está PARADO. Quantas vezes você pressiona o botão para ficar FORTE?', ['1', '3', '2'], 2, 'Isso! PARADO, FRACO, FORTE.', 'Conte as setas até FORTE.', { emLinha: true, cenario: quadro('fan', 'P', 'FO') }),
     ] },
     { nome: 'Desafio', micro: 'O modo turbo', ganho: 'Medalha do estado', telas: [
       E('Um ventilador novo tem também o TURBO. Quantos estados ele tem?', ['3', '4', '5'], 1, 'Isso! PARADO, FRACO, FORTE e TURBO.', 'Conte as bolinhas e some o TURBO.', { emLinha: true, figura: 'maq-fan-P' }),
@@ -49,20 +49,20 @@ export const MODULO_SETAS = {
       G('SETA (o que faz mudar de estado)', 'Estou <b>aqui</b>, acontece <b>isso</b>, vou para <b>lá</b>.', 'maq-porta-F'),
     ] },
     { nome: 'Faça igual', micro: 'Tem seta ou não tem?', ganho: 'Você viu que sem seta nada muda', telas: [
-      M('porta', 'A porta está aberta. Deixe trancada.', 'T', ['fechar', 'trancar'], 'Primeiro fechar, depois trancar.', { inicio: 'A' }),
+      M('porta', 'A porta está aberta. Deixe a porta trancada.', 'T', ['fechar', 'trancar'], 'Primeiro fechar, depois trancar.', { inicio: 'A' }),
       M('porta', 'Com a porta aberta, tente trancar. O que acontece?', r => r.ultimo === 'trancar' && r.estado === 'A', ['trancar'], 'Sem seta, nada muda.', { inicio: 'A', mao: 'trancar' }),
     ] },
     { nome: 'Varie', micro: 'O caminho de volta', ganho: 'Você abriu a porta trancada', telas: [
       E('A porta está ABERTA. Dá para trancar direto?', ['Sim', 'Não'], 1, 'Isso! De ABERTA só sai a seta "fechar".', 'Olhe as setas que saem de ABERTA.', { emLinha: true, figura: 'maq-porta-A' }),
-      M('porta', 'Está trancada. Deixe aberta.', 'A', ['destrancar', 'abrir'], 'Destrancar, depois abrir.', { inicio: 'T' }),
+      M('porta', 'A porta está trancada. Deixe a porta aberta.', 'A', ['destrancar', 'abrir'], 'Destrancar, depois abrir.', { inicio: 'T' }),
     ] },
     { nome: 'Sem ajuda', micro: 'Ler as setas', ganho: 'Você leu o mapa', telas: [
       E('A porta está FECHADA. O que dá para fazer?', ['só abrir', 'destrancar', 'abrir ou trancar'], 2, 'Isso! Duas setas saem de FECHADA.', 'Olhe as setas que começam em FECHADA.', { emLinha: true, figura: 'maq-porta-F' }),
-      M('porta', 'Está trancada. Abra e depois deixe só fechada.', r => r.estado === 'F' && r.hist.includes('A'), ['destrancar', 'abrir', 'fechar'], 'Três setas seguidas.', { inicio: 'T' }),
+      M('porta', 'A porta está trancada. Abra e depois deixe só fechada.', r => r.estado === 'F' && r.hist.includes('A'), ['destrancar', 'abrir', 'fechar'], 'Três setas seguidas.', { inicio: 'T' }),
     ] },
     { nome: 'Desafio', micro: 'Trancada e aberta', ganho: 'Medalha das setas', telas: [
       E('A porta está TRANCADA. Alguém tenta abrir. O que acontece?', ['Nada muda', 'Ela abre', 'Ela destranca'], 0, 'Isso! De TRANCADA não sai a seta "abrir".', 'Existe seta "abrir" saindo de TRANCADA?', { cenario: quadro('porta', 'T') }),
-      M('porta', 'Está trancada. Saia de casa e tranque de novo.', r => r.estado === 'T' && r.hist.includes('A'), ['destrancar', 'abrir', 'fechar', 'trancar'], 'Quatro setas. Casa segura!', { inicio: 'T' }),
+      M('porta', 'A porta está trancada. Saia de casa e tranque de novo.', r => r.estado === 'T' && r.hist.includes('A'), ['destrancar', 'abrir', 'fechar', 'trancar'], 'Quatro setas. Casa segura!', { inicio: 'T' }),
       G('ONDE ESTOU + O QUE ACONTECEU', 'Os dois juntos dizem o <b>próximo estado</b>. Sem seta, fica igual.', 'maq-porta-A', 'Guarde isso!'),
     ] },
   ],
@@ -86,8 +86,8 @@ export const MODULO_SINAL = {
       M('ped', 'Agora pressione o botão de pedestre.', r => r.estado === 'AM' && r.ultimo === 'botão', ['botão'], 'Com o botão, foi na hora!', { mao: 'botão' }),
     ] },
     { nome: 'Sem ajuda', micro: 'Escolher a entrada', ganho: 'Você controlou o semáforo', telas: [
-      M('ped', 'Está vermelho. Chegue no amarelo em só 2 passos.', r => r.estado === 'AM' && r.passos <= 2, ['tempo', 'botão'], 'Tempo até o verde, depois o botão.', { inicio: 'VM' }),
-      E('Está VERMELHO. O botão de pedestre faz o quê?', ['Fica verde', 'Vai para o amarelo', 'Nada muda'], 2, 'Isso! Do vermelho, só sai a seta "tempo".', 'Olhe as setas que saem do VERMELHO.', { emLinha: true, figura: 'maq-ped-VM' }),
+      M('ped', 'Do vermelho, chegue ao amarelo em só 2 passos.', r => r.estado === 'AM' && r.passos <= 2, ['tempo', 'botão'], 'Tempo até o verde, depois o botão.', { inicio: 'VM' }),
+      E('O semáforo está VERMELHO. O que o botão de pedestre faz?', ['Fica verde', 'Vai para o amarelo', 'Nada muda'], 2, 'Isso! Do vermelho, só sai a seta "tempo".', 'Olhe as setas que saem do VERMELHO.', { emLinha: true, figura: 'maq-ped-VM' }),
     ] },
     { nome: 'Desafio', micro: 'O semáforo na placa', ganho: 'Medalha do semáforo', telas: [
       E('Na placa não tem relógio de parede. Quem faz o "tempo" passar?', ['O contador do clock', 'O pedestre', 'O LED'], 0, 'Isso! O contador avisa quando passou o tempo.', 'Qual peça do módulo 11 conta as batidas?', { cenario: quadro('sinal', 'V') }),
@@ -119,7 +119,7 @@ export const MODULO_SENHA = {
     ] },
     { nome: 'Desafio', micro: 'Quantos estados?', ganho: 'Medalha da máquina de estados', telas: [
       M('senha3', 'Comece com uma tecla errada e abra mesmo assim.', r => r.estado === 'AB' && r.hist[0] === 'I', ['1', '3', '7', '1'], 'Errar no começo não atrapalha: é só começar de novo.'),
-      E('Esta senha tem 3 números e 4 estados. E uma senha de 4 números?', ['4', '10', '5'], 2, 'Isso! O INÍCIO e mais um para cada tecla certa.', 'Um número a mais, quantas bolinhas a mais?', { emLinha: true, figura: 'maq-senha3-T37' }),
+      E('Esta senha tem 3 números e 4 estados. E uma senha de 4 números?', ['4', '10', '5'], 2, 'Isso! O INÍCIO e mais um para cada tecla certa.', 'Com um número a mais na senha, quantas bolinhas a mais?', { emLinha: true, figura: 'maq-senha3-T37' }),
       G('TUDO É ESTADO E SETA', 'Ventilador, porta, semáforo e senha: <b>o mesmo desenho</b> serve para todos.', 'maq-senha3-AB', 'Guarde isso!'),
     ] },
   ],

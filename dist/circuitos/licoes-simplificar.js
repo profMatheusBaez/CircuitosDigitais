@@ -67,7 +67,7 @@ export const MODULO_GEMEOS = {
     ] },
     { nome: 'Desafio', micro: 'Gêmeos ou não?', ganho: 'Medalha dos gêmeos', telas: [
       cant('Cuidado: estes são gêmeos? Teste os 4 jeitos.', 2, e2, [p('P · S', e2, 'pão E suco'), p('P + S', ou, 'pão OU suco')], { mao: false, ok: 'Não são! Com um item só, os pratos ficaram diferentes.' }),
-      E('Para ser gêmeo, precisa dar igual em...', ['um jeito', 'todos os jeitos', 'dois jeitos'], 1, 'Isso! Um jeito diferente já estraga.', 'Com os dois itens, os pratos eram iguais. E não eram gêmeos!', { cenario: () => aCena([1, 0], 1, [p('P · S', e2, 'pão E suco'), p('P + S', ou, 'pão OU suco')]) }),
+      E('Para ser gêmeo, precisa dar igual em...', ['um jeito', 'todos os jeitos', 'dois jeitos'], 1, 'Isso! Se um jeito der diferente, já não são gêmeos.', 'Com os dois itens, os pratos eram iguais. E não eram gêmeos!', { cenario: () => aCena([1, 0], 1, [p('P · S', e2, 'pão E suco'), p('P + S', ou, 'pão OU suco')]) }),
       { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'SIMPLIFICAR (trocar por um gêmeo menor)', frase: 'Menos peças: sobra <b>mais espaço</b> dentro do chip da placa.', figura: notnot(1) },
     ] },
   ],
@@ -87,12 +87,12 @@ export const MODULO_REGRAS = {
       ] },
       cant('Cantina sempre aberta. Tire e ponha o pão.', 1, pao, V1, { inicio: [1], cenaOp: placa(1), ok: 'Só o pão importa: P · 1 = P.' }),
       { tipo: 'toque', instr: 'No circuito é igual. Mexa no P.', circ: comSempre('and', 1), mao: 'a', alvo: e => e.vistos >= 2, cenario: segue(V1, placa(1)), ok: 'A luz copia o P. Dá para tirar a AND e deixar só o fio!' },
-      E(`${x('P · 1')} = ?`, [x('1'), x('P'), x('0')], 1, 'Isso! Vezes 1 não muda nada, como 7 × 1 = 7.', 'Lembre: 7 × 1 = 7.', { emLinha: true, cenario: pergunta([1], [p('P · 1', pao, 'pedido')], placa(1)) }),
+      E(`${x('P · 1')} = ?`, [x('1'), x('P'), x('0')], 1, 'Isso! Multiplicar por 1 não muda nada, como em 7 × 1 = 7.', 'Lembre: 7 × 1 = 7.', { emLinha: true, cenario: pergunta([1], [p('P · 1', pao, 'pedido')], placa(1)) }),
     ] },
     { nome: 'Faça igual', micro: 'A placa FECHADA', ganho: 'Você viu que P · 0 = 0', telas: [
       cant('Agora está sempre FECHADA. Tente ganhar o lanche.', 1, () => 0, V0, { cenaOp: placa(0), ok: 'Impossível! Fechada, nunca sai lanche: P · 0 = 0.' }),
       { tipo: 'toque', instr: 'Tente acender a luz pelo P.', circ: comSempre('and', 0), mao: 'a', alvo: e => e.vistos >= 2, cenario: segue(V0, placa(0)), ok: 'Um 0 na AND trava a luz apagada.' },
-      E(`${x('P · 0')} = ?`, [x('P'), x('1'), x('0')], 2, 'Isso! Vezes 0 dá sempre 0.', 'Lembre: 7 × 0 = 0.', { emLinha: true, cenario: pergunta([1], [p('P · 0', () => 0, 'pedido')], placa(0)) }),
+      E(`${x('P · 0')} = ?`, [x('P'), x('1'), x('0')], 2, 'Isso! Multiplicar por 0 dá sempre 0.', 'Lembre: 7 × 0 = 0.', { emLinha: true, cenario: pergunta([1], [p('P · 0', () => 0, 'pedido')], placa(0)) }),
     ] },
     { nome: 'Varie', micro: 'Pão OU bolo', ganho: 'Você viu que P + 1 = 1', telas: [
       cant('Pão OU bolo, e sempre tem bolo. Tente ficar sem lanche!', 1, () => 1, M1, { inicio: [1], cenaOp: bolo(1), ok: 'Não dá! O bolo garante o lanche: P + 1 = 1.' }),
@@ -173,7 +173,7 @@ export const MODULO_KARNAUGH = {
     ] },
     { nome: 'Varie', micro: 'Grupo em pé', ganho: 'Você juntou uma coluna', telas: [
       G('Agora os vizinhos estão em pé. Junte!', 2, suco, [1, 3], { cenario: casaK(2, suco, '~P · S + P · S'), ok: 'Com ou sem pão, sai lanche. O P some e sobra o S!', erro: 'Os dois 1 estão na coluna S = 1.' }),
-      K('Pão E suco: preencha o mapa.', 2, e2, { cenario: casaK(2, e2, 'P · S'), ok: 'Um 1 sozinho, sem vizinho: não dá para encurtar.', erro: 'Precisa dos dois itens. Olhe a cena de cada casa.' }),
+      K('Pão E suco: preencha o mapa.', 2, e2, { cenario: casaK(2, e2, 'P · S'), ok: 'Um 1 sozinho, sem vizinho: não dá para encurtar.', erro: 'O lanche precisa dos dois itens. Olhe a cena de cada casa.' }),
       E('Qual destes mapas dá para encurtar?', [['', 'k2-0001'], ['', 'k2-0110'], ['', 'k2-0101']], 2, 'Isso! Os dois 1 são vizinhos.', 'Procure dois 1 lado a lado. Na diagonal não vale.'),
     ] },
     { nome: 'Sem ajuda', micro: 'Pão, suco e fruta', ganho: 'Você fez um grupo de 4', telas: [

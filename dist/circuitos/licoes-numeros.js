@@ -80,7 +80,7 @@ export const MODULO_HEX = {
     { nome: 'Varie', micro: 'Um byte vira 2 símbolos', ganho: 'Você escreve um byte em hexa', telas: [
       { tipo: 'conceito', nome: 'UM BYTE = 2 APELIDOS', frase: 'Um byte (8 bits) são <b>2 grupos</b> de 4. Cada grupo vira um símbolo: 1010 0101 = <b>A5</b>.', figura: 'g4-10100101s' },
       H(8, 0x3C, 'Mostre o 3C: o 3 no grupo da esquerda, o C no da direita.'),
-      H(8, 0xA5, 'Mostre o A5.'),
+      H(8, 0xA5, 'Mostre o A5: o A no grupo da esquerda, o 5 no da direita.'),
       H(8, 0xFF, 'Mostre o FF.', { ok: 'Isso! FF é o byte com tudo aceso: o maior que existe.' }),
       H(8, 0xF0, 'Acenda as 4 da esquerda. Que apelido aparece?', { ok: 'Isso! Esquerda F, direita 0: F0.', erro: 'As 4 da esquerda acesas e as 4 da direita apagadas.' }),
     ] },

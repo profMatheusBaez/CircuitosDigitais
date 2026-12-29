@@ -12,7 +12,7 @@ export const MODULO_BIN = {
       ] },
       { tipo: 'historia', cena: 'placar', texto: 'Vamos treinar num placar de videogame que só tem lâmpadas.', destaque: 'Bora mostrar os pontos só com luzes?' },
       { tipo: 'conceito', nome: 'LÂMPADA COM VALOR', frase: 'Cada lâmpada <b>acesa</b> vale o número de cima. Apagada vale 0.', figura: 'b-10ps' },
-      L(2, 1), L(2, 2), L(2, 3, true, true, 'Mostre o 3. Dica: some as duas.'),
+      L(2, 1), L(2, 2), L(2, 3, true, true, 'Mostre o 3. Dica: some os valores das duas lâmpadas.'),
     ] },
     { nome: 'Faça igual', micro: 'Cada lâmpada vale o dobro', ganho: 'Você contou até 15', telas: [
       { tipo: 'conceito', nome: 'O DOBRO DA VIZINHA', frase: 'Cada lâmpada vale o <b>dobro</b> da vizinha da direita: 8, 4, 2, 1.', figura: 'b-0000p' },
@@ -104,13 +104,13 @@ export const MODULO_MEM = {
     ] },
     { nome: 'Desafio', micro: 'Duas dançarinas contam', ganho: 'Medalha do tempo', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Duas dançarinas formam um número.', cena: 'dancaConta', legenda: 'A Ana vale 2 e a Bia vale 1. Ana levantada, Bia abaixada: 2.' },
+        { titulo: 'Duas dançarinas formam um número.', cena: 'dancaConta', legenda: 'A Ana vale 2 e a Bia vale 1. A Ana com o braço levantado e a Bia com o braço abaixado: 2.' },
       ] },
       memo('conta', [
-        P('Bata o tambor.', 'Ana 0, Bia 1: número 1.'), P('De novo.', 'Ana 1, Bia 0: número 2.'), P('De novo.', 'As duas em 1: número 3.'), P('Agora o próximo pulso.', 'Depois do 3, volta para o 0!'),
+        P('Bata o tambor.', 'A Ana está em 0 e a Bia em 1: número 1.'), P('De novo.', 'A Ana está em 1 e a Bia em 0: número 2.'), P('De novo.', 'A Ana e a Bia estão em 1: número 3.'), P('Agora o próximo pulso.', 'Depois do 3, volta para o 0!'),
       ], 'Elas contaram as batidas em binário!'),
       { tipo: 'conceito', nome: 'CONTADOR (conta os pulsos)', frase: 'Duas memórias juntas <b>contam</b>: 0, 1, 2, 3 e de volta ao 0.', figura: 'm-conta-2' },
-      E('Está no 3. Uma batida depois, mostra...', ['4', '0', '2'], 1, 'Isso! Com 2 memórias, depois do 3 volta ao 0.', 'Duas dançarinas só chegam até 3. E depois?', { emLinha: true, cenario: ({ visto }) => ['danca', [0, visto ? 0 : 3], 1, { modo: 'conta', bate: visto }] }),
+      E('O contador está no 3. Uma batida depois, ele mostra...', ['4', '0', '2'], 1, 'Isso! Com 2 memórias, depois do 3 volta ao 0.', 'Duas dançarinas só chegam até 3. E depois?', { emLinha: true, cenario: ({ visto }) => ['danca', [0, visto ? 0 : 3], 1, { modo: 'conta', bate: visto }] }),
     ] },
   ],
 };

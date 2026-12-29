@@ -54,7 +54,7 @@ export const MODULO_PINOS = {
       G('H11 = CLOCK', 'No pino <b>H11</b> chegam as batidas do cristal.', 'pino-H11'),
     ] },
     { nome: 'Varie', micro: 'O pino do LED', ganho: 'Você achou o L14', telas: [
-      P('Agora só com uma dica: linha L, coluna 14.', 'L14', 'Esse pino vai até um LED.', 'Siga a linha L até a coluna 14.'),
+      P('Agora ache o pino L14: linha L, coluna 14.', 'L14', 'Esse pino vai até um LED.', 'Siga a linha L até a coluna 14.'),
       G('L14 = LED', 'O pino <b>L14</b> acende um dos 6 LEDs da placa.', 'pino-L14'),
     ] },
     { nome: 'Sem ajuda', micro: 'Qual é qual?', ganho: 'Você lembra os pinos', telas: [
@@ -88,10 +88,10 @@ export const MODULO_GRAVAR = {
     { nome: 'Sem ajuda', micro: 'Flash: o caderno', ganho: 'Você sabe a diferença', telas: [
       passo('flash', 'Agora na Flash: mande, tire o cabo e ligue de novo.', r => r.estado === 'C' && r.hist.includes('DC'), ['mandar', 'cabo', 'cabo'], 'O circuito continuou lá!', 'em mandar e no cabo', { mao: 'mandar' }),
       G('FLASH (memória que fica)', 'É como o <b>caderno</b>: o circuito continua depois de desligar.', 'cena-guardaFlash'),
-      E('O teste deu errado e quero que ele suma ao desligar. Uso qual?', ['SRAM', 'Flash'], 0, 'Isso! Desligou, apagou.', 'Qual delas é a lousa?', { cenario: memorias('sram') }),
+      E('O teste deu errado e quero que ele suma ao desligar. Qual memória eu uso?', ['SRAM', 'Flash'], 0, 'Isso! Desligou, apagou.', 'Qual delas é a lousa?', { cenario: memorias('sram') }),
     ] },
     { nome: 'Desafio', micro: 'Qual memória?', ganho: 'Medalha do caminho', telas: [
-      E('O pisca-pisca precisa funcionar na feira, mesmo depois de desligar. Qual?', ['SRAM', 'Flash'], 1, 'Isso! A Flash guarda.', 'Qual delas é o caderno?', { cenario: memorias('flash') }),
+      E('O pisca-pisca precisa funcionar na feira, mesmo depois de desligar. Qual memória eu uso?', ['SRAM', 'Flash'], 1, 'Isso! A Flash guarda.', 'Qual delas é o caderno?', { cenario: memorias('flash') }),
       E('A Flash já tem o projeto de outra turma. O que eu faço?', ['Gravo por cima', 'Desligo a placa', 'Falo com o professor'], 2, 'Isso! Gravar por cima apaga o que estava lá.', 'O que acontece com o projeto deles?', { cenario: ({ visto }) => ['cuidado', [], 1, { caso: 'outra', fez: false, visto }] }),
       G('NA AULA: SRAM', 'Testou, errou? É só <b>desligar</b>. Flash, só com o professor.', 'cena-guardaSram', 'Guarde isso!'),
     ] },

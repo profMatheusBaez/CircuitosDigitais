@@ -51,14 +51,14 @@ export const MODULO_MEIO = {
     ] },
     { nome: 'Faça igual', micro: 'Duas perguntas', ganho: 'Você achou as peças da soma', telas: [
       linha(2, S, [0], { ok: 'Fica 1 só quando chega UMA moeda.' }),
-      E('Dá 1 só quando as entradas são diferentes. Qual peça é essa?', [['XOR', 'p-xor'], ['AND', 'p-and'], ['OR', 'p-or']], 0, 'Isso! A XOR diz o que FICA.', 'Com duas moedas iguais, fica 0. Qual peça faz assim?'),
+      E('Só dá 1 quando as entradas são diferentes. Qual peça é essa?', [['XOR', 'p-xor'], ['AND', 'p-and'], ['OR', 'p-or']], 0, 'Isso! A XOR diz o que FICA.', 'Com duas moedas iguais, fica 0. Qual peça faz assim?'),
       linha(2, V, [0], { ok: 'Vai 1 só quando chegam as DUAS moedas.' }),
-      E('Dá 1 só com as duas em 1. Qual peça é essa?', [['XOR', 'p-xor'], ['OR', 'p-or'], ['AND', 'p-and']], 2, 'Isso! A AND diz o que VAI.', 'Precisa das duas: uma E a outra.'),
+      E('Só dá 1 com as duas entradas em 1. Qual peça é essa?', [['XOR', 'p-xor'], ['OR', 'p-or'], ['AND', 'p-and']], 2, 'Isso! A AND diz o que VAI.', 'Ela precisa das duas entradas: uma E a outra.'),
     ] },
     { nome: 'Varie', micro: 'Monte o cofre', ganho: 'Você montou um meio-somador', telas: [
       { tipo: 'montar', instr: 'A XOR cuida do que FICA. Ligue A e B nela.', circ: meioC([]), alvoFios: [['a', 'g1', 0], ['b', 'g1', 1]], mao: true, ok: 'A XOR já recebe as duas moedas.', erro: 'A vai no pino de cima da XOR, B no de baixo.' },
       { tipo: 'montar', instr: 'A AND cuida do que VAI. Ligue A e B nela também.', circ: meioC(MEIO.slice(0, 2)), alvoFios: [['a', 'g2', 0], ['b', 'g2', 1]], mao: true, ok: 'Uma chave pode mandar energia para dois lugares.', erro: 'Saia da mesma chave de novo: A em cima, B embaixo.' },
-      { tipo: 'montar', instr: 'Ligue cada peça na sua luz.', circ: meioC(MEIO.slice(0, 4)), alvoFios: [['g1', 's'], ['g2', 'v']], mao: true, ok: 'O circuito do cofre está pronto!', erro: 'XOR na luz "fica", AND na luz "vai".' },
+      { tipo: 'montar', instr: 'Ligue cada peça na sua luz.', circ: meioC(MEIO.slice(0, 4)), alvoFios: [['g1', 's'], ['g2', 'v']], mao: true, ok: 'O circuito do cofre está pronto!', erro: 'Ligue a XOR na luz "fica" e a AND na luz "vai".' },
       { tipo: 'toque', instr: 'Teste: ponha as duas moedas.', circ: meioC(MEIO), mao: 'a', alvo: e => e.val.v === 1, cenario: segue, ok: 'Fica 0 e vai 1. O circuito faz a conta sozinho!' },
     ] },
     { nome: 'Sem ajuda', micro: 'Leia o cofre', ganho: 'Você somou com portas', telas: [

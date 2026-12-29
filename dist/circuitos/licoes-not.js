@@ -19,7 +19,7 @@ export const MODULO_NOT = {
         alvo: e => e.mexeu >= 2, ok: 'Isso! Chave em 1, luz em 0. A NOT inverte o bit.', mao: 'c' },
       { tipo: 'pensar', porta: 'not', ent: [1] },
       { tipo: 'escolha', instr: 'A chave está em 0. Como fica a luz?', circ: { nos: [C(0), N()], fios: [['c', 'n']] }, ops: [['Acesa', 'luz1'], ['Apagada', 'luz0']], certa: 0,
-        ok: 'Isso! Entra 0, sai 1: a luz acende.', erro: 'A NOT entrega o contrário. Se entra 0, sai...?' },
+        ok: 'Isso! Entra 0 e sai 1: a luz acende.', erro: 'A NOT entrega o contrário. Se entra 0, sai...?' },
       { tipo: 'simnao', instr: 'Escuro lá fora: o sensor manda 0. O abajur acende?', circ: { nos: [C(0), N()], fios: [['c', 'n']] }, zona: 'saida', certa: true,
         ok: 'Acende! Escuro (0) vira luz (1). Essa é a luz noturna.', erro: 'O sensor manda 0. A NOT inverte: sai 1. Então o abajur...' },
     ] },
@@ -46,7 +46,7 @@ export const MODULO_NOT = {
     { nome: 'Sem ajuda', micro: 'Montar a luz noturna sozinho', ganho: 'Luz noturna instalada na casa', telas: [
       { tipo: 'historia', cena: 'quarto', texto: 'Hora de instalar a luz noturna.', destaque: 'Agora é com você, sem ajuda!' },
       { tipo: 'montar', instr: 'Monte a luz noturna.', circ: { nos: [C(1), N(), L()], fios: [] }, alvoFios: [['c', 'n'], ['n', 'l']], mao: false,
-        ok: 'Montado! Sensor, regra e abajur ligados.', erro: 'O bit vai da chave para a porta, e da porta para a luz.' },
+        ok: 'Montado! Sensor, regra e abajur ligados.', erro: 'O bit vai da chave para a porta e da porta para a luz.' },
       { tipo: 'simnao', instr: 'É dia: o sensor manda 1. O abajur fica aceso?', circ: { nos: [C(1), N(), L()], fios: [['c', 'n'], ['n', 'l']] }, esconde: 'l', zona: 'saida', certa: false,
         ok: 'Apagado! De dia não precisa de luz.', erro: 'Sensor em 1, a NOT inverte: sai 0. O abajur...' },
       { tipo: 'toque', instr: 'Faça anoitecer: o abajur tem que acender.', circ: { nos: [C(1), N(), L()], fios: [['c', 'n'], ['n', 'l']] }, alvo: e => e.val.l === 1,
