@@ -18,7 +18,8 @@ import { MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA } from './lic
 import { MODULO_FREQ, MODULO_SR, MODULO_ENRST } from './licoes-tempo2.js';
 import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mux.js';
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
-import { novaViva, mexerViva, venceuViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
+import { novaViva, mexerViva, venceuViva, seloViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, cenaDaRegra, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
+import { regraDe, tempoDe, figurinha as adesivo, textoRegra, linhasDaPorta, painelRegra, tituloRegra } from './regra-viva.js';
 import { cenaCasa } from './cenas.js';
 import { CAMADAS_CINTO } from './cena-cinto.js';
 import { cenaCarro, cenaCarroCel, ligarCarro, moldura3D, iconePorta, iconeLuz } from './cena-carro.js';
@@ -38,6 +39,7 @@ const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MO
 import { tocar, sons, alternarMudo } from './sons.js';
 import { encaixar, aoMudarJanela } from './encaixe.js';
 import { marcaLetras } from './inversa.js';
+import { apontarOpcoes } from './luva.js';
 import { daParaPensar, preparar, novoPensar, passoAtual, acabou, responderPasso, andar, irPara, titulo as tituloPensar, aparencia, opcoes as opcoesPensar, guia, tipoDe } from './pensar.js';
 import { botaoTema, cuidarDosDesenhos } from '../noturno.js';
 
@@ -1270,9 +1272,9 @@ Object.assign(CAMADA, {
 const tresFig = p => `<svg viewBox="0 0 600 260"><text x="40" y="78" class="mrot">A</text><text x="40" y="198" class="mrot">B</text>${['M70,70 H110 C130,70 130,58 150,58', 'M110,70 C130,70 130,82 150,82', 'M70,190 H110 C130,190 130,178 150,178', 'M110,190 C130,190 130,202 150,202', 'M245,70 C300,70 300,118 340,118', 'M245,190 C300,190 300,142 340,142', 'M440,130 H520'].map(d => `<path d="${d}" stroke="#9fb6cc" stroke-width="6" fill="none"/>`).join('')}${em(200, 70, 0.9, portaBox(p))}${em(200, 190, 0.9, portaBox(p))}${em(390, 130, 1, portaBox(p))}<text x="200" y="20" text-anchor="middle" class="mrot" style="font-size:17px">vira NOT</text><text x="555" y="138" text-anchor="middle" class="mrot" style="fill:${COR[p === 'nand' ? 'or' : 'and']}">${p === 'nand' ? 'OR' : 'AND'}</text></svg>`;
 const bitQ = (v) => `<rect x="-32" y="-32" width="64" height="64" rx="15" fill="${v ? COR.um : COR.zero}"/><text y="14" text-anchor="middle" class="mbitq">${v}</text>`;
 const notBox = `<rect x="-44" y="-34" width="88" height="68" rx="14" fill="#fff" stroke="${COR.not}" stroke-width="3"/>` + em(-2, 0, 1.4, simbolo('not', COR.not));
-// respostas da casa da vez: a seta-guia passa por todas, uma de cada vez, para mostrar onde clicar sem dar a resposta
-const botaoMais = espera => `<button class="vbt vmais" data-v="1" ${espera ? 'disabled' : ''}><b>+ 1</b>${espera ? '' : '<span class="vguia" style="--k:0" aria-hidden="true"><svg viewBox="-36 -36 90 104"><circle r="30" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></svg></span>'}</button>`;
-const botoesBit = (vs, nomes, espera) => vs.map((v, k) => `<button class="vbt" data-v="${v}" ${espera ? 'disabled' : ''}>${bitMini(v)}<b>${nomes[v]}</b>${espera ? '' : `<span class="vguia de${vs.length}" style="--k:${k}" aria-hidden="true"><svg viewBox="-36 -36 90 104"><circle r="30" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></svg></span>`}</button>`).join('');
+// respostas da casa da vez: a mãozinha (luva.js) aponta uma vez para cada uma e some
+const botaoMais = espera => `<button class="vbt vmais" data-v="1" ${espera ? 'disabled' : ''}><b>+ 1</b></button>`;
+const botoesBit = (vs, nomes, espera) => vs.map(v => `<button class="vbt" data-v="${v}" ${espera ? 'disabled' : ''}>${bitMini(v)}<b>${nomes[v]}</b></button>`).join('');
 const bitMini = v => `<span class="bmini b${v}">${v}</span>`;
 const portaBox = (tipo, s = 1) => em(0, 0, s, `<rect x="-46" y="-40" width="92" height="80" rx="14" fill="#fff" stroke="${COR[tipo]}" stroke-width="3"/>` + em(...{ xor: [3, 0, 1.25], xnor: [2, 0, 1.15] }[tipo] || [-2, 0, 1.4], simbolo(tipo, COR[tipo]))); // XOR e XNOR são mais largas: a curva do X fica dentro da caixa
 // mapa de Karnaugh: a tabela arrumada em grade. n=2: 2x2; n=3: 2x4 (colunas BC na ordem 00 01 11 10)
@@ -1803,7 +1805,7 @@ function tela() {
 function tabelaDaPorta(t) {
   const n = t.n || 2, f = saidaDe(t), rot = t.rot || [...'ABC'.slice(0, n), 'saída'], tri = t.porta === 'tri';
   const circ = ents => { const c = tri ? circTri(ents[1], ents[0]) : circPensar(t.porta, ents[0], ents[1]); if (t.rot) c.nos.forEach(no => { const k = ['a', 'b', 'l'].indexOf(no.id); if (!tri && k >= 0 && k !== 2 && k < n) no.rotulo = rot[k]; if (!tri && k === 2 && rot[n] !== 'saída') no.rotulo = rot[n]; }); return c; };
-  return { tipo: 'viva', modo: 'linha', n, f, rot, dadas: t.dadas, instr: t.instr, ok: t.ok, porque: () => t.erro, circ: null, circDe: circ, ids: tri ? ['f', 'r', 'l'] : [...'ab'.slice(0, n), 'l'], saidas: tri ? [0, 1, 'Z'] : [0, 1], resp: tri ? { 0: 'Passa 0', 1: 'Passa 1', Z: 'Sai do fio' } : { 0: 'Apaga', 1: 'Acende' } };
+  return { tipo: 'viva', modo: 'linha', n, f, rot, porta: t.porta, dadas: t.dadas, instr: t.instr, ok: t.ok, porque: () => t.erro, circ: null, circDe: circ, ids: tri ? ['f', 'r', 'l'] : [...'ab'.slice(0, n), 'l'], saidas: tri ? [0, 1, 'Z'] : [0, 1], resp: tri ? { 0: 'Passa 0', 1: 'Passa 1', Z: 'Sai do fio' } : { 0: 'Apaga', 1: 'Acende' } };
 }
 const circTri = (r, f) => ({ nos: [{ id: 'r', tipo: 'chave', x: 150, y: 110, v: r, rotulo: 'recado' }, { id: 'f', tipo: 'chave', x: 150, y: 270, v: f, rotulo: 'falar' }, { id: 't', tipo: 'tri', x: 450, y: 110 }, { id: 'l', tipo: 'visor', x: 750, y: 190, rotulo: 'fio' }], fios: [['r', 't', 0], ['f', 't', 1], ['t', 'l']] });
 // mapa: a primeira casa vazia, da esquerda para a direita e de cima para baixo
@@ -1867,11 +1869,12 @@ function render() {
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} no símbolo do pedaço amarelo</span>`);
   } else if (t.tipo === 'viva') {
     const st = estado.vv, livre = t.modo === 'mexer', cols = colunasViva(st), pode = livre && !estado.resp && !estado.bloqueio;
+    const antes = st.selo === 'nova', espera = estado.bloqueio || antes; // antes da tabela, o aluno abre a regra
     const guia = pode && ((t.mao && !st.mexeu) || st.mexeu >= 6) ? dicaViva(t, st) : null, conta = t.modo === 'contar';
-    const desenho = conta ? desenharLamp(st.ents, { pesos: true }) : t.circDe ? desenharCirc(t.circDe(st.ents), { nomeComBit: true, esconde: st.mostra ? '' : ['l'], chegou: st.chegou === null ? null : st.chegou === 'todas' ? 'todas' : t.ids[st.chegou] }) : desenharViva(t, st, { clicavel: pode, dica: guia, mao: maoEm });
-    corpo = instr(conta ? PASSOS_CONTAR[st.linha] : cols ? instrColuna(t, st) : st.erro ? `Quase! ${t.porque(st.ents, st)}` : typeof t.instr === 'function' ? t.instr(st.ents) : t.instr) + `<div class="ppalco pviva"><div class="vcena">${desenho}${!livre && !estado.resp ? `<div class="vops">${conta ? botaoMais(estado.bloqueio) : cols || t.modo === 'escrever' ? botoesBit([0, 1], t.voto || ['', ''], estado.bloqueio) : botoesBit(t.saidas || [0, 1], t.resp, estado.bloqueio)}</div>` : ''}</div>${livre ? '' : conta ? tabelaContar(t, st) : tabelaViva(t, st)}</div>`;
+    const desenho = conta ? desenharLamp(st.ents, { pesos: true }) : t.circDe ? comRegra(t, st, desenharCirc(t.circDe(st.ents), { nomeComBit: true, esconde: st.mostra ? '' : ['l'], chegou: st.chegou === null ? null : st.chegou === 'todas' ? 'todas' : t.ids[st.chegou] })) : desenharViva(t, st, { clicavel: pode, dica: guia, mao: maoEm });
+    corpo = instr(antes ? `Antes da tabela, ${toqueTela ? 'toque' : 'clique'} na figurinha da regra.` : conta ? PASSOS_CONTAR[st.linha] : cols ? instrColuna(t, st) : st.erro ? `Quase! ${t.porque(st.ents, st)}` : typeof t.instr === 'function' ? t.instr(st.ents) : t.instr) + `<div class="ppalco pviva${antes ? ' antes' : ''}"><div class="vcena">${desenho}${!livre && !estado.resp ? `<div class="vops">${conta ? botaoMais(estado.bloqueio) : cols || t.modo === 'escrever' ? botoesBit([0, 1], t.voto || ['', ''], espera) : botoesBit(t.saidas || [0, 1], t.resp, espera)}</div>` : ''}</div>${livre ? '' : conta ? tabelaContar(t, st) : tabelaViva(t, st)}</div>`;
     const falta = Math.max(1, st.fila.length - st.i), verbo = toqueTela ? 'toque' : 'clique';
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${livre ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar}` : conta ? `${toqueTela ? 'Toque' : 'Clique'} para somar 1 e veja qual lâmpada muda` : cols ? 'Escolha 0 ou 1 para a casa que brilha' : `${t.circDe ? 'Olhe o circuito' : 'Olhe a cena'} e ${verbo} na resposta`}</span><span class="pdica vconta">${livre ? '' : conta ? `${st.linha + 1} de ${2 ** t.n} linhas` : cols ? `coluna ${t.n - st.col} de ${t.n}` : `falta${falta > 1 ? 'm' : ''} ${falta} linha${falta > 1 ? 's' : ''}`}</span>`);
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${antes ? 'A regra explica como preencher a tabela' : livre ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar}` : conta ? `${toqueTela ? 'Toque' : 'Clique'} para somar 1 e veja qual lâmpada muda` : cols ? 'Escolha 0 ou 1 para a casa que brilha' : `${t.circDe ? 'Olhe o circuito' : 'Olhe a cena'} e ${verbo} na resposta`}</span><span class="pdica vconta">${livre ? '' : conta ? `${st.linha + 1} de ${2 ** t.n} linhas` : cols ? `coluna ${t.n - st.col} de ${t.n}` : `falta${falta > 1 ? 'm' : ''} ${falta} linha${falta > 1 ? 's' : ''}`}</span>`);
   } else if (t.tipo === 'falta') {
     corpo = instr(estado.fa.erro ? `Quase! Qual das duas contas ${estado.fa.j ? 'termina em' : 'dá'} ${estado.fa.chegar[estado.fa.j]}?` : t.instr) + `<div class="ppalco pcolwrap">${desenharFalta(t, estado.fa)}${estado.resp ? '' : botoesFalta(t, estado.fa)}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} na lâmpada que falta</span><span class="pdica">${estado.fa.j === t.n - 1 ? 'comece pela DIREITA' : 'agora, a coluna da esquerda'}</span>`);
@@ -1937,7 +1940,8 @@ function render() {
   }
   app.innerHTML = `<div class="pjogo${estiloNovo() ? ' novo' : ''}">${barra()}${corpo}${rod}</div>`;
   if (t.tipo === 'viva') { estado.vv.chegou = null; estado.vv.entrou = false; } // cada chegada se mexe uma vez só
-  const chaveTela = estado.ps ? estado.ps.circ : t.tipo === 'viva' && estado.vv.etapa === 'saida' ? estado.vv : t; marcaLetras(app); encaixar(app, chaveTela); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, chaveTela); });
+  const chaveTela = estado.ps ? estado.ps.circ : t.tipo === 'viva' && estado.vv.selo === 'nova' ? estado.vv.prontas : t.tipo === 'viva' && estado.vv.etapa === 'saida' ? estado.vv : t; marcaLetras(app); encaixar(app, chaveTela); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, chaveTela); });
+  { const v = estado.vv || {}; apontarOpcoes($('.vops'), estado, [estado.i, v.etapa, v.col, v.casa, v.i, v.linha, estado.ku].join()); }
   ligarTela();
 }
 // as peças da cena também podem ser pressionadas: elas usam as mesmas classes do circuito
@@ -2129,9 +2133,43 @@ function responderCasa(v) { // mapa: responde a casa da vez e passa para a próx
   estado.kerro = false; estado.kv[estado.ku] = v; estado.bloqueio = true; tocar(v ? 'liga' : 'desliga'); render();
   setTimeout(() => { if (!estado || estado.t !== t) return; estado.bloqueio = false; const k = casaDaVez(t, estado.kv); if (k === undefined) return responder(true); estado.ku = k; render(); }, 900);
 }
+// ---------- a regra da tabela: figurinha colada no circuito e popup com a animação
+function comRegra(t, st, svg) {
+  const pe = emPe(), [zx, zy] = pe ? escala() : [1, 1], w = 268, h = 70, tri = t.porta === 'tri', esc = Math.min(1, 272 * zx / w) * (tri ? 0.84 : 1), cy = tri ? 350 * zy - 34 : 350 * zy - 2 - h * esc / 2;
+  return svg.replace(/<\/svg>\s*$/, adesivo(450 * zx, cy, w, h, textoRegra(linhasDaPorta(t.porta, t.rot[t.n])[0], w, h), { selo: seloViva(t, st), esc, de: [0, (170 * zy - cy) / esc], grande: pe ? 1.9 : 2.4 }) + '</svg>');
+}
+function abrirRegra() {
+  const t = estado.t, st = estado.vv, r = regraDe(t); if (!r || $('.vpop')) return;
+  const primeira = st.selo === 'nova', de = $('.vadesivo').getBoundingClientRect(), pop = document.createElement('div');
+  pop.className = 'vpop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-label', 'Regra da tabela');
+  pop.innerHTML = `<div class="vpfolha${t.circDe ? ' circ' : ''}"><header><span class="vptag">REGRA</span><h2>${tituloRegra(t, r)}</h2><button class="corviva vpx" aria-label="Fechar a regra"><svg viewBox="0 0 40 40"><path d="M11,11 L29,29 M29,11 L11,29" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/></svg></button></header><div class="vpcena"></div><div class="corviva vppainel"></div><footer><p class="vpfala" aria-live="polite"></p><button class="vpdenovo">VER DE NOVO</button></footer></div>`;
+  app.append(pop); $('.pjogo').inert = true; tocar('zoom');
+  // o popup fica embaixo da pergunta e, no computador, ao lado da tabela: o aluno não perde o exercício de vista. Ele cresce a partir da figurinha
+  const folha = $('.vpfolha'), arrumar = () => {
+    const emCima = innerWidth < innerHeight, topo = $('.pinstr').getBoundingClientRect().bottom + 8, dir = emCima ? innerWidth : $('.vtab').getBoundingClientRect().left, L = emCima ? innerWidth - 24 : Math.min(dir - 36, innerWidth * 0.57), H = Math.min(innerHeight - topo - 14, emCima ? 470 : innerHeight * 0.69), x0 = Math.max(12, (dir - L) / 2), y0 = topo + (innerHeight - topo - H) / 2;
+    folha.style.cssText = `left:${x0}px;top:${y0}px;width:${L}px;height:${H}px;--x:${de.x + de.width / 2 - x0 - L / 2}px;--y:${de.y + de.height / 2 - y0 - H / 2}px;--sx:${de.width / L};--sy:${de.height / H}`;
+  };
+  arrumar(); new ResizeObserver(() => { if (pop.isConnected) arrumar(); }).observe(pop);
+  const cena = $('.vpcena'), painel = $('.vppainel'), fala = $('.vpfala'), viva = () => pop.isConnected && estado && estado.vv === st;
+  let vez = 0; // muda a cada reprise, para a anterior parar
+  const mostrar = (k, minha) => {
+    if (!viva() || minha !== vez) return;
+    const p = r.passos[k], antes = r.passos[k - 1], fim = k === r.passos.length - 1, ents = p ? p.ents : Array(t.n).fill(0), velho = antes ? antes.ents : Array(t.n).fill(0);
+    const muda = ents.map((v, i) => (v !== velho[i] ? i : -1)).filter(i => i >= 0), chegou = !p || !muda.length ? null : muda.length > 1 ? 'todas' : muda[0];
+    cena.innerHTML = t.circDe ? desenharCirc(t.circDe(ents), { nomeComBit: true, esconde: p ? '' : ['l'], chegou: chegou === null || chegou === 'todas' ? chegou : t.ids[chegou] }) : cenaDaRegra(t, ents, p ? p.sai : null, chegou);
+    painel.innerHTML = painelRegra(t, p, antes, fim, innerWidth < innerHeight); fala.textContent = p ? p.fala : ''; fala.classList.toggle('fim', fim); if (p) { fala.style.animation = 'none'; void fala.offsetWidth; fala.style.animation = ''; }
+    if (p) tocar(fim ? 'brilho' : 'liga');
+    if (!fim) setTimeout(() => mostrar(k + 1, minha), p ? tempoDe(p) : 700); else setTimeout(() => { if (viva() && minha === vez) { const foi = pop.classList.contains('pronta'); pop.classList.add('pronta'); if (!foi) $('.vpx').focus({ preventScroll: true }); } }, 900);
+  };
+  const comecar = () => { vez++; mostrar(-1, vez); };
+  const fechar = () => { if (!viva() || !pop.classList.contains('pronta') || pop.classList.contains('sai')) return; vez++; pop.classList.add('sai'); tocar('clique'); setTimeout(() => { if (!viva()) return; pop.remove(); st.selo = 'lida'; render(); }, 280); };
+  if (!primeira) pop.classList.add('pronta'); // quem abre de novo pode fechar quando quiser
+  $('.vpx').addEventListener('click', fechar); pop.addEventListener('click', e => { if (e.target === pop) fechar(); }); $('.vpdenovo').addEventListener('click', comecar); pop.fechar = fechar;
+  setTimeout(() => comecar(), 420);
+}
 // tabela verdade: um clique preenche uma casa da coluna (entradas) ou a saída da linha da vez
 function responderLinha(v) {
-  const t = estado.t, st = estado.vv; if (t.tipo === 'mapa') return responderCasa(v); if (estado.resp || estado.bloqueio) return;
+  const t = estado.t, st = estado.vv; if (t.tipo === 'mapa') return responderCasa(v); if (estado.resp || estado.bloqueio || st.selo === 'nova') return;
   if (!responderViva(t, st, v)) { tocar('erro'); estado.combo = 0; estado.primeira = false; render(); const p = $('.ppalco'); p && p.classList.add('treme'); return; }
   if (t.modo === 'contar') { tocar(venceuViva(t, st) ? 'brilho' : 'liga'); estado.bloqueio = venceuViva(t, st); render(); if (estado.bloqueio) setTimeout(() => { if (estado && estado.vv === st) responder(true); }, 900); return; }
   if (colunasViva(st) && !st.cheia) { tocar(v ? 'liga' : 'desliga'); return render(); } // a coluna ainda não acabou
@@ -2236,6 +2274,7 @@ function ligarTela() {
   app.querySelectorAll('.kcel.clicavel').forEach(g => g.addEventListener('click', () => mexerK(Number(g.dataset.k))));
   app.querySelectorAll('.vent.clicavel').forEach(g => { const f = () => { const i = Number(g.dataset.i), m = estado.t.mapa; mexerEntViva(m ? m.indexOf(i) : i); }; g.addEventListener('click', f); });
   app.querySelectorAll('.tdbt').forEach(b => b.addEventListener('click', () => traduzir(Number(b.dataset.i))));
+  $('.vadesivo')?.addEventListener('click', abrirRegra); if ($('.vadesivo.nova')) { const st = estado.vv; tocar('envia'); setTimeout(() => { if (estado && estado.vv === st && st.selo === 'nova') tocar('tique'); }, 1500); }
   app.querySelectorAll('.vbt').forEach(b => b.addEventListener('click', () => responderLinha(b.dataset.v === 'Z' ? 'Z' : Number(b.dataset.v))));
 }
 function fimFase() {
@@ -2257,6 +2296,8 @@ document.addEventListener('keydown', e => {
   if (!estado || e.target.closest('input,textarea')) return;
   if (estado.fim) { if (e.key === 'Enter') $('#pbt')?.click(); return; }
   const t = estado.t; if (!t) return;
+  if ($('.vpop')) { if (e.key === 'Escape') { e.preventDefault(); $('.vpop').fechar(); } return; } // com a regra aberta, os botões dela respondem sozinhos
+  if ((e.key === 'Enter' || e.key === ' ') && $('.vadesivo') && (estado.vv?.selo === 'nova' || e.target.closest('.vadesivo'))) { e.preventDefault(); return abrirRegra(); }
   if (estado.ps) {
     if (e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return; // o botão em foco já responde
     const ops = opcoesPensar(estado.ps), k = { ArrowUp: 0, ArrowDown: 1 }[e.key], cifra = /^[01]$/.test(e.key) && passoAtual(estado.ps).tipo === 'inverte';

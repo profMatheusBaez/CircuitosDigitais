@@ -7,7 +7,9 @@
 //                 cada casa com o seu clique. Depois a SAÍDA: linha por linha, de cima para baixo
 //   'escrever'  → só as colunas das entradas, sem a legenda "2 em 2"
 //   'contar'    → soma 1 por vez nas lâmpadas 4, 2, 1; cada número vira uma linha da tabela
+import { cenaPortao } from './cena-portao.js';
 import { COR, ZONA } from './arte.js';
+import { figurinha, PREMIO, regraDe } from './regra-viva.js';
 import { cenaCaminho, cenaGuarda, cenaCuidado, cenaChip, cenaMemorias, cenaControle } from './cenas-placa.js';
 import { cenaGincana, cenaJornada } from './cenas-gincana.js';
 import { cenaCinto } from './cena-cinto.js';
@@ -28,10 +30,13 @@ export function novaViva(t) {
   const fila = t.modo === 'linha' ? Array.from({ length: total }, (_, r) => r).filter(r => !dadas.includes(r)) : [];
   // chegou: o que acabou de mudar no desenho (uma coluna, ou 'todas' quando a linha inteira troca)
   return { etapa: mexe ? null : 'colunas', col: mexe ? 0 : t.n - 1, casa: 0, cheia: false, ents: mexe ? [...(t.inicio || Array(t.n).fill(0))] : Array(t.n).fill(null),
-    fila, i: 0, prontas: new Set(), nova: null, mostra: false, erro: false, mexeu: 0, linha: 0, chegou: null };
+    fila, i: 0, prontas: new Set(), nova: null, mostra: false, erro: false, mexeu: 0, linha: 0, chegou: null,
+    selo: mexe ? null : 'nova' }; // a figurinha da regra: 'nova' espera o clique, 'lida' já foi aberta
 }
 export function mexerViva(t, st, k) { st.mexeu++; st.erro = false; st.ents[k] = 1 - st.ents[k]; st.chegou = k; return true; }
 export const venceuViva = (t, st) => (t.modo === 'mexer' ? t.alvo(st.ents, t.f(st.ents)) : t.modo === 'contar' ? st.linha === 2 ** t.n - 1 : !colunasViva(st) && st.i >= st.fila.length);
+// a figurinha 'gira' da primeira à última saída: é a hora de usar a regra
+export const seloViva = (t, st) => (st.selo === 'lida' && st.etapa === 'saida' && !venceuViva(t, st) ? 'gira' : st.selo);
 // a resposta certa de agora: o 0 ou 1 da casa da vez, ou a saída da linha da vez
 export const certaViva = (t, st) => (t.modo === 'contar' ? 1 : colunasViva(st) ? entsDe(st.casa, t.n)[st.col] : t.f(st.ents));
 export function responderViva(t, st, v) {
@@ -143,24 +148,23 @@ export function cenaCinema(ents, sai, op = {}) {
   return c;
 }
 
+export const ALARME = '#8b4fd8'; // a cor da entrada que vem primeiro: no painel, na coluna da tabela e na regra
 export function cenaAlarme(ents, sai, op = {}) {
   const [a, b, d] = ents, toca = sai === 1;
-  let c = `<rect width="640" height="340" fill="#1d2b4a"/>${[[40, 40], [130, 90], [250, 30], [600, 60], [560, 130], [90, 24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#fff" opacity=".8"/>`).join('')}<path d="M585,24 a24,24 0 1 0 18,37 a19,19 0 1 1 -18,-37z" fill="#f4f1c9"/>
+  let c = `<rect width="640" height="340" fill="#1d2b4a"/>${[[40, 40], [130, 90], [250, 30], [500, 34], [610, 118], [90, 24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#fff" opacity=".8"/>`).join('')}<path d="M585,24 a24,24 0 1 0 18,37 a19,19 0 1 1 -18,-37z" fill="#f4f1c9"/>
     <rect y="306" width="640" height="34" fill="#3f7d4c"/><path d="M250,340 L268,306 H352 L390,340z" fill="#b9ad95"/>
     <rect x="190" y="130" width="400" height="180" fill="#f0dfc0"/><rect x="190" y="296" width="400" height="14" fill="#bfa67d"/><path d="M165,136 L390,52 L615,136z" fill="#a0523c"/><path d="M165,136 L390,52 L615,136" fill="none" stroke="#7a3a28" stroke-width="8" stroke-linejoin="round"/>`;
-  // sirene no telhado
-  c += `<g transform="translate(390,56)">${toca ? [44, 66, 88].map((r, i) => `<circle class="vonda" style="animation-delay:${i * 0.2}s" cy="-14" r="${r}" fill="none" stroke="#ff5b5b" stroke-width="5"/>`).join('') : ''}<path d="M-22,0 v-14 a22,22 0 0 1 44,0 v14z" fill="${toca ? '#ff3b3b' : '#8a5a5a'}"/><rect x="-28" y="-2" width="56" height="12" rx="4" fill="#4a5663"/>${toca ? '<path d="M-9,-22 a11,11 0 0 1 9,-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>' : ''}</g>`;
-  c += `<g transform="translate(390,${toca ? 112 : 112})"><rect x="-74" y="-17" width="148" height="34" rx="17" fill="${toca ? '#ff3b3b' : '#fff'}"/>${tx(0, 7, sai === null ? 'sirene: ?' : toca ? 'sirene: TOCA!' : 'sirene: quieta', 19, toca ? '#fff' : COR.texto)}</g>`;
-  // A: painel do alarme
-  c += clicavel(op, 0, `Alarme ${a ? 'ligado' : 'desligado'}`, `${alvoToque(22, 128, 136, 200, op, 0)}<rect x="84" y="252" width="12" height="62" fill="#6f7b88"/><rect x="34" y="140" width="112" height="116" rx="14" fill="#e9eef4" stroke="#8a96a3" stroke-width="4"/>${tx(90, 164, 'ALARME', 17)}<rect x="56" y="176" width="68" height="34" rx="17" fill="${a ? COR.um : '#aab6c3'}"/><circle cx="${a ? 107 : 73}" cy="193" r="13" fill="#fff"/>${tx(90, 240, a ? 'LIGADO' : 'DESLIGADO', 16, a ? '#b35c00' : '#52749b')}`);
+  // A: o alarme é uma peça só: a sirene em cima e a chave embaixo
+  const s = `<g transform="translate(90,146) scale(1.3)">${toca ? [44, 60, 76].map((r, i) => `<circle class="vonda" style="animation-delay:${i * 0.2}s" cy="-14" r="${r}" fill="none" stroke="#ff5b5b" stroke-width="5"/>`).join('') : ''}<path d="M-26,4 v-18 a26,26 0 0 1 52,0 v18z" fill="${toca ? '#ff3b3b' : '#c8504b'}"/>${sai === null ? tx(0, -6, '?', 26, '#fff') : `<path d="M-9,4 v-14 a9,9 0 0 1 18,0 v14z" fill="${toca ? '#ffe08a' : '#9c3a37'}"/>`}<path d="M-18,-12 a19,19 0 0 1 9,-15" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/><rect x="-34" y="0" width="68" height="10" rx="5" fill="#4a5663"/></g>`;
+  c += clicavel(op, 0, `Alarme ${a ? 'ligado' : 'desligado'}`, `${alvoToque(16, 92, 148, 238, op, 0)}<rect x="83" y="262" width="14" height="54" fill="#6f7b88"/>${s}<rect x="28" y="156" width="124" height="112" rx="16" fill="#e9eef4" stroke="${ALARME}" stroke-width="6"/>${tx(90, 183, 'ALARME', 20, ALARME)}<rect x="54" y="193" width="72" height="36" rx="18" fill="${a ? COR.um : '#aab6c3'}"/><circle cx="${a ? 108 : 72}" cy="211" r="14" fill="#fff"/>${tx(90, 254, a ? 'LIGADO' : 'DESLIGADO', 17, a ? '#b35c00' : '#52749b')}`);
   // B: porta
-  c += clicavel(op, 1, `Porta ${b ? 'aberta' : 'fechada'}`, `${alvoToque(224, 168, 164, 146, op, 1)}<rect x="262" y="180" width="86" height="128" fill="#6e4a33"/>${b ? '<rect x="270" y="188" width="70" height="120" fill="#ffe08a"/><path d="M270,188 L228,200 V318 L270,308z" fill="#2f80ed" stroke="#1d5fc0" stroke-width="3"/><circle cx="236" cy="262" r="4" fill="#ffd34d"/>' : '<rect x="270" y="188" width="70" height="120" fill="#2f80ed"/><path d="M280,200 h50 v38 h-50z M280,250 h50 v44 h-50z" fill="none" stroke="#1d5fc0" stroke-width="4"/><circle cx="332" cy="246" r="5" fill="#ffd34d"/>'}<rect x="239" y="147" width="132" height="27" rx="13" fill="#fff"/>${tx(305, 166, b ? 'porta aberta' : 'porta fechada', 16)}`);
+  c += clicavel(op, 1, `Porta ${b ? 'aberta' : 'fechada'}`, `${alvoToque(224, 168, 164, 146, op, 1)}<rect x="262" y="180" width="86" height="128" fill="#6e4a33"/>${b ? '<rect x="270" y="188" width="70" height="120" fill="#ffe08a"/><path d="M270,188 L228,200 V318 L270,308z" fill="#2f80ed" stroke="#1d5fc0" stroke-width="3"/><circle cx="236" cy="262" r="4" fill="#ffd34d"/>' : '<rect x="270" y="188" width="70" height="120" fill="#2f80ed"/><path d="M280,200 h50 v38 h-50z M280,250 h50 v44 h-50z" fill="none" stroke="#1d5fc0" stroke-width="4"/><circle cx="332" cy="246" r="5" fill="#ffd34d"/>'}`);
   // C: janela
-  c += clicavel(op, 2, `Janela ${d ? 'aberta' : 'fechada'}`, `${alvoToque(400, 142, 180, 134, op, 2)}<rect x="440" y="180" width="106" height="84" fill="#6e4a33"/><rect x="447" y="187" width="92" height="70" fill="${d ? '#ffe08a' : '#9cc6ee'}"/>${d ? '<path d="M447,187 L410,176 V268 L447,257z M539,187 L576,176 V268 L539,257z" fill="#bfe0ff" stroke="#fff" stroke-width="5"/>' : '<path d="M493,187 V257 M447,222 H539" stroke="#fff" stroke-width="6"/><path d="M456,214 l20,-20 M502,214 l20,-20" stroke="#fff" stroke-width="4" opacity=".6"/>'}<rect x="432" y="264" width="122" height="9" rx="3" fill="#8a5a3c"/><rect x="421" y="142" width="144" height="27" rx="13" fill="#fff"/>${tx(493, 161, d ? 'janela aberta' : 'janela fechada', 16)}`);
+  c += clicavel(op, 2, `Janela ${d ? 'aberta' : 'fechada'}`, `${alvoToque(400, 142, 180, 134, op, 2)}<rect x="440" y="180" width="106" height="84" fill="#6e4a33"/><rect x="447" y="187" width="92" height="70" fill="${d ? '#ffe08a' : '#9cc6ee'}"/>${d ? '<path d="M447,187 L410,176 V268 L447,257z M539,187 L576,176 V268 L539,257z" fill="#bfe0ff" stroke="#fff" stroke-width="5"/>' : '<path d="M493,187 V257 M447,222 H539" stroke="#fff" stroke-width="6"/><path d="M456,214 l20,-20 M502,214 l20,-20" stroke="#fff" stroke-width="4" opacity=".6"/>'}<rect x="432" y="264" width="122" height="9" rx="3" fill="#8a5a3c"/>`);
   return c;
 }
 
-const CENA = { wifi: cenaWifi, fio: cenaFio, festa: cenaFesta, radio: cenaRadio, cinto: cenaCinto, cinema: cenaCinema, alarme: cenaAlarme, casa: cenaCasa, cantina: cenaCantina, cofre: cenaCofre, cofre4: cenaCofre4, placar: cenaPlacar, tv: cenaTv, elevador: cenaElevador, micro: cenaMicro, danca: cenaDanca, ritmo: cenaRitmo, onibus: cenaOnibus, foto: cenaFoto, gavetas: cenaGavetas, letreiro: cenaLetreiro, catraca: cenaCatraca, divisor: cenaDivisor, quarto: cenaQuarto, porta: cenaPorta, rua: cenaRua, bau: cenaBau, caminho: cenaCaminho, guarda: cenaGuarda, cuidado: cenaCuidado, chip: cenaChip, memorias: cenaMemorias, controle: cenaControle, zap: cenaZap, gincana: cenaGincana, jornada: cenaJornada };
+const CENA = { wifi: cenaWifi, fio: cenaFio, festa: cenaFesta, radio: cenaRadio, cinto: cenaCinto, cinema: cenaCinema, alarme: cenaAlarme, casa: cenaCasa, portao: cenaPortao, cantina: cenaCantina, cofre: cenaCofre, cofre4: cenaCofre4, placar: cenaPlacar, tv: cenaTv, elevador: cenaElevador, micro: cenaMicro, danca: cenaDanca, ritmo: cenaRitmo, onibus: cenaOnibus, foto: cenaFoto, gavetas: cenaGavetas, letreiro: cenaLetreiro, catraca: cenaCatraca, divisor: cenaDivisor, quarto: cenaQuarto, porta: cenaPorta, rua: cenaRua, bau: cenaBau, caminho: cenaCaminho, guarda: cenaGuarda, cuidado: cenaCuidado, chip: cenaChip, memorias: cenaMemorias, controle: cenaControle, zap: cenaZap, gincana: cenaGincana, jornada: cenaJornada };
 export const desenhaCena = (nome, ents, sai, op) => CENA[nome](ents, sai, op);
 // só a cena, sem a faixa: acompanha circuitos, perguntas e montagens
 export const soCena = (nome, ents, sai, op = {}) => `<svg viewBox="0 0 ${op.cel ? '420 556' : '640 340'}" class="mcenario" role="img" aria-label="cena"><defs><clipPath id="sclipe"><rect width="${op.cel ? 420 : 640}" height="${op.cel ? 556 : 340}" rx="24"/></clipPath></defs><g clip-path="url(#sclipe)">${CENA[nome](ents, sai, op)}</g></svg>`;
@@ -170,28 +174,24 @@ export const barraHtml = s => String(s).replace(/~\(([^)]*)\)/g, '<span class="n
 // uma cena pode ter mais entradas do que a tela usa: t.mapa diz em qual entrada da cena cai cada entrada da tela
 const naCena = (t, ents) => { if (!t.mapa) return ents; const c = [null, null, null]; t.mapa.forEach((i, k) => { c[i] = ents[k]; }); return c; };
 // faixa ENTRADA → REGRA → SAÍDA embaixo da cena: a cena vira 0 e 1
-function faixa(t, ents, sai, conta, chegou) {
+function faixa(t, ents, sai, conta, chegou, selo) {
   const cx = (x, w, z, corpo) => `<rect x="${x}" y="352" width="${w}" height="104" rx="14" fill="${ZONA[z].fundo}" stroke="${ZONA[z].cor}" stroke-width="2.5" stroke-dasharray="7 5"/><rect x="${x + w / 2 - 44}" y="342" width="88" height="22" rx="11" fill="${ZONA[z].cor}"/>${tx(x + w / 2, 358, { entrada: 'ENTRADA', regra: 'REGRA', saida: 'SAÍDA' }[z], 14, '#fff')}${corpo}`;
   const seta = x => `<path d="M${x},404 h14" stroke="#52749b" stroke-width="5"/><path d="M${x + 22},404 l-11,-8 v16z" fill="#52749b"/>`;
   // a regra em palavras (duas linhas) e desenhada, ou em símbolos (P · N)
   const tam = t.regraTxt && Math.min(20, 216 / (Math.max(...t.regraTxt.map(l => l.length)) * 0.58));
   const regra = t.regraTxt ? t.regraTxt.map((l, i) => tx(364, 383 + i * 21, l, tam, '#5b2ea6')).join('') + (t.precisa ? regraVotos(t, ents) : DESENHO[t.cena] && !conta ? `<g transform="translate(364,433)">${DESENHO[t.cena]}</g>` : conta ? tx(364, 440, conta, conta.length > 16 ? 19 : 25, '#d97a00') : '')
     : tx(364, conta ? 398 : 410, barraSvg(t.regra), t.regra.replace(/~/g, '').length > 13 ? 21 : 25, '#5b2ea6') + (conta ? tx(364, 432, conta, 20, '#5b2ea6') : '');
-  return `<rect y="340" width="640" height="124" fill="#fff"/>` + cx(6, 216, 'entrada', ents.map((v, k) => { const x = 6 + 216 * (k + 0.5) / t.n; return chip(x, 394, v, 44, chegou === k || chegou === 'todas') + tx(x, 440, t.rot[k], t.rot[k].length > 7 ? 14 : 17); }).join('')) + seta(224)
-    + cx(250, 228, 'regra', regra) + seta(481) + cx(507, 127, 'saida', chip(570, 394, sai, 44, chegou === t.n) + tx(570, 440, t.rot[t.n], 17));
+  return `<rect y="340" width="640" height="124" fill="#fff"/>` + cx(6, 216, 'entrada', ents.map((v, k) => { const x = 6 + 216 * (k + 0.5) / t.n; const d = t.destaque === k; return (d ? `<rect x="${x - 31}" y="367" width="62" height="82" rx="12" fill="#e6d8fa" stroke="${ALARME}" stroke-width="3"/>` : '') + chip(x, 394, v, 44, chegou === k || chegou === 'todas') + tx(x, 440, t.rot[k], t.rot[k].length > 7 ? 14 : 17, d ? ALARME : undefined); }).join('')) + seta(224)
+    + (selo ? cx(250, 228, 'regra', '') : cx(250, 228, 'regra', regra)) + seta(481) + cx(507, 127, 'saida', chip(570, 394, sai, 44, chegou === t.n) + tx(570, 440, t.rot[t.n], 17))
+    + (selo ? figurinha(364, 402, 238, 116, `<rect x="-44" y="-60" width="88" height="22" rx="11" fill="${ZONA.regra.cor}"/>${tx(0, -44, 'REGRA', 14, '#fff')}<g transform="translate(-364,-404)">${regra}</g>`, { selo, de: [-44, -210] }) : '');
 }
 // a regra do voto desenhada: tantas plaquinhas QUERO quantas a regra pede → o prêmio. Os votos da linha pintam as plaquinhas
-const PREMIO = {
-  porta: '<rect x="-15" y="-20" width="30" height="40" rx="4" fill="#8e3148"/><rect x="-10" y="-15" width="20" height="35" rx="2" fill="#ffe9a8"/><circle cx="6" cy="4" r="2.5" fill="#8e3148"/>',
-  ingresso: '<path d="M-22,-14 H22 V-5 a5,5 0 0 0 0,10 V14 H-22 V5 a5,5 0 0 0 0,-10z" fill="#ffcc13" stroke="#d97a00" stroke-width="2.5"/><path d="M0,-9 l2.8,5.8 6.4,.9 -4.6,4.5 1.1,6.3 -5.7,-3 -5.7,3 1.1,-6.3 -4.6,-4.5 6.4,-.9z" fill="#d97a00"/>',
-  pipoca: '<g fill="#fff3c4" stroke="#e0a800" stroke-width="2"><circle cx="-9" cy="-9" r="7"/><circle cx="9" cy="-9" r="7"/><circle cx="0" cy="-14" r="8"/></g><path d="M-16,-6 H16 L11,20 H-11z" fill="#fff" stroke="#c43b56" stroke-width="2.5"/><path d="M-8,-5 L-5.5,19 H-1.5 L-2,-5z M8,-5 L5.5,19 H1.5 L2,-5z" fill="#c43b56"/>',
-};
 // outras regras em figuras: cinto aberto → aviso; uma voz → alto-falante; alarme E (porta OU janela) → sirene
 const SETINHA = x => `<path d="M${x},0 h9" stroke="#5b2ea6" stroke-width="4"/><path d="M${x + 17},0 l-9,-7 v14z" fill="#5b2ea6"/>`;
 const DESENHO = {
   cinto: `<path d="M-82,0 H-52" stroke="#52749b" stroke-width="8"/><rect x="-54" y="-8" width="14" height="16" rx="3" fill="#9fb0c2"/><rect x="-26" y="-13" width="26" height="26" rx="5" fill="#d8434f"/><path d="M0,0 h10" stroke="#52749b" stroke-width="8"/>${SETINHA(22)}<path d="M66,-18 L86,17 H46z" fill="#ffcc13" stroke="#d97a00" stroke-width="3" stroke-linejoin="round"/>${tx(66, 13, '!', 22, '#7a4a00')}`,
   radio: `<path d="M-70,-17 h56 a8,8 0 0 1 8,8 v14 a8,8 0 0 1 -8,8 h-34 l-10,9 v-9 h-12 a8,8 0 0 1 -8,-8 v-14 a8,8 0 0 1 8,-8z" fill="#fff" stroke="#5b2ea6" stroke-width="2.5"/>${tx(-42, 4, 'Oi!', 17)}${SETINHA(8)}<path d="M36,-7 h9 l12,-10 v34 l-12,-10 h-9z" fill="#263445"/><path d="M63,-8 q7,8 0,16 M70,-14 q12,14 0,28" fill="none" stroke="#148a32" stroke-width="4" stroke-linecap="round"/>`,
-  alarme: `<rect x="-106" y="-10" width="36" height="20" rx="10" fill="${COR.um}"/><circle cx="-81" cy="0" r="7" fill="#fff"/>${tx(-62, 6, 'E', 16, '#5b2ea6')}<rect x="-42" y="-17" width="22" height="34" rx="2" fill="#ffe08a" stroke="#6e4a33" stroke-width="3"/><path d="M-42,-17 l-8,5 v30 l8,-2z" fill="#2f80ed"/>${tx(-7, 6, 'OU', 14, '#5b2ea6')}<rect x="8" y="-14" width="30" height="28" rx="2" fill="#ffe08a" stroke="#6e4a33" stroke-width="3"/><path d="M23,-14 V14" stroke="#6e4a33" stroke-width="3"/>${SETINHA(46)}<path d="M72,12 v-12 a14,14 0 0 1 28,0 v12z" fill="#ff3b3b"/><rect x="68" y="11" width="36" height="7" rx="3" fill="#4a5663"/>`,
+  alarme: `<rect x="-107" y="-19" width="54" height="38" rx="10" fill="#e6d8fa" stroke="${ALARME}" stroke-width="3"/><rect x="-99" y="-10" width="38" height="20" rx="10" fill="${COR.um}"/><circle cx="-72" cy="0" r="7" fill="#fff"/>${tx(-42, 6, 'E', 17, '#5b2ea6')}<rect x="-31" y="-19" width="92" height="38" rx="10" fill="#fff" stroke="${ZONA.entrada.cor}" stroke-width="3"/><rect x="-18" y="-13" width="17" height="27" rx="2" fill="#ffe08a" stroke="#6e4a33" stroke-width="3"/><path d="M-18,-13 l-7,4 v25 l7,-2z" fill="#2f80ed"/>${tx(13, 5, 'OU', 13, '#5b2ea6')}<rect x="28" y="-11" width="25" height="22" rx="2" fill="#ffe08a" stroke="#6e4a33" stroke-width="3"/><path d="M40.5,-11 V11" stroke="#6e4a33" stroke-width="3"/><g transform="translate(66,0) scale(.72)">${SETINHA(0)}</g><g transform="translate(94,1) scale(.82)"><path d="M-14,12 v-12 a14,14 0 0 1 28,0 v12z" fill="#ff3b3b"/><rect x="-18" y="11" width="36" height="7" rx="3" fill="#4a5663"/></g>`,
 };
 function regraVotos(t, ents) {
   const quer = t.conta === null || ents.includes(null) ? 0 : ents.reduce((s, v) => s + v, 0), n = t.precisa, mais = t.ouMais ? 22 : 0, larg = n * 50 + mais + 26 + 40, x0 = 364 - larg / 2;
@@ -200,7 +200,7 @@ function regraVotos(t, ents) {
     + `<path d="M${x0 + n * 50 + mais + 4},432 h9" stroke="#5b2ea6" stroke-width="4"/><path d="M${x0 + n * 50 + mais + 21},432 l-9,-7 v14z" fill="#5b2ea6"/><g transform="translate(${x0 + larg - 21},432)">${PREMIO[t.premio]}</g>`;
 }
 // onde a mão-guia aponta em cada cena (por cima de tudo); no cinema, no peito de cada amigo (pedido do Matheus)
-const MAO = { radio: [[166, 220], [474, 220]], cinto: [[74, 236], [566, 236]], cinema: [[106, 238], [296, 238], [486, 238]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
+const MAO = { radio: [[166, 220], [474, 220]], cinto: [[74, 236], [566, 236]], cinema: [[106, 238], [296, 238], [486, 238]], alarme: [[98, 214], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], portao: [[86, 200], [526, 188]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
 // na cantina as cestas mudam de lugar conforme a quantidade
 const maoCantina = (n, k) => [164 - (n - 1) * (n > 2 ? 100 : 128) / 2 + k * (n > 2 ? 100 : 128), 214];
 // no carro, com o cinto já fechado, a mão acompanha o cinto até perto do ombro
@@ -208,8 +208,10 @@ const maoNaCena = (t, st, k) => (t.cena === 'cantina' ? maoCantina(t.n + (t.cena
 export function desenharViva(t, st, op = {}) {
   // montando as colunas, só aparece a entrada da coluna da vez; no cinema os outros amigos ficam sem plaquinha
   const naTela = t.cena === 'cinema' ? st.ents : st.ents.map(v => v ?? 0), sai = colunasViva(st) || (t.modo !== 'mexer' && !st.mostra) ? null : t.f(st.ents), idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
-  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k] ?? '?'}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, naTela), sai, { ...op, chegou: st.chegou, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...maoNaCena(t, st, idx)) : ''}${faixa(t, st.ents, sai, t.conta && !st.ents.includes(null) && t.conta(st.ents), st.chegou)}</svg>`;
+  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k] ?? '?'}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, naTela), sai, { ...op, chegou: st.chegou, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...maoNaCena(t, st, idx)) : ''}${faixa(t, st.ents, sai, t.conta && !st.ents.includes(null) && t.conta(st.ents), st.chegou, regraDe(t) && seloViva(t, st))}</svg>`;
 }
+// o popup da regra usa a mesma cena, com as entradas de cada passo
+export const cenaDaRegra = (t, ents, sai, chegou) => soCena(t.cena, naCena(t, ents), sai, { chegou, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp });
 export function tabelaViva(t, st) {
   const cols = colunasViva(st), fim = venceuViva(t, st), agora = cols ? st.col : t.n, total = 2 ** t.n;
   const cheia = (r, k) => !cols || k > st.col || (k === st.col && r < st.casa);
@@ -217,7 +219,7 @@ export function tabelaViva(t, st) {
   const casa = (r, v, k) => {
     const q = grupoDe(t, k), aqui = cols && k === st.col, vez = aqui && r === st.casa, novo = aqui && r === st.casa - 1, grupoVez = aqui && !st.cheia && Math.floor(r / q) === Math.floor(st.casa / q), pronto = cheia(r, k);
     const contorno = cols && r % q === 0 && (grupoVez || pronto) ? `<em class="vgrupo${grupoVez ? ' vez' : ''}" style="--q:${q}"></em>` : '';
-    return `<span class="bmini ${pronto ? `b${v}` : `vaz${vez ? ' vez' : ''}`}${novo ? ' entra' : ''}">${pronto ? v : ''}${contorno}</span>`;
+    return `<span class="bmini${k === t.destaque ? ' dest' : ''} ${pronto ? `b${v}` : `vaz${vez ? ' vez' : ''}`}${novo ? ' entra' : ''}">${pronto ? v : ''}${contorno}${k === t.destaque && !r ? `<em class="vgrupo vcoluna" style="--q:${total}"></em>` : ''}</span>`;
   };
   // as setinhas marcam a coluna da vez (em cima) e, do lado, a linha da vez
   const alvo = cols ? (st.cheia ? -1 : st.casa) : st.linha;
@@ -228,7 +230,7 @@ export function tabelaViva(t, st) {
   const larga = t.rot.slice(0, t.n).some(x => x.length > 6) ? ' larga' : ''; // nome comprido ("embaixo", "controle") pede coluna mais larga, senão os títulos encostam
   // a legenda de cada coluna: de quantas em quantas linhas ela troca
   const pe = t.modo === 'escrever' || t.n < 2 ? '' : `<div class="vl vpe">${t.numeros ? '<i></i>' : ''}${t.rot.map((_, k) => `<span class="${k === t.n ? 'vsai' : ''}">${k < t.n && (!cols || k >= st.col) ? `${grupoDe(t, k)} em ${grupoDe(t, k)}` : ''}</span>`).join('')}</div>`;
-  return `<div class="vtab rumo${larga}">${fim ? '' : `<i class="vrumo vbaixo"></i>${cols && t.n > 1 ? '<i class="vrumo vesq"></i>' : ''}`}<div class="vl vcab">${t.numeros ? '<i></i>' : ''}${t.rot.map((x, k) => `<span class="${k === t.n ? 'vsai' : ''}${!fim && k === agora ? ' aponta' : ''}">${x}</span>`).join('')}</div>${linhas.join('')}${pe}</div>`;
+  return `<div class="vtab rumo${larga}">${fim ? '' : `<i class="vrumo vbaixo"></i>${cols && t.n > 1 ? '<i class="vrumo vesq"></i>' : ''}`}<div class="vl vcab">${t.numeros ? '<i></i>' : ''}${t.rot.map((x, k) => `<span class="${k === t.n ? 'vsai' : ''}${k === t.destaque ? ' dest' : ''}${!fim && k === agora ? ' aponta' : ''}">${x}</span>`).join('')}</div>${linhas.join('')}${pe}</div>`;
 }
 
 // ---------- figuras paradas ----------

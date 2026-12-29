@@ -32,9 +32,10 @@ const cine = extra => ({ tipo: 'viva', cena: 'cinema', n: 3, f: maioria, rot: [.
   ondeClicar: 'nos amigos para mudar o voto', instr: e => `${quem(e)} Eles vão ao cinema?`, porque: e => `${conte(e)} São necessários 2 votos ou mais.`, ...extra });
 const todos = extra => cine({ f: e => e[0] & e[1] & e[2], rot: [...AMIGOS, 'ganham?'], regraTxt: ['Os três precisam', 'votar "quero"'], precisa: 3, ouMais: false, premio: 'ingresso', placa: ['SEM PROMOÇÃO', 'PROMOÇÃO!'], pergunta: 'PROMOÇÃO?', resp: ['Não ganham', 'Ganham'], instr: e => `${quem(e)} Eles ganham a promoção?`, porque: e => `${conte(e)} Para ganhar, as três precisam estar laranja.`, ...extra });
 const alguem = extra => cine({ f: e => e[0] | e[1] | e[2], rot: [...AMIGOS, 'compram?'], regraTxt: ['Basta um amigo', 'votar "quero"'], precisa: 1, ouMais: true, premio: 'pipoca', placa: ['SEM PIPOCA', 'PIPOCA!'], pergunta: 'PIPOCA?', resp: ['Não compram', 'Compram'], instr: e => `${quem(e)} Eles compram a pipoca?`, porque: e => `${conte(e)} Basta uma plaquinha laranja para comprar.`, ...extra });
-const casaAlarme = extra => ({ tipo: 'viva', cena: 'alarme', n: 3, f: e => e[0] & (e[1] | e[2]), rot: ['alarme', 'porta', 'janela', 'sirene'], regraTxt: ['Precisa do alarme E da', 'porta OU da janela'], resp: ['Não toca', 'Toca'],
-  ondeClicar: 'no alarme, na porta e na janela', instr: e => `Com o alarme ${e[0] ? 'ligado' : 'desligado'}, a porta ${e[1] ? 'aberta' : 'fechada'} e a janela ${e[2] ? 'aberta' : 'fechada'}, a sirene toca?`,
-  porque: e => (e[0] ? 'O alarme está ligado. A porta OU a janela está aberta?' : 'O alarme está desligado. A sirene pode tocar assim?'), ...extra });
+// a regra tem duas partes: primeiro o alarme ligado (coluna de outra cor), depois a porta OU a janela
+const casaAlarme = extra => ({ tipo: 'viva', cena: 'alarme', n: 3, f: e => e[0] & (e[1] | e[2]), rot: ['alarme', 'porta', 'janela', 'sirene'], destaque: 0, regraTxt: ['Com o alarme ligado, basta', 'abrir a porta OU a janela'], resp: ['Não toca', 'Toca'],
+  ondeClicar: 'no alarme, na porta e na janela', instr: e => `O alarme está ${e[0] ? 'ligado' : 'desligado'} e ${e[1] && e[2] ? 'a porta e a janela estão abertas' : e[1] ? 'só a porta está aberta' : e[2] ? 'só a janela está aberta' : 'tudo está fechado'}. A sirene toca?`,
+  porque: e => (!e[0] ? 'Olhe primeiro o alarme: desligado, ele nunca toca a sirene.' : e[1] | e[2] ? 'O alarme está ligado. Agora basta uma das duas aberta.' : 'O alarme está ligado, mas nem a porta nem a janela abriu.'), ...extra });
 
 export const MODULO_TAB3 = {
   id: 'tab3', titulo: 'Tabela com 3 entradas', historia: 'A votação do cinema', capa: 'tabela',
@@ -68,19 +69,22 @@ export const MODULO_TAB3 = {
       { tipo: 'escolha', instr: 'Alguém copiou a tabela e errou UMA linha. Qual?', figura: 'taberro', emLinha: true, ops: [['011', 'txt'], ['100', 'txt'], ['101', 'txt']], certa: 2, ok: 'Isso! Em 101, dois querem: tinha que dar 1.', erro: 'Em cada linha, conte os 1. Com 2 ou mais, tem que dar 1.' },
     ] },
     { nome: 'Desafio', micro: 'O alarme da casa', ganho: 'Medalha da tabela verdade', telas: [
-      casaAlarme({ modo: 'mexer', instr: 'Ligado, o alarme toca se algo abrir. Faça a sirene tocar!', alvo: (e, s) => s === 1, mao: true, ok: 'Tocou! Alarme ligado E alguma coisa aberta.' }),
-      casaAlarme({ modo: 'linha', dadas: [0, 1, 2], ok: 'Tabela do alarme pronta! Ele só toca em 3 linhas.' }),
+      casaAlarme({ modo: 'mexer', instr: 'Faça a sirene tocar! Comece ligando o alarme.', alvo: (e, s) => s === 1, mao: true, ok: 'Tocou! O alarme está ligado E a casa foi aberta.' }),
+      casaAlarme({ modo: 'linha', dadas: [0, 1, 2], ok: 'Tabela pronta! Alarme em 1 E porta OU janela em 1.' }),
       casaAlarme({ modo: 'mexer', inicio: [1, 1, 1], instr: 'Faça silêncio SEM desligar o alarme.', ondeClicar: 'na porta e na janela', alvo: (e, s) => s === 0 && e[0] === 1, ok: 'Isso! Tudo fechado: é a linha 100.' }),
     ] },
   ],
 };
 
-// ---------- blocos 2, 3 e 4: a mesma casa do começo ao fim. P = porta aberta, N = noite, B = botão pressionado ----------
+// ---------- blocos 2, 3 e 4: a mesma casa do começo ao fim, menos no OU (portão). P = porta aberta, N = noite, B = botão pressionado ----------
 const sn = v => (v ? '1' : '0');
 const casaV = extra => ({ tipo: 'viva', cena: 'casa', n: 2, mapa: [0, 1], f: e => e[0] & e[1], rot: ['P', 'N', 'luz'], regra: 'P · N', resp: ['Apagada', 'Acesa'], ondeClicar: 'na porta e no céu',
   instr: e => `É ${e[1] ? 'noite' : 'dia'} e a porta está ${e[0] ? 'aberta' : 'fechada'}. A luz acende?`, ...extra });
 const casa3 = extra => casaV({ n: 3, mapa: [0, 1, 2], rot: ['P', 'N', 'B', 'luz'], ondeClicar: 'na porta, no céu e no botão', instr: e => `É ${e[1] ? 'noite' : 'dia'}, a porta está ${e[0] ? 'aberta' : 'fechada'} e o botão está ${e[2] ? 'pressionado' : 'solto'}. A luz acende?`, ...extra });
 const caoV = extra => casaV({ saida: 'cao', rot: ['P', 'N', 'cão sai?'], resp: ['Dorme', 'Sai'], instr: e => `É ${e[1] ? 'noite' : 'dia'} e a porta está ${e[0] ? 'aberta' : 'fechada'}. O cão sai?`, ...extra });
+// o OU usa outra cena: o portão da garagem. C = controle pressionado, B = botão da parede pressionado
+const portaoV = extra => ({ tipo: 'viva', cena: 'portao', n: 2, f: e => e[0] | e[1], rot: ['C', 'B', 'portão'], nomes: ['controle', 'botão'], regra: 'C + B', resp: ['Fica fechado', 'Abre'], ondeClicar: 'no controle ou no botão',
+  instr: e => `${e[0] && e[1] ? 'O controle e o botão foram pressionados' : e[0] ? 'Só o controle foi pressionado' : e[1] ? 'Só o botão foi pressionado' : 'Ninguém pressionou nada'}. O portão abre?`, ...extra });
 const traduz = (instr, frase, ops, ok, extra = {}) => ({ tipo: 'traduz', instr, frase, ops, ok, ...extra });
 const cen = (p, n, bt, sai, saida) => () => ['casa', [p, n, bt], sai, { saida }];
 // a cena acompanha o circuito: a chave vira a porta, o céu ou o botão, e a luz vira a saída
@@ -103,11 +107,11 @@ export const MODULO_EXPR = {
       { tipo: 'conceito', nome: 'EXPRESSÃO (a regra escrita em símbolos)', frase: 'O <b>E</b> da peça AND vira <b>ponto</b>. É como na conta de vezes: <nobr>1 · 1 = 1.</nobr>', figura: 'cena-casaCurta' },
       E('A porta está aberta, mas é dia. Quanto dá 1 · 0?', ['1', '0'], 1, 'Isso! 1 × 0 = 0: a luz fica apagada.', 'É como na conta de vezes: 1 × 0.', { emLinha: true, cenario: ({ visto }) => ['casa', [1, 0, null], visto ? 0 : null] }),
     ] },
-    { nome: 'Faça igual', micro: 'OU vira mais', ganho: 'Você escreveu P + N', telas: [
-      casaV({ modo: 'mexer', inicio: [1, 1], f: e => e[0] | e[1], regra: 'porta OU noite', instr: 'Regra nova: porta OU noite. Apague a luz.', alvo: (e, s) => s === 0, mao: true, ok: 'Isso! Só apaga com a porta fechada e de dia.' }),
-      traduz('Escreva a regra nova.', [['porta aberta', 'P'], ['OU', '+', 'O "OU" vira mais.'], ['noite', 'N']], ['P', '·', 'N', '+'], 'P + N: lê-se "P ou N".', { cenario: cen(0, 1, null, 1) }),
-      casaV({ modo: 'linha', f: e => e[0] | e[1], regra: 'P + N', conta: e => `${sn(e[0])} + ${sn(e[1])}`, porque: () => 'Na regra do OU, basta um 1 para acender.', ok: '1 + 1 deu 1: a luz já está acesa, não acende duas vezes.' }),
-      E('É dia, a porta abriu e a luz acendeu. Qual é a regra?', [x('P + N'), x('P · N')], 0, 'Isso! Bastou a porta: é OU.', 'Com o ponto, os dois precisam ser 1. Aqui só a porta bastou.', { emLinha: true, cenario: cen(1, 0, null, 1) }),
+    { nome: 'Faça igual', micro: 'OU vira mais', ganho: 'Você escreveu C + B', telas: [
+      portaoV({ modo: 'mexer', regra: 'controle OU botão', instr: 'Abra o portão: ele abre de dois jeitos.', alvo: (e, s) => s === 1, mao: true, ok: 'Abriu! Basta o controle OU o botão da parede.' }),
+      traduz('Escreva a regra do portão.', [['controle', 'C', 'Controle começa com C.'], ['OU', '+', 'O "OU" vira mais.'], ['botão', 'B', 'Botão começa com B.']], ['C', '·', 'B', '+'], 'C + B: lê-se "C ou B".', { cenario: () => ['portao', [0, 1], 1] }),
+      portaoV({ modo: 'linha', conta: e => `${sn(e[0])} + ${sn(e[1])}`, porque: e => (e[0] | e[1] ? 'Na regra do OU, basta um 1 para abrir.' : 'Ninguém pressionou nada: 0 + 0.'), ok: '1 + 1 deu 1: o portão já abriu, não abre duas vezes.' }),
+      E('Só o controle foi pressionado e o portão abriu. Qual é a regra?', [x('C + B'), x('C · B')], 0, 'Isso! Bastou o controle: é OU.', 'Com o ponto, os dois precisam ser 1. Aqui só o controle bastou.', { emLinha: true, cenario: () => ['portao', [1, 0], 1] }),
     ] },
     { nome: 'Varie', micro: 'A barra é o NÃO', ganho: 'Você usou a barra em cima', telas: [
       caoV({ n: 1, mapa: [1], modo: 'mexer', inicio: [1], f: e => 1 - e[0], rot: ['N', 'acorda?'], regra: 'NÃO é noite', instr: 'O cão só acorda se NÃO for noite. Acorde ele!', ondeClicar: 'no céu', alvo: (e, s) => s === 1, mao: true, ok: 'Bom dia! NÃO é noite: ele acorda.' }),
