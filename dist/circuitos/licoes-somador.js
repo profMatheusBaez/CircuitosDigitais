@@ -51,9 +51,9 @@ export const MODULO_MEIO = {
     ] },
     { nome: 'Faça igual', micro: 'Duas perguntas', ganho: 'Você achou as portas da soma', telas: [
       linha(2, S, [0], { ok: 'Fica 1 só quando chega UMA moeda.' }),
-      E('Dá 1 só quando as entradas são diferentes. Qual porta é essa?', [['XOR', 'p-xor'], ['AND', 'p-and'], ['OR', 'p-or']], 0, 'Isso! A XOR diz o que FICA.', 'Com duas moedas iguais, fica 0. Qual porta faz assim?'),
+      E('Fica 1 só quando A e B são diferentes. Qual porta é essa?', [['XOR', 'p-xor'], ['AND', 'p-and'], ['OR', 'p-or']], 0, 'Isso! A XOR dá 1 quando A e B são diferentes: ela diz o que FICA.', 'Com duas moedas iguais, fica 0. Qual porta faz assim?', { cenario: () => ['cofre', [1, 0], 1, {}] }),
       linha(2, V, [0], { ok: 'Vai 1 só quando chegam as DUAS moedas.' }),
-      E('Dá 1 só com as duas em 1. Qual porta é essa?', [['XOR', 'p-xor'], ['OR', 'p-or'], ['AND', 'p-and']], 2, 'Isso! A AND diz o que VAI.', 'Precisa das duas: uma E a outra.'),
+      E('Vai 1 só com A em 1 E B em 1. Qual porta é essa?', [['XOR', 'p-xor'], ['OR', 'p-or'], ['AND', 'p-and']], 2, 'Isso! A AND só dá 1 com A em 1 E B em 1: ela diz o que VAI.', 'Vai 1 só com a moeda da Ana E a da Bia. Qual porta faz assim?', { cenario: () => ['cofre', [1, 1], 1, {}] }),
     ] },
     { nome: 'Varie', micro: 'Monte o cofre', ganho: 'Você montou um meio-somador', telas: [
       { tipo: 'montar', instr: 'A XOR cuida do que FICA. Ligue A e B nela.', circ: meioC([]), alvoFios: [['a', 'g1', 0], ['b', 'g1', 1]], mao: true, ok: 'A XOR já recebe as duas moedas.', erro: 'A vai no pino de cima da XOR, B no de baixo.' },

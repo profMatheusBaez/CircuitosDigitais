@@ -32,7 +32,7 @@ function blocoTudo(p) {
         { tipo: 'conceito', nome: `${P1} + ${P1} = ${A1}`, frase: `A ${P1} é o contrário da ${A1}. Uma 2ª ${P1}, com as entradas juntas, vira NOT e <b>desfaz</b> o contrário.`, figura: 'p-' + p },
         montar(`Ligue a 1ª ${P1} na entrada de CIMA da 2ª.`, d([1, 1]), 2, 1, 'Ligado!', `Saia do pino da DIREITA da 1ª ${P1}.`),
         montar('Ligue a MESMA saída na entrada de BAIXO.', d([1, 1]), 3, 1, 'Um fio dividido em dois: a 2ª virou NOT!', 'A mesma saída pode ir para dois pinos.'),
-        montar('Ligue na luz.', d([1, 1]), 4, 1, `As duas em 1, luz acesa: é uma ${A1}!`, 'Saia do pino da DIREITA da 2ª porta.'),
+        montar('Ligue na luz.', d([1, 1]), 4, 1, `As duas entradas em 1, luz acesa: é uma ${A1}!`, 'Saia do pino da DIREITA da 2ª porta.'),
       ] },
       { nome: 'Faça igual', micro: `Teste a ${A1} de ${P1}`, ganho: `Você testou a ${A1} de ${P1}`, telas: [
         toque(p === 'nand' ? 'Acenda a luz.' : 'Apague a luz.', d(p === 'nand' ? [0, 1] : [1, 0]), p === 'nand' ? e => e.val.l === 1 : e => e.val.l === 0, `Funciona igual a uma ${A1}!`, 'a'),

@@ -74,11 +74,13 @@ export const MODULO_VMOD = {
       G('VERILOG (o circuito escrito com palavras)', 'O computador lê as <b>palavras</b> e monta o circuito.', 'codcirc-and'),
     ] },
     { nome: 'Faça igual', micro: 'Entra e sai', ganho: 'Você leu as entradas e a saída', telas: [
+      Z([['O botão manda um bit para dentro: input.', 'ideiaEntra', 'Em inglês, in quer dizer dentro.'], ['O circuito manda um bit para fora: output.', 'ideiaSai', 'Em inglês, out quer dizer fora.']]),
       L('Qual linha fala do LED que mostra a saída?', COD.and, 3, 'output quer dizer saída.', 'Escolha uma linha e veja qual peça brilha.', { zonas: true }),
       L('Qual linha fala do botão b?', COD.and, 2, 'input quer dizer entrada.', 'Escolha uma linha e veja qual peça brilha.', { zonas: true }),
-      G('<code>input</code> (entra) e <code>output</code> (sai)', '<b>in</b> é dentro e <b>out</b> é fora, em inglês.', 'cod-and'),
+      G('<code>input</code> (entra) e <code>output</code> (sai)', '<b>input</b> é a ENTRADA. <b>output</b> é a SAÍDA.', 'cod-and'),
     ] },
     { nome: 'Varie', micro: 'A regra e a caixa', ganho: 'Você achou a regra e a caixa', telas: [
+      Z([['A regra também vira uma linha: assign.', 'ideiaLiga', 'O led segue a regra o tempo todo. O & é o E.'], ['A caixa do circuito abre e fecha.', 'ideiaCaixa', 'Tudo o que é do circuito fica entre as duas linhas.']]),
       L('Qual linha é a regra do circuito?', COD.and, 5, 'assign liga o LED à regra.', 'Escolha uma linha e veja qual peça brilha.', { zonas: true }),
       L('Qual linha fecha a caixa do circuito?', COD.and, 6, 'end quer dizer fim, em inglês.', 'É a última coisa que se faz com uma caixa.', { zonas: true }),
       G('<code>module</code> (a caixa do circuito)', '<b>module</b> abre a caixa e <b>endmodule</b> fecha.', 'cod-and'),
@@ -127,6 +129,7 @@ export const MODULO_VASSIGN = {
   ],
 };
 COD.lento = conta('▢', 24);
+COD.parado = { ...conta('0'), linhas: conta('0').linhas.filter(l => l[3] !== 'soma') };
 COD.duas = porta('(a & b) | c', ['a', 'b', 'c']);
 
 // linhas do contador: 0 module, 1 clk, 2 led, 3 ), 4 reg, 5 always, 6 cont <= cont + 1, 7 assign, 8 endmodule
@@ -146,6 +149,7 @@ export const MODULO_VALWAYS = {
       G('<code><=</code> (recebe no pulso)', 'No pulso, <b>cont</b> recebe o valor novo.', 'cod-conta'),
     ] },
     { nome: 'Varie', micro: 'Qual bit vai no LED?', ganho: 'Você escolheu o bit lento', telas: [
+      Z([['Cada luz da catraca é um bit do cont.', 'ideiaBits', 'O número entre colchetes diz qual é o bit, a partir do 0.']]),
       Q('Escolha o bit que pisca mais devagar. Teste com pulsos.', conta('▢'), ['0', '3', '1'], '3', 'O bit 3 só muda a cada 8 pulsos.', 'Dê vários pulsos e veja qual bit muda menos.', { zonas: true }),
       E('A luz "vale 1" troca a cada pulso. Qual bit do código é ela?', ['cont[3]', 'cont[2]', 'cont[0]'], 2, 'Isso! O bit 0 é o mais rápido.', 'Conte os bits da direita: 0, 1, 2, 3.', { emLinha: true, cenario: () => ['catraca', [], 1, { q: '0001' }] }),
     ] },
@@ -154,8 +158,9 @@ export const MODULO_VALWAYS = {
       E('Quero ver o LED piscar devagar. Qual bit eu uso?', ['cont[24]', 'cont[0]', 'cont[1]'], 0, 'Isso! Quanto mais alto o bit, mais devagar.', 'Cada bit a mais divide por 2.', { figura: 'codsem-lento', emLinha: true }),
     ] },
     { nome: 'Desafio', micro: 'Quantos bits?', ganho: 'Medalha do always', telas: [
+      Z([['A memória diz quantos bits ela tem.', 'ideiaReg', '[3:0] é do bit 3 até o bit 0: são 4 bits.']]),
       Q('O cont precisa de 25 bits, começando no 0. O que falta?', { linhas: [['  reg [▢:0] cont;', 'r', 'os bits do cont']], fig: 'cena-piscaCaminho' }, ['25', '3', '24'], '24', 'Do 24 até o 0 são 25 bits.', 'Com 4 bits era [3:0]. E com 25?'),
-      E('Sem o always e a soma, o que acontece com o cont?', ['Conta mais rápido', 'Fica parado', 'Conta para trás'], 1, 'Isso! Ninguém avisa a hora de somar.', 'Quem manda somar a cada pulso?', { figura: 'cod-conta', emLinha: true }),
+      E('Este código está sem o always e sem a soma. O cont...', ['conta mais rápido', 'fica parado', 'conta para trás'], 1, 'Isso! Ninguém avisa a hora de somar.', 'Quem manda somar a cada pulso?', { figura: 'cod-parado', emLinha: true }),
       G('O CLOCK NO CÓDIGO', '<b>always</b> espera o pulso. <b><=</b> guarda o valor novo.', 'cod-conta', 'Guarde isso!'),
     ] },
   ],

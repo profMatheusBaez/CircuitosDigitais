@@ -138,7 +138,7 @@ export const MODULO_XOR = {
       { tipo: 'conceito', nome: 'PORTA XOR (OU exclusivo)', frase: 'Liga quando as entradas são <b>diferentes</b>.', figura: 'p-xor-10' },
       { tipo: 'toque', instr: 'Acenda a luz da escada.', circ: circ('xor', 0, 0, 'embaixo', 'em cima', 'escada'), alvo: e => e.val.l === 1, mao: 'a',
         ok: 'Isso! Uma em 1 e outra em 0: diferentes, acende.' },
-      { tipo: 'escolha', instr: 'As duas em 1. Acende?', figura: 'p-xor-11q', ops: [['Acende', 'luz1'], ['Apaga', 'luz0']], certa: 1,
+      { tipo: 'escolha', instr: 'As duas entradas em 1. A luz acende?', figura: 'p-xor-11q', ops: [['Acende', 'luz1'], ['Apaga', 'luz0']], certa: 1,
         ok: 'Isso! Iguais: a XOR apaga.', erro: 'As duas estão iguais. A XOR só acende com diferentes.' },
       { tipo: 'pensar', porta: 'xor', ent: [1, 1] },
       { tipo: 'simnao', instr: 'Embaixo 0 e em cima 1. Acende?', circ: circ('xor', 0, 1, 'embaixo', 'em cima', '', false), zona: 'saida', certa: true,
@@ -147,7 +147,7 @@ export const MODULO_XOR = {
     { ...bXor.faca, telas: [...bXor.faca.telas, { tipo: 'toque', instr: 'Teste: acenda a luz.', circ: circ('xor', 1, 1, 'embaixo', 'em cima', 'escada'), alvo: e => e.val.l === 1, mao: 'b', ok: 'Funcionou! Ficaram diferentes.' }] },
     { nome: 'Varie', micro: 'Iguais apaga, diferentes acende', ganho: 'Você completou a tabela da XOR', telas: [
       { tipo: 'tabela', porta: 'xor', instr: 'Complete: quando a XOR acende?', dadas: [0], ok: 'Isso! Acende no meio: quando são diferentes.', erro: 'Iguais (0 e 0, 1 e 1) apagam. Diferentes acendem.' },
-      { tipo: 'escolha', instr: 'As duas em 1. Qual porta APAGA?', ops: [['OR', 'p-or-11q'], ['XOR', 'p-xor-11q']], certa: 1,
+      { tipo: 'escolha', instr: 'As duas entradas em 1. Qual porta APAGA a luz?', ops: [['OR', 'p-or-11q'], ['XOR', 'p-xor-11q']], certa: 1,
         ok: 'Isso! Essa é a diferença da XOR para a OR.', erro: 'A OR acende com as duas em 1. A outra não.' },
       { tipo: 'toque', instr: 'Você subiu: apague a luz pelo interruptor de CIMA.', circ: circ('xor', 1, 0, 'embaixo', 'em cima', 'escada'), alvo: e => e.val.l === 0 && e.val.a === 1,
         ok: 'Isso! Qualquer interruptor muda a luz.', mao: 'b' },
