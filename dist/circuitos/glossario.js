@@ -23,7 +23,7 @@ export const GLOSSARIO = {
   porta: { nome: 'Porta lógica', def: 'Fica na zona da REGRA. Recebe bits, segue uma regra e devolve um bit.' },
   not: { nome: 'Porta NOT (NÃO)', def: 'Faz o contrário: entra 1, sai 0; entra 0, sai 1. Símbolo: triângulo com bolinha na ponta.' },
   buffer: { nome: 'Porta BUFFER', def: 'Entrega o mesmo bit que recebe, com força de novo: entra 1, sai 1; entra 0, sai 0. Símbolo: triângulo sem bolinha.' },
-  tri: { nome: 'Tri-state', def: 'Com o pino do microfone em 1, passa o bit. Com ele em 0, a peça sai do fio (estado Z) e outra peça pode usar o mesmo fio.' },
+  tri: { nome: 'Tri-state', def: 'Com o pino do microfone em 1, passa o bit. Com ele em 0, a porta sai do fio (estado Z) e outra peça pode usar o mesmo fio.' },
   and: { nome: 'Porta AND (E)', def: 'Recebe dois bits e só devolve 1 quando os DOIS valem 1. Símbolo: parece a letra D.' },
   or: { nome: 'Porta OR (OU)', def: 'Recebe dois bits e devolve 1 quando PELO MENOS UM vale 1. Símbolo: um escudo deitado.' },
   xor: { nome: 'Porta XOR (OU exclusivo)', def: 'Recebe dois bits e devolve 1 quando eles são DIFERENTES. Símbolo: igual ao OR com uma curva extra atrás.' },

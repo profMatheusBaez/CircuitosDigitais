@@ -11,7 +11,7 @@ export const MODULO_NOT = {
       { tipo: 'zoom', camadas: [
         { titulo: 'O poste da rua acende sozinho.', cena: 'poste', foco: [387, 96], legenda: 'Quando escurece, o poste acende. Ninguém apertou botão. Como ele sabe?' },
         { titulo: 'Zoom: o que tem no poste', cena: 'posteSensor', foco: [450, 190], legenda: 'Um sensor (peça que sente) percebe a luz. A lâmpada age. E no meio?' },
-        { titulo: 'Zoom: a peça do meio', cena: 'posteNot', legenda: 'No meio tem uma porta lógica (peça que segue uma regra). Ela inverte: escuro (0) vira luz (1).' },
+        { titulo: 'Zoom: a porta do meio', cena: 'posteNot', legenda: 'No meio tem uma porta lógica (peça que segue uma regra). Ela inverte: escuro (0) vira luz (1).' },
       ] },
       { tipo: 'conceito', nome: 'PORTA NOT (porta do contrário)', frase: 'A <b>porta lógica</b> (peça que segue uma regra) <b>NOT</b> entrega o <b class="cnot">contrário</b> do que recebe.', figura: 'not10' },
       { tipo: 'historia', cena: 'quarto', texto: 'Você tropeça no escuro do quarto...', destaque: 'Bora fazer igual ao poste: uma luz que acende sozinha?' },

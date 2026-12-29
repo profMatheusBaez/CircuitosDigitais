@@ -10,6 +10,8 @@
 //   'contar'    → soma 1 por vez nas lâmpadas 4, 2, 1; cada número vira uma linha da tabela
 import { cenaPortao } from './cena-portao.js';
 import { cenaCelular } from './cena-celular.js';
+import { cenaEscada } from './cena-escada.js';
+import { faixaConta, ALTO_CONTA } from './ponte-simbolo.js';
 import { COR, ZONA } from './arte.js';
 import { figurinha, PREMIO, regraDe } from './regra-viva.js';
 import { cenaCaminho, cenaGuarda, cenaCuidado, cenaChip, cenaMemorias, cenaControle } from './cenas-placa.js';
@@ -170,7 +172,7 @@ export function cenaAlarme(ents, sai, op = {}) {
   return c;
 }
 
-const CENA = { wifi: cenaWifi, fio: cenaFio, festa: cenaFesta, chamada: cenaChamada, heroi: cenaHeroi, salvar: cenaSalvar, cinto: cenaCinto, cinema: cenaCinema, alarme: cenaAlarme, casa: cenaCasa, portao: cenaPortao, celular: cenaCelular, cantina: cenaCantina, cofre: cenaCofre, cofre4: cenaCofre4, placar: cenaPlacar, tv: cenaTv, elevador: cenaElevador, micro: cenaMicro, danca: cenaDanca, ritmo: cenaRitmo, onibus: cenaOnibus, foto: cenaFoto, gavetas: cenaGavetas, letreiro: cenaLetreiro, catraca: cenaCatraca, divisor: cenaDivisor, quarto: cenaQuarto, porta: cenaPorta, rua: cenaRua, senha: cenaSenha, caminho: cenaCaminho, guarda: cenaGuarda, cuidado: cenaCuidado, chip: cenaChip, memorias: cenaMemorias, controle: cenaControle, zap: cenaZap, gincana: cenaGincana, jornada: cenaJornada };
+const CENA = { wifi: cenaWifi, fio: cenaFio, festa: cenaFesta, chamada: cenaChamada, heroi: cenaHeroi, salvar: cenaSalvar, cinto: cenaCinto, cinema: cenaCinema, alarme: cenaAlarme, casa: cenaCasa, portao: cenaPortao, celular: cenaCelular, escada: cenaEscada, cantina: cenaCantina, cofre: cenaCofre, cofre4: cenaCofre4, placar: cenaPlacar, tv: cenaTv, elevador: cenaElevador, micro: cenaMicro, danca: cenaDanca, ritmo: cenaRitmo, onibus: cenaOnibus, foto: cenaFoto, gavetas: cenaGavetas, letreiro: cenaLetreiro, catraca: cenaCatraca, divisor: cenaDivisor, quarto: cenaQuarto, porta: cenaPorta, rua: cenaRua, senha: cenaSenha, caminho: cenaCaminho, guarda: cenaGuarda, cuidado: cenaCuidado, chip: cenaChip, memorias: cenaMemorias, controle: cenaControle, zap: cenaZap, gincana: cenaGincana, jornada: cenaJornada };
 export const desenhaCena = (nome, ents, sai, op) => CENA[nome](ents, sai, op);
 // só a cena, sem a faixa: acompanha circuitos, perguntas e montagens
 export const soCena = (nome, ents, sai, op = {}) => `<svg viewBox="0 0 ${op.cel ? '420 556' : '640 340'}" class="mcenario" role="img" aria-label="cena"><defs><clipPath id="sclipe"><rect width="${op.cel ? 420 : 640}" height="${op.cel ? 556 : 340}" rx="24"/></clipPath></defs><g clip-path="url(#sclipe)">${CENA[nome](ents, sai, op)}</g></svg>`;
@@ -216,7 +218,7 @@ const VALE = {
   'L · ~S': ['Vibra com ligação', 'E NÃO com som'],
   'L · S + A': ['Toca com ligação E som,', 'OU com o alarme'],
   '(C + B) · M': ['Com o motor ligado, basta', 'o controle OU o botão'],
-  '~C + ~T': ['Falta peça sem o controle', 'OU sem a TV'],
+  '~C + ~T': ['Falta algo sem o controle', 'OU sem a TV'],
   '~P · ~S': ['A Bia aceita a bandeja', 'sem pão E sem suco'],
   'P + P · S': ['O lanche sai com pão,', 'OU com pão E suco'],
 };
@@ -227,15 +229,19 @@ function regraVotos(t) {
     + `<path d="M${x0 + n * 50 + mais + 4},432 h9" stroke="#5b2ea6" stroke-width="4"/><path d="M${x0 + n * 50 + mais + 21},432 l-9,-7 v14z" fill="#5b2ea6"/><g transform="translate(${x0 + larg - 21},432)">${PREMIO[t.premio]}</g>`;
 }
 // onde a mão-guia aponta em cada cena (por cima de tudo); no cinema, no peito de cada amigo (pedido do Matheus)
-const MAO = { chamada: [[116, 246], [524, 246]], cinto: [[74, 236], [566, 236]], cinema: [[106, 238], [296, 238], [486, 238]], alarme: [[98, 214], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], portao: [[86, 200], [526, 188], [526, 132]], celular: [[104, 160], [538, 190]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
+const MAO = { escada: [[104, 186], [538, 52]], chamada: [[116, 246], [524, 246]], cinto: [[74, 236], [566, 236]], cinema: [[106, 238], [296, 238], [486, 238]], alarme: [[98, 214], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]], portao: [[86, 200], [526, 188], [526, 132]], celular: [[104, 160], [538, 190]], cofre: [[74, 122], [190, 122], [590, 146]], tv: [[84, 80], [84, 200], [594, 204]], elevador: [[543, 88], [543, 230]] }
 // na cantina as cestas mudam de lugar conforme a quantidade
 const maoCantina = (n, k) => [164 - (n - 1) * (n > 2 ? 100 : 128) / 2 + k * (n > 2 ? 100 : 128), 214];
 // no carro, com o cinto já fechado, a mão acompanha o cinto até perto do ombro
 const maoNaCena = (t, st, k) => (t.cena === 'cantina' ? maoCantina(t.n + (t.cenaOp?.sempre ? 1 : 0), k) : t.cena === 'celular' && t.n === 3 && k ? [538, k === 1 ? 100 : 252] : t.cena === 'cinto' && st.ents[k] ? [[100, 181], [540, 181]][k] : MAO[t.cena][k]);
+// onde fica cada entrada na cena: a letra aparece embaixo dela
+const colunasConta = t => t.ponte.nomes.map((_, k) => MAO[t.cena][t.mapa ? t.mapa[k] : k][0]);
+// a mesma figura parada, para os cartões de conceito
+export const figConta = (t, ents) => desenharViva({ rot: [...t.ponte.nomes, ''], modo: 'mexer', ...t }, { ents });
 export function desenharViva(t, st, op = {}) {
   // montando as colunas, só aparece a entrada da coluna da vez; no cinema os outros amigos ficam sem plaquinha
   const naTela = t.cena === 'cinema' ? st.ents : st.ents.map(v => v ?? 0), sai = colunasViva(st) || (!livreViva(t) && !st.mostra) ? null : t.f(st.ents), idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
-  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k] ?? '?'}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, naTela), sai, { ...op, chegou: st.chegou, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...maoNaCena(t, st, idx)) : ''}${faixa(t, st.ents, sai, st.chegou, regraDe(t) && seloViva(t, st))}</svg>`;
+  return `<svg viewBox="0 0 640 ${t.ponte ? ALTO_CONTA : 464}" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k] ?? '?'}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, naTela), sai, { ...op, chegou: st.chegou, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...maoNaCena(t, st, idx)) : ''}${t.ponte ? faixaConta(t.ponte, colunasConta(t), st.ents, sai) : faixa(t, st.ents, sai, st.chegou, regraDe(t) && seloViva(t, st))}</svg>`;
 }
 // o popup da regra usa a mesma cena, com as entradas de cada passo
 export const cenaDaRegra = (t, ents, sai, chegou) => soCena(t.cena, naCena(t, ents), sai, { chegou, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp });

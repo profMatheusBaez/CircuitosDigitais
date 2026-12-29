@@ -154,3 +154,8 @@ test('nenhuma tela com tabela fica sem saída: ou tem a figurinha da regra, ou o
   }
   assert.ok(achou >= 9);
 });
+
+test('porta lógica nunca é chamada de "peça" nas telas (rigor técnico)', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs'), pasta = new URL('../dist/circuitos/', import.meta.url);
+  for (const arq of readdirSync(pasta).filter(a => a.endsWith('.js'))) assert.doesNotMatch(readFileSync(new URL(arq, pasta), 'utf8'), /\bpeças? (AND|OR|NOT|NAND|NOR|XOR|XNOR|BUFFER|TRI)\b/, arq);
+});
