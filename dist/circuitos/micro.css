@@ -342,15 +342,16 @@ svg.mluzfig{width:clamp(90px,9vw,150px);height:auto}svg.mumfig{width:min(76vw,52
 
 /* cena da luz do carro (cena-carro.js) */
 .crot{font:800 18px var(--ui);fill:#fff}.crot2{font:800 17px var(--ui);fill:#b9c9ec}.crot2[class$="1"]{fill:#ffcf70}
-.cporta{cursor:pointer;outline:none}.cporta:focus-visible [data-c=chapa]{stroke:#ffcc13;stroke-width:5}@media (hover:hover){.cporta:hover [data-c=chapa]{stroke:#ffcc13;stroke-width:5}}
+.cporta{cursor:pointer;outline:none}.cporta:focus-visible [data-c=chapa]{stroke:#ffcc13;stroke-width:5}@media (hover:hover){.cporta:hover [data-c=puxador]{fill:#ffcc13;stroke:#ffcc13}}
 .cluz{pointer-events:none;opacity:0;transition:opacity .18s ease-in}.ab-luz .cluz{opacity:var(--o);transition:opacity .3s ease-out .22s}
 .cescuro,.cmoldura{pointer-events:none}.cescuro{opacity:.5;transition:opacity .18s ease-in}.ab-luz .cescuro{opacity:0;transition:opacity .3s ease-out .22s}
 [class*="cse-"]{transition:opacity .15s}.cse-tras1,.cse-frente1,.cse-luz1{opacity:0}
 .ab-tras .cse-tras1,.ab-frente .cse-frente1,.ab-luz .cse-luz1{opacity:1}.ab-tras .cse-tras0,.ab-frente .cse-frente0,.ab-luz .cse-luz0{opacity:0}
 .ab-luz .cse-luz1,.ab-luz .cse-luz0{transition-delay:.22s}
+.crabo{transform-box:fill-box;transform-origin:0 100%}.ab-luz .crabo{animation:crabo .35s ease-in-out infinite alternate}@keyframes crabo{to{transform:rotate(24deg)}}
 .cenergia{stroke-dasharray:1 20;animation:cenergia .6s linear infinite}@keyframes cenergia{to{stroke-dashoffset:-21}}
 .cmao{pointer-events:none;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .3s}.cmao-anel{fill:none;stroke:#ffcc13;stroke-width:6;opacity:0}.cmao.aperta .cmao-anel{animation:cmao .5s ease-out}@keyframes cmao{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
-@media (prefers-reduced-motion:reduce){.cenergia{animation:none}}
+@media (prefers-reduced-motion:reduce){.cenergia,.ab-luz .crabo{animation:none}}
 .cmao-pele{fill:#ffe1c4;stroke:#103765;stroke-width:3.5;stroke-linejoin:round;opacity:.92}
 /* painel de cores em hexa */
 .pnnome{font:900 18px var(--ui)}.pnhex{font:900 50px ui-monospace,Consolas,Menlo,monospace}.mpainel text{pointer-events:none;user-select:none;-webkit-user-select:none}
