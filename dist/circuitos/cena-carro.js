@@ -36,8 +36,8 @@ const bit = (x, y, alvo, rotulo = '') => `<g transform="translate(${x},${y})">${
 ${rotulo}</g>`;
 const rotuloLado = (lado, nome, alvo, est) => { const x = lado === 'e' ? -38 : 38, anc = lado === 'e' ? 'end' : 'start'; return `<text x="${x}" y="-3" text-anchor="${anc}" class="crot">${nome}</text>${est.map((s, v) => `<text x="${x}" y="19" text-anchor="${anc}" class="crot2 cse-${alvo}${v}">${s}</text>`).join('')}`; };
 const rotuloBaixo = (nome, alvo, est) => `<text y="48" text-anchor="middle" class="crot">${nome}</text>${est.map((s, v) => `<text y="69" text-anchor="middle" class="crot2 cse-${alvo}${v}">${s}</text>`).join('')}`;
-// fio da porta até a luz: apagado é cinza-azulado; ligado, as bolinhas de energia correm por ele
-const fio = (d, alvo) => `<path d="${d}" stroke="#75698a" stroke-width="7" fill="none" stroke-linecap="round"/><g class="cse-${alvo}1"><path d="${d}" stroke="${COR.um}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${d}" class="cenergia" stroke="#fff3b0" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
+// fio da porta até a luz: apagado é azul; ligado, as bolinhas de energia correm por ele
+const fio = (d, alvo) => `<path d="${d}" stroke="${COR.zero}" stroke-width="7" fill="none" stroke-linecap="round"/><g class="cse-${alvo}1"><path d="${d}" stroke="${COR.um}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${d}" class="cenergia" stroke="#fff3b0" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
 
 // ---------- cenário ----------
 const TETO = '#4a4152', FORRO = '#efe0c2', BANCO = '#8e3148', BANCO2 = '#6f2337';
@@ -65,9 +65,9 @@ const parado = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // cena larga (PC): 900 x 380
 export function cenaCarro() {
   const f = parado() ? 1 : 0;
-  const tras = bit(300, 40, 'tras', rotuloLado('e', 'porta de trás', 'tras', ['fechada', 'aberta']));
-  const frente = bit(608, 40, 'frente', rotuloLado('d', 'porta da frente', 'frente', ['fechada', 'aberta']));
-  return `<g class="ccarro${f ? ' ab-frente ab-luz' : ''}">${interior(f, 0)}${fio('M326,40 H426', 'tras')}${fio('M582,40 H482', 'frente')}${tras}${frente}${bit(454, 34, 'luz')}
+  const tras = bit(300, 34, 'tras', rotuloLado('e', 'porta de trás', 'tras', ['fechada', 'aberta']));
+  const frente = bit(608, 34, 'frente', rotuloLado('d', 'porta da frente', 'frente', ['fechada', 'aberta']));
+  return `<g class="ccarro corviva${f ? ' ab-frente ab-luz' : ''}">${interior(f, 0)}${fio('M326,34 H426', 'tras')}${fio('M582,34 H482', 'frente')}${tras}${frente}${bit(454, 34, 'luz')}
 <g>${['apagada', 'acesa'].map((s, v) => `<text x="454" y="80" text-anchor="middle" class="crot cse-luz${v}">luz ${s}</text>`).join('')}</g>${mao}</g>`;
 }
 // cena em pé (celular): 460 x 450
@@ -75,7 +75,7 @@ export function cenaCarroCel() {
   const f = parado() ? 1 : 0;
   const um = (x, nome, alvo, est) => bit(x, 42, alvo, rotuloBaixo(nome, alvo, est));
   const bits = um(80, 'porta de trás', 'tras', ['fechada', 'aberta']) + um(230, 'luz', 'luz', ['apagada', 'acesa']) + um(380, 'porta da frente', 'frente', ['fechada', 'aberta']);
-  return `<clipPath id="carCel"><rect x="3" y="3" width="454" height="448" rx="21"/></clipPath><g clip-path="url(#carCel)"><g class="ccarro${f ? ' ab-frente ab-luz' : ''}"><g transform="translate(-69,100) scale(.74)">${interior(f, 0)}${mao}</g>${fio('M110,42 H202', 'tras')}${fio('M350,42 H258', 'frente')}${bits}</g></g>`;
+  return `<clipPath id="carCel"><rect x="3" y="3" width="454" height="448" rx="21"/></clipPath><g clip-path="url(#carCel)"><g class="ccarro corviva${f ? ' ab-frente ab-luz' : ''}"><g transform="translate(-172,72) scale(.84)">${interior(f, 0)}${mao}</g>${fio('M110,42 H202', 'tras')}${fio('M350,42 H258', 'frente')}${bits}</g></g>`;
 }
 
 // ---------- vida ----------
