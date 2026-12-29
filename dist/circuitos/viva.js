@@ -172,23 +172,25 @@ const MAO = { radio: [[166, 220], [474, 220]], cinto: [[74, 236], [566, 236]], c
 const maoCantina = (n, k) => [164 - (n - 1) * (n > 2 ? 100 : 128) / 2 + k * (n > 2 ? 100 : 128), 214];
 // as entradas que já chegaram; as outras ainda são null ("?")
 export const entradasVistas = (t, st) => (t.modo === 'mexer' ? st.ents : st.ents.map((v, k) => (k < st.col ? v : null)));
+// no carro, com o cinto já fechado, a mão acompanha o cinto até perto do ombro
+const maoNaCena = (t, st, k) => (t.cena === 'cantina' ? maoCantina(t.n + (t.cenaOp?.sempre ? 1 : 0), k) : t.cena === 'cinto' && st.ents[k] ? [[100, 181], [540, 181]][k] : MAO[t.cena][k]);
 export function desenharViva(t, st, op = {}) {
   // no cinema quem ainda não votou fica sem plaquinha; nas outras cenas, o objeto espera do jeito que estava na linha de cima
   const antes = entsDe(Math.max(0, st.linha - 1), t.n), naTela = ve => (t.cena === 'cinema' || t.modo !== 'linha' ? (t.cena === 'cinema' ? ve : st.ents) : ve.map((v, k) => (v === null ? antes[k] : v)));
   const guarda = t.modo !== 'mexer' && st.col === 0 && st.linha > 0 && st.entrou ? antes : null;
   const esconde = t.modo === 'descobrir' ? !st.prontas.has(st.linha) : t.modo !== 'mexer' && !st.mostra, sai = esconde ? null : t.f(st.ents), ve = entradasVistas(t, st), idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
-  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k]}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, naTela(ve)), sai, { ...op, chegou: st.chegou, guarda, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...(t.cena === 'cantina' ? maoCantina(t.n + (t.cenaOp?.sempre ? 1 : 0), idx) : MAO[t.cena][idx])) : ''}${faixa(t, ve, sai, t.conta && !ve.includes(null) && t.conta(ve), st.chegou)}</svg>`;
+  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k]}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, naTela(ve)), sai, { ...op, chegou: st.chegou, guarda, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida, ...t.cenaOp })}</g>${op.mao && idx !== null ? op.mao(...maoNaCena(t, st, idx)) : ''}${faixa(t, ve, sai, t.conta && !ve.includes(null) && t.conta(ve), st.chegou)}</svg>`;
 }
 export function tabelaViva(t, st) {
   const bit = v => `<span class="bmini b${v}">${v}</span>`, vaz = '<span class="bmini vaz"></span>', atual = st.linha;
   // na linha da vez, as casas aparecem uma a uma; a casa da vez brilha (e, ao mexer na cena, mostra que número falta)
   const casa = (r, v, k) => { if (st.prontas.has(r) || (r === atual && k < st.col)) return bit(v); return r === atual && k === st.col ? `<span class="bmini vaz vez">${t.modo === 'descobrir' ? v : ''}</span>` : vaz; };
-  const vezSai = t.modo === 'linha' && st.col === t.n && !st.mostra;
+  const vezSai = t.modo === 'linha' && st.col === t.n && !st.mostra, anda = !venceuViva(t, st); // anda: as setinhas marcam a linha e a coluna da vez
   const linhas = Array.from({ length: 2 ** t.n }, (_, r) => {
     const sabe = st.prontas.has(r), ents = entsDe(r, t.n);
-    return `<div class="vl${r === atual ? ' agora' : ''}${r === st.nova ? ' nova' : ''}">${t.numeros ? `<i>${r}</i>` : ''}${ents.map((v, k) => casa(r, v, k)).join('')}<b class="vsai">${sabe ? bit(t.f(ents)) : `<span class="bmini vaz${vezSai && r === atual ? ' vez' : ''}">?</span>`}</b></div>`;
+    return `<div class="vl${r === atual ? ` agora${anda ? ' aponta' : ''}` : ''}${r === st.nova ? ' nova' : ''}">${t.numeros ? `<i>${r}</i>` : ''}${ents.map((v, k) => casa(r, v, k)).join('')}<b class="vsai">${sabe ? bit(t.f(ents)) : `<span class="bmini vaz${vezSai && r === atual ? ' vez' : ''}">?</span>`}</b></div>`;
   });
-  return `<div class="vtab rumo"><i class="vrumo vbaixo"></i><i class="vrumo vdir"></i><div class="vl vcab">${t.numeros ? '<i></i>' : ''}${t.rot.map((x, k) => `<span class="${k === t.n ? 'vsai' : ''}">${x}</span>`).join('')}</div>${linhas.join('')}</div>`;
+  return `<div class="vtab rumo"><i class="vrumo vbaixo"></i><i class="vrumo vdir"></i><div class="vl vcab">${t.numeros ? '<i></i>' : ''}${t.rot.map((x, k) => `<span class="${k === t.n ? 'vsai' : ''}${anda && k === st.col ? ' aponta' : ''}">${x}</span>`).join('')}</div>${linhas.join('')}</div>`;
 }
 
 // ---------- figuras paradas ----------
