@@ -93,15 +93,20 @@ const LSA = { a: 'L', b: 'S', c: 'A', l: 'toca' }, VIBRA = { a: 'L (ligação)',
 // a luz vermelha avisa que o portão está fechado: ela é o contrário de C · M (controle E motor)
 const CM = { a: 'C', b: 'M', l: 'luz' }, aviso = quando => ({ val, visto }) => ['portao', [val.a, null, val.b], quando || visto ? val.l ?? null : null, { saida: 'aviso' }];
 // a luz da entrada: acende quando NÃO é dia OU com o botão. D = dia, B = botão
-const DB = { a: 'D', b: 'B', l: 'luz' }, luzDia = quando => ({ val, visto }) => ['casa', [null, 1 - val.a, val.b], quando || visto ? val.l ?? null : null, { diaUm: true }];
+const DB = { a: 'D (dia)', b: 'B (botão)', l: 'luz' }, luzDia = quando => ({ val, visto }) => ['casa', [null, 1 - val.a, val.b], quando || visto ? val.l ?? null : null, { diaUm: true }];
 const x = s => `<span class="expr">${s}</span>`;
 
 // o celular: L = chegou uma ligação, S = som ligado. No começo, o nome e a letra aparecem sempre juntos
 const somMsg = extra => celular3({ modo: 'mexer', mapa: [1, 0, 2], f: e => e[0] & (e[1] | e[2]), rot: ['som', 'ligação', 'mensagem', 'toque'], cenaOp: { terceiro: 'mensagem' }, ...extra });
 const celular3 = extra => celularV({ n: 3, inicial: true, rot: ['ligação', 'som', 'alarme', 'toque'], ondeClicar: 'no Caio, no som e no alarme', ...extra });
+// a conta embaixo da cena: cada letra fica embaixo da coisa que ela representa
+const SOM_E = { porta: 'and', nomes: ['ligação', 'som'], falas: ['não toca', 'toca!'] }, ABRE_OU = { porta: 'or', nomes: ['controle', 'botão'], falas: ['portão fechado', 'portão abre!'] };
+const MUDO = { porta: 'not', nomes: ['som'], falas: ['sem aviso', 'aviso!'] }, ESCADA = { porta: 'xor', nomes: ['interruptor A', 'interruptor B'], letras: true, falas: ['luz apagada', 'luz acesa!'] };
+const mudoV = extra => celularV({ n: 1, mapa: [1], modo: 'mexer', f: e => 1 - e[0], rot: ['som', 'aviso'], saida: 'mudo', ondeClicar: 'na chave do som', mao: true, ...extra });
+const escadaV = extra => ({ tipo: 'viva', cena: 'escada', n: 2, f: e => e[0] ^ e[1], rot: ['A', 'B', 'luz'], regra: 'A XOR B', modo: 'mexer', ondeClicar: 'nos interruptores', mao: true, ...extra });
 const celularV = extra => ({ tipo: 'viva', cena: 'celular', n: 2, f: e => e[0] & e[1], rot: ['ligação', 'som', 'toque'], regra: 'ligação E som', ondeClicar: 'no Caio e na chave do som', ...extra });
 const ini = nome => `<em class="tdini">${nome[0].toUpperCase()}</em>${nome.slice(1)}`;
-// a peça com os nomes; a letra entra ao lado do nome quando o aluno acerta aquele pedaço
+// o circuito com os nomes; a letra entra ao lado do nome quando o aluno acerta aquele pedaço
 const nomeLetra = (l, nome, tem) => (tem ? `${l} (${nome})` : nome);
 const LS = k => ({ nos: [ch('a', 1, 110, nomeLetra('L', 'ligação', k > 0)), ch('b', 1, 270, nomeLetra('S', 'som', k > 2)), P('and', 'g', 500, 190), luz('toca')], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'l']] });
 const CB = k => ({ nos: [ch('a', 1, 110, nomeLetra('C', 'controle', k > 0)), ch('b', 0, 270, nomeLetra('B', 'botão', k > 2)), P('or', 'g', 500, 190), luz('abre')], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'l']] });
@@ -114,44 +119,33 @@ export const MODULO_EXPR = {
         { titulo: 'O Caio ligou para a Ana.', cena: 'celToca', legenda: 'Chegou uma ligação E o som está ligado: o celular toca!' },
         { titulo: 'Agora a Ana desligou o som.', cena: 'celMudo', legenda: 'Chegou uma ligação, mas sem som o celular não toca.' },
       ] },
-      celularV({ modo: 'mexer', instr: 'Faça o celular tocar.', alvo: (e, s) => s === 1, mao: true, ok: 'Tocou! Chegou uma ligação E o som está ligado.' }),
-      traduz('Dê uma letra para cada nome.', [[ini('ligação'), 'L', 'Ligação começa com L.'], ['E', 'E', '', true], [ini('som'), 'S', 'Som começa com S.']], ['S', 'L'], 'L é a ligação. S é o som. O E continua igual.', { circ: LS(0), circPasso: LS }),
-      E('Que sinal da escola dá os mesmos resultados da peça AND?', ['+', '×'], 1, 'Isso! 1 × 1 = 1, e com um 0 dá sempre 0.', 'Olhe a última linha: 1 + 1 = 2. E 1 × 1?', { emLinha: true, figura: 'descobre-and' }),
-      { tipo: 'zoom', camadas: [
-        { titulo: 'A regra tem um E.', cena: 'grauAnd1', legenda: 'A peça AND junta a ligação E o som.' },
-        { titulo: 'O E faz a mesma conta do ×.', cena: 'grauAnd2', legenda: 'Então podemos escrever × no lugar do E.' },
-        { titulo: 'O × também se escreve com um ponto.', cena: 'grauAnd3', legenda: 'É a mesma conta, escrita de um jeito mais curto.' },
-      ] },
-      traduz('Escreva a regra com letras e ponto.', [[ini('ligação'), 'L', 'Ligação começa com L.'], ['E', '·', 'O E faz a conta do ×, que se escreve com um ponto.'], [ini('som'), 'S', 'Som começa com S.']], ['·', 'S', 'L'], 'L · S quer dizer: ligação E som. É a mesma regra!', { circ: LS(3) }),
-      celularV({ modo: 'mexer', inicio: [1, 1], inicial: true, simbolo: 'L · S', instr: 'A ligação (L) está em 1. Deixe o som (S) em 0.', ondeClicar: 'na chave do som', alvo: e => e[0] === 1 && e[1] === 0, mao: true, ok: '1 · 0 = 0: sem som, o celular não toca.' }),
-      { tipo: 'conceito', nome: 'EXPRESSÃO (a regra escrita em símbolos)', frase: '<b>L · S</b> lê-se "ligação <b>E</b> som". O <b>ponto</b> é a peça AND.', figura: 'cena-grauAnd3' },
+      celularV({ modo: 'mexer', ponte: SOM_E, instr: 'Faça o celular tocar.', alvo: (e, s) => s === 1, mao: true, ok: 'Ligação E som: é a regra da porta AND, do módulo 1.' }),
+      celularV({ modo: 'mexer', inicio: [1, 1], ponte: { ...SOM_E, letras: true }, instr: 'Cada nome virou uma letra. Desligue o som (S).', ondeClicar: 'na chave do som', alvo: e => e[0] === 1 && e[1] === 0, mao: true, ok: 'L é a ligação e S é o som. Com S em 0, o celular não toca.' }),
+      celularV({ modo: 'mexer', inicio: [1, 0], ponte: { ...SOM_E, letras: true, sinal: '×' }, instr: 'O E vira uma conta de vezes: <nobr>1 × 0 = 0</nobr>. Ligue o som.', ondeClicar: 'na chave do som', alvo: (e, s) => s === 1, mao: true, ok: 'Agora é 1 × 1 = 1. A porta AND dá o mesmo resultado da multiplicação!' }),
+      celularV({ modo: 'descobrir', inicio: [1, 1], ponte: { ...SOM_E, letras: true, sinal: '×' }, rot: ['L', 'S', 'toque'], instr: 'Onde entra um 0, o resultado é 0. Teste os 4 jeitos.', ok: 'É igual à escola: qualquer número vezes 0 dá 0.' }),
+      celularV({ modo: 'mexer', inicio: [0, 1], ponte: { ...SOM_E, letras: true, sinal: '·' }, instr: 'O × também se escreve com um ponto. Faça tocar!', ondeClicar: 'no Caio', alvo: (e, s) => s === 1, mao: true, ok: 'L · S é o mesmo que L × S: ligação E som.' }),
+      traduz('Escreva a regra do celular com símbolos.', [[ini('ligação'), 'L', 'Ligação começa com L.'], ['E', '·', 'O E é a porta AND: uma conta de vezes, escrita com um ponto.'], [ini('som'), 'S', 'Som começa com S.']], ['·', 'S', 'L'], 'L · S quer dizer: ligação E som. É a mesma regra!', { circ: LS(3) }),
+      { tipo: 'conceito', nome: 'EXPRESSÃO (a regra escrita em símbolos)', frase: '<b>L · S</b> lê-se "ligação <b>E</b> som". O <b>ponto</b> é a porta AND.', figura: 'conta-and' },
     ] },
     { nome: 'Faça igual', micro: 'OU vira mais', ganho: 'Você escreveu C + B', telas: [
-      portaoV({ modo: 'mexer', regra: 'controle OU botão', rot: ['controle', 'botão', 'portão'], instr: 'Abra o portão: ele abre de dois jeitos.', alvo: (e, s) => s === 1, mao: true, ok: 'Abriu! Basta o controle OU o botão da parede.' }),
-      traduz('Dê uma letra para cada nome.', [[ini('controle'), 'C', 'Controle começa com C.'], ['OU', 'OU', '', true], [ini('botão'), 'B', 'Botão começa com B.']], ['C', 'B'], 'C é o controle. B é o botão. O OU continua igual.', { circ: CB(0), circPasso: CB }),
-      E('Que sinal da escola dá os mesmos resultados da peça OR?', ['+', '×'], 0, 'Isso! 0 + 1 = 1 e 1 + 0 = 1.', 'Olhe a segunda linha: 0 × 1 = 0. E 0 + 1?', { emLinha: true, figura: 'descobre-or' }),
-      { tipo: 'zoom', camadas: [
-        { titulo: 'A regra tem um OU.', cena: 'grauOr1', legenda: 'A peça OR abre com o controle OU com o botão.' },
-        { titulo: 'O OU vira +.', cena: 'grauOr2', legenda: 'Basta um 1 na soma para o portão abrir.' },
-        { titulo: 'E com os dois pressionados?', cena: 'grauOr3', legenda: 'O portão já abriu. Aqui, 1 + 1 dá 1.' },
-      ] },
-      traduz('Escreva a regra com letras e sinal.', [[ini('controle'), 'C', 'Controle começa com C.'], ['OU', '+', 'O OU vira +. O ponto é o E.'], [ini('botão'), 'B', 'Botão começa com B.']], ['C', '·', 'B', '+'], 'C + B quer dizer: controle OU botão.', { circ: CB(3) }),
+      portaoV({ modo: 'mexer', ponte: ABRE_OU, instr: 'Abra o portão: ele abre de dois jeitos.', alvo: (e, s) => s === 1, mao: true, ok: 'Controle OU botão: é a regra da porta OR, do módulo 1.' }),
+      portaoV({ modo: 'mexer', inicio: [1, 0], ponte: { ...ABRE_OU, letras: true }, instr: 'C é o controle e B é o botão. Feche o portão.', ondeClicar: 'no controle', alvo: (e, s) => s === 0, mao: true, ok: 'Com C em 0 e B em 0, o portão fica fechado.' }),
+      portaoV({ modo: 'mexer', ponte: { ...ABRE_OU, letras: true, sinal: '+' }, instr: 'O OU vira uma soma: <nobr>0 + 0 = 0</nobr>. Pressione o botão.', ondeClicar: 'no botão da parede', alvo: e => e[0] === 0 && e[1] === 1, mao: true, ok: 'Agora é 0 + 1 = 1. A porta OR funciona como uma soma!' }),
+      portaoV({ modo: 'mexer', inicio: [0, 1], ponte: { ...ABRE_OU, letras: true, sinal: '+' }, instr: 'Aqui só existe 0 ou 1. Pressione também o controle.', ondeClicar: 'no controle', alvo: e => e[0] === 1 && e[1] === 1, mao: true, ok: 'O portão já estava aberto e continua aberto: na porta OR, 1 + 1 = 1.' }),
+      traduz('Escreva a regra com letras e sinal.', [[ini('controle'), 'C', 'Controle começa com C.'], ['OU', '+', 'O OU é a porta OR: uma conta de mais.'], [ini('botão'), 'B', 'Botão começa com B.']], ['C', '·', 'B', '+'], 'C + B quer dizer: controle OU botão.', { circ: CB(3) }),
       portaoV({ modo: 'linha', inicial: true, rot: ['controle', 'botão', 'portão'], conta: e => `${sn(e[0])} + ${sn(e[1])}`, porque: e => (e[0] | e[1] ? 'Na regra do OU, basta um 1 para abrir.' : 'Ninguém pressionou nada: 0 + 0.'), ok: '1 + 1 deu 1: o portão já abriu, não abre duas vezes.' }),
       E('Só o controle foi pressionado e o portão abriu. Qual é a regra?', [`${x('C + B')}<br>controle OU botão`, `${x('C · B')}<br>controle E botão`], 0, 'Isso! Bastou o controle: é OU, o sinal de +.', 'O ponto é o E: precisa dos dois. Aqui só o controle bastou.', { cenario: () => ['portao', [1, 0], 1] }),
     ] },
     { nome: 'Varie', micro: 'A barra é o NÃO', ganho: 'Você usou a barra em cima', telas: [
-      celularV({ n: 1, mapa: [1], modo: 'mexer', inicio: [1], f: e => 1 - e[0], rot: ['som', 'aviso'], saida: 'mudo', regra: 'NÃO tem som', instr: 'Faça aparecer o aviso de celular mudo.', ondeClicar: 'na chave do som', alvo: (e, s) => s === 1, mao: true, ok: 'O aviso aparece quando o celular NÃO tem som.' }),
-      { tipo: 'zoom', camadas: [
-        { titulo: 'A regra tem um NÃO.', cena: 'grauNot1', legenda: 'A peça NOT faz o contrário do som.' },
-        { titulo: 'O NÃO vira uma barra em cima da letra.', cena: 'grauNot2', legenda: 'Lê-se "não S": é o contrário de S.' },
-      ] },
+      mudoV({ ponte: MUDO, inicio: [1], instr: 'Faça aparecer o aviso de celular mudo.', alvo: (e, s) => s === 1, ok: 'O aviso aparece quando NÃO tem som: é a regra da porta NOT.' }),
+      mudoV({ ponte: { ...MUDO, letras: true, sinal: '~' }, inicio: [0], instr: 'A barra em cima do S quer dizer NÃO. Ligue o som.', alvo: (e, s) => s === 0, ok: 'S virou 1, e S com barra virou 0: é sempre o contrário.' }),
       celularV({ modo: 'mexer', f: e => e[0] & (1 - e[1]), inicio: [0, 1], inicial: true, saida: 'vibra', rot: ['ligação', 'som', 'vibra'], regra: 'ligação E NÃO som', instr: 'Sem som, o celular pode vibrar. Faça ele vibrar!', alvo: (e, s) => s === 1, mao: true, ok: 'Chegou uma ligação E NÃO tem som: ele vibra.' }),
       traduz('Quando o celular vibra?', [[ini('ligação'), 'L', 'Ligação começa com L.'], ['E', '·'], [`NÃO ${ini('som')}`, '~S', 'O NÃO vira a barra em cima do S.']], ['S', '·', '~S', 'L', '+'], `L · ${b('S')} quer dizer: ligação E NÃO som.`, { cenario: celFixo([1, 0], 'vibra') }),
       celularV({ modo: 'linha', f: e => e[0] & (1 - e[1]), inicial: true, saida: 'vibra', rot: ['ligação', 'som', 'vibra'], resp: ['Não vibra', 'Vibra'], regra: 'L · ~S', conta: e => `${sn(e[0])} · ${sn(1 - e[1])}`,
         instr: e => `${e[0] ? 'Chegou uma ligação' : 'Não chegou ligação'} e o som está ${e[1] ? 'ligado' : 'desligado'}. O celular vibra?`, porque: e => `O som está ${e[1] ? 'ligado, então S com barra vale 0' : 'desligado, então S com barra vale 1'}. E a ligação?`, ok: 'Só vibra na linha 1 0: ligação em 1 e som em 0.' }),
     ] },
     { nome: 'Sem ajuda', micro: 'Quem vem primeiro?', ganho: 'Você calcula expressões', telas: [
-      celular3({ modo: 'mexer', f: e => (e[0] & e[1]) | e[2], regraTxt: ['ligação E som,', 'OU alarme'], instr: 'Sem som, faça o celular tocar pelo alarme.', alvo: (e, s) => s === 1 && e[1] === 0, mao: true, ok: 'O alarme toca sozinho, mesmo com o celular sem som.' }),
+      celular3({ modo: 'mexer', f: e => (e[0] & e[1]) | e[2], regraTxt: ['ligação E som,', 'OU alarme'], instr: 'Sem som, faça o celular tocar pelo alarme.', ondeClicar: 'no alarme', alvo: (e, s) => s === 1 && e[1] === 0, mao: true, ok: 'O alarme toca sozinho, mesmo com o celular sem som.' }),
       traduz('Escreva a regra do toque.', [[ini('ligação'), 'L'], ['E', '·'], [ini('som'), 'S'], ['OU', '+'], [ini('alarme'), 'A']], ['S', '+', 'L', '·', 'A'], 'L · S + A: ligação E som, OU alarme.', { cenario: celFixo([1, 1, 0], 'toca') }),
       { tipo: 'zoom', camadas: [
         { titulo: 'Chegou ligação, está sem som e o alarme tocou.', cena: 'partes1', legenda: 'Troque cada letra pelo seu valor.' },
@@ -162,6 +156,10 @@ export const MODULO_EXPR = {
       celular3({ modo: 'linha', dadas: [0, 1, 2], f: e => (e[0] & e[1]) | e[2], regra: 'L · S + A', resp: ['Não toca', 'Toca'], conta: e => `${sn(e[0])} · ${sn(e[1])} + ${sn(e[2])}`,
         instr: e => `Ligação em ${sn(e[0])}, som em ${sn(e[1])} e alarme em ${sn(e[2])}. O celular toca?`, porque: e => `Primeiro o ponto: ${sn(e[0])} · ${sn(e[1])} = ${sn(e[0] & e[1])}. Depois some ${sn(e[2])}.`, ok: 'O alarme toca sozinho. Sem ele, precisa de ligação e som.' }),
       somMsg({ regraTxt: ['som E', '(ligação OU mensagem)'], instr: 'O celular também toca com mensagem. Teste!', ondeClicar: 'no som e na mensagem', alvo: (e, s) => s === 1 && e[1] === 0, ok: 'Tocou: som E mensagem. Com ligação também tocaria.' }),
+      { tipo: 'zoom', camadas: [
+        { titulo: 'Sem som e com mensagem: a conta deu 1.', cena: 'parenteses1', legenda: 'Está errado: sem som, o celular não toca.' },
+        { titulo: 'Os parênteses corrigem a conta.', cena: 'parenteses2', legenda: 'Primeiro a ligação OU a mensagem. Depois o som.' },
+      ] },
       { tipo: 'conceito', titulo: 'Som E (ligação OU mensagem)', nome: 'PARÊNTESES VÊM ANTES DE TUDO', frase: 'O que está <b>dentro</b> deles é calculado primeiro.', figura: 'ordemp' },
       somMsg({ inicio: [1, 1, 1], regra: 'S · (L + M)', instr: 'Com o som ligado, faça o celular parar de tocar.', ondeClicar: 'no Caio e na mensagem', alvo: (e, s) => s === 0 && e[0] === 1, ok: '1 · (0 + 0) = 0: sem ligação e sem mensagem, não toca.' }),
     ] },
@@ -180,12 +178,12 @@ export const MODULO_C2E = {
     { nome: 'Conheça', micro: 'Siga os fios', ganho: 'Você leu um circuito', telas: [
       { tipo: 'toque', instr: 'Este circuito faz o celular vibrar. Desligue o som!', circ: nomear(aNotB(1, 1), VIBRA), alvo: e => e.val.l === 1, mao: 'b', cenario: cel3('vibra'), ok: 'Chegou uma ligação E NÃO tem som: ele vibra!' },
       { tipo: 'conceito', titulo: 'Dá para ler o circuito como uma frase.', nome: 'SIGA OS FIOS, DA ESQUERDA PARA A DIREITA', frase: 'NOT é o <b>NÃO</b>: vira barra. AND é o <b>E</b>: vira ponto. OR é o <b>OU</b>: vira mais.', figura: nomear(aNotB(1, 0), VIBRA) },
-      lerCirc(nomear(aNotB(1, 0), VIBRA), [['L vai direto', 'L'], ['peça AND (E)', '·', 'A AND é o E: ponto.'], ['S passa pelo NOT', '~S', 'O NOT é o NÃO: barra no S.']], ['S', '·', 'L', '+', '~S'], `L · ${b('S')}: ligação E NÃO som.`),
+      lerCirc(nomear(aNotB(1, 0), VIBRA), [['L vai direto', 'L'], ['porta AND (E)', '·', 'A porta AND é o E: ponto.'], ['S passa pelo NOT', '~S', 'O NOT é o NÃO: barra no S.']], ['S', '·', 'L', '+', '~S'], `L · ${b('S')}: ligação E NÃO som.`),
     ] },
     { nome: 'Faça igual', micro: 'Duas portas seguidas', ganho: 'Você leu circuitos de 3 entradas', telas: [
       { tipo: 'toque', instr: 'Faça o celular tocar só com o alarme (A).', circ: nomear(abC(0, 0, 0), LSA), alvo: e => e.val.l === 1 && e.val.a + e.val.b === 0, mao: 'c', cenario: cel3('toca', true), ok: 'O A vai direto para a OR: basta ele.' },
       { tipo: 'toque', instr: 'Agora faça tocar SEM o alarme.', circ: nomear(abC(0, 0, 0), LSA), alvo: e => e.val.l === 1 && e.val.c === 0, mao: 'a', cenario: cel3('toca', true), ok: 'Ligação E som também fazem tocar.' },
-      lerCirc(nomear(abC(1, 1, 0), LSA), [['L', 'L'], ['peça AND', '·', 'A AND é o E: ponto.'], ['S', 'S'], ['peça OR', '+', 'A OR é o OU: mais.'], ['A', 'A']], ['+', 'A', '·', 'S', 'L'], 'L · S + A. Leu o circuito inteiro!'),
+      lerCirc(nomear(abC(1, 1, 0), LSA), [['L', 'L'], ['porta AND', '·', 'A porta AND é o E: ponto.'], ['S', 'S'], ['porta OR', '+', 'A porta OR é o OU: mais.'], ['A', 'A']], ['+', 'A', '·', 'S', 'L'], 'L · S + A. Leu o circuito inteiro!'),
     ] },
     { nome: 'Varie', micro: 'A barra que cobre tudo', ganho: 'Você leu um NOT no final', telas: [
       { tipo: 'toque', instr: 'A luz vermelha avisa: portão fechado. Apague a luz!', circ: nomear(nAB(0, 1), CM), mao: 'a', alvo: e => e.val.l === 0, cenario: aviso(true), ok: 'O portão abriu e a luz apagou: o NOT vira o resultado.' },
@@ -194,17 +192,15 @@ export const MODULO_C2E = {
     ] },
     { nome: 'Sem ajuda', micro: 'Ler e calcular', ganho: 'Você lê e calcula sozinho', telas: [
       { tipo: 'toque', instr: 'É dia e a luz está apagada. Acenda com o botão!', circ: nomear(notAoB(1, 0), DB), alvo: e => e.val.l === 1 && e.val.a === 1, mao: 'b', cenario: luzDia(true), ok: 'De dia, só com o botão. De noite, ela acende sozinha!' },
-      lerCirc(nomear(notAoB(1, 0), DB), [['', '~D', 'O D passa pelo NOT.'], ['', '+', 'Olhe a peça do meio: é uma OR.'], ['', 'B', 'O B vai direto.']], ['B', 'D', '·', '~D', '+', '~B'], `${b('D')} + B: NÃO é dia OU botão.`),
+      lerCirc(nomear(notAoB(1, 0), DB), [['NÃO dia', '~D', 'O D passa pelo NOT.'], ['porta OR', '+', 'A porta OR é o OU: mais.'], ['botão', 'B', 'O B vai direto.']], ['B', 'D', '·', '~D', '+', '~B'], `${b('D')} + B: NÃO é dia OU botão.`),
       { tipo: 'simnao', instr: 'É noite e o botão está solto. A luz acende?', circ: nomear(notAoB(0, 0), DB), esconde: 'l', zona: 'saida', cenario: luzDia(false), certa: true, ok: 'D = 0, e o NOT vira 1: a luz acende sozinha.', erro: 'Siga o fio do D: o NOT inverte o 0.' },
-      { tipo: 'zoom', camadas: [
-        { titulo: 'A luz da escada usa a peça XOR.', cena: 'grauXor1', legenda: 'Ela acende quando as duas chaves são diferentes.' },
-        { titulo: 'O sinal da XOR é um + dentro de um círculo.', cena: 'grauXor2', legenda: 'O círculo lembra: um OU outro, mas não os dois.' },
-      ] },
-      traduz('Escreva a expressão da XOR.', [['chave A', 'A'], ['peça XOR', '⊕', 'A XOR é o mais dentro do círculo.'], ['chave B', 'B']], ['+', 'B', '·', '⊕', 'A'], 'A ⊕ B: dá 1 quando A e B são diferentes.', { circ: { nos: [{ id: 'a', tipo: 'chave', x: 150, y: 110, v: 1, rotulo: 'A' }, { id: 'b', tipo: 'chave', x: 150, y: 270, v: 0, rotulo: 'B' }, { id: 'g', tipo: 'porta', porta: 'xor', x: 450, y: 190 }, { id: 'l', tipo: 'luz', x: 750, y: 190, rotulo: 'escada' }], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'l']] } }),
+      escadaV({ ponte: ESCADA, instr: 'A luz da escada tem dois interruptores. Acenda!', alvo: (e, s) => s === 1, ok: 'Acendeu porque A e B estão diferentes: é a regra da porta XOR.' }),
+      escadaV({ ponte: { ...ESCADA, sinal: '⊕' }, inicio: [1, 0], instr: 'O sinal da XOR é ⊕. Deixe A e B em 1.', ondeClicar: 'no interruptor de cima', alvo: e => e[0] === 1 && e[1] === 1, ok: 'A e B iguais: 1 ⊕ 1 = 0, e a luz apaga.' }),
+      traduz('Escreva a expressão da XOR.', [['interruptor A', 'A'], ['porta XOR', '⊕', 'A porta XOR é o mais dentro do círculo.'], ['interruptor B', 'B']], ['+', 'B', '·', '⊕', 'A'], 'A ⊕ B: dá 1 quando A e B são diferentes.', { cenario: () => ['escada', [1, 0], 1] }),
     ] },
     { nome: 'Desafio', micro: 'Circuito, expressão e tabela', ganho: 'Medalha da leitura', telas: [
       portao3({ modo: 'mexer', regraTxt: ['O controle OU o botão,', 'E o motor ligado'], conta: null, instr: 'Ligue o motor e abra o portão!', ondeClicar: 'no controle, no botão e no motor', alvo: (e, s) => s === 1, mao: true, ok: 'Abriu! Motor ligado E um dos dois pressionado.' }),
-      lerCirc(nomear(ouE(1, 0, 1), { a: 'C', b: 'B', c: 'M', l: 'portão' }), [['', '(C + B)', 'C e B entram em qual peça?'], ['', '·', 'A última peça é uma AND.'], ['', 'M', 'O M vai direto para a última peça.']], ['+', '(C · B)', 'M', '·', '(C + B)'], 'Parênteses: a OR vem primeiro.'),
+      lerCirc(nomear(ouE(1, 0, 1), { a: 'C', b: 'B', c: 'M', l: 'portão' }), [['', '(C + B)', 'C e B entram em qual porta?'], ['', '·', 'A última porta é uma AND.'], ['', 'M', 'O M vai direto para a última porta.']], ['+', '(C · B)', 'M', '·', '(C + B)'], 'Parênteses: a OR vem primeiro.'),
       portao3({ modo: 'linha', dadas: [0, 1, 2], ok: 'Expressão virou tabela. Você domina as duas!' }),
     ] },
   ],
@@ -216,8 +212,8 @@ const somLigado = ({ val }) => ['celular', [val.b, val.a], val.l ?? null, { said
 export const MODULO_E2C = {
   id: 'e2c', titulo: 'Da expressão ao circuito', historia: 'Montar a partir da expressão', capa: 'tabela',
   fases: [
-    { nome: 'Conheça', micro: 'Cada símbolo, uma peça', ganho: 'Você montou a regra do celular', telas: [
-      E(`${x(`L · ${b('S')}`)} é "ligação E NÃO som". Quais peças você pega?`, ['AND e NOT', 'OR e NOT', 'só AND'], 0, 'Isso! O ponto é o E: peça AND. A barra é o NÃO: peça NOT.', 'O ponto é o E, a peça AND. E a barra?', { cenario: celFixo([1, 0], 'vibra') }),
+    { nome: 'Conheça', micro: 'Cada símbolo, uma porta', ganho: 'Você montou a regra do celular', telas: [
+      E(`${x(`L · ${b('S')}`)} é "ligação E NÃO som". Quais portas você usa?`, ['AND e NOT', 'OR e NOT', 'só AND'], 0, 'Isso! O ponto é o E: porta AND. A barra é o NÃO: porta NOT.', 'O ponto é o E, a porta AND. E a barra?', { cenario: celFixo([1, 0], 'vibra') }),
       passo('A barra está no S: ligue o S no NOT.', cVib(1, 0, 0), [['b', 'n']], `O NOT faz o ${b('S')}.`, 'Saia do pino da DIREITA da chave S.'),
       passo('O ponto junta os dois: ligue o L e o NOT na AND.', { ...cVib(1, 0, 0), fios: [['b', 'n']] }, [['a', 'g', 0], ['n', 'g', 1]], 'As duas partes chegam na AND.', 'L no pino de cima da AND, o NOT no de baixo.'),
       passo('Falta a saída: ligue a AND na luz "vibra".', { ...cVib(1, 0, 0), fios: [['b', 'n'], ['a', 'g', 0], ['n', 'g', 1]] }, [['g', 'l']], `L · ${b('S')} montado!`, 'Saia do pino da DIREITA da AND.'),

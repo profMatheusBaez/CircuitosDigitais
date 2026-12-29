@@ -30,7 +30,7 @@ export const MODULO_NAND = {
       { tipo: 'toque', instr: 'Agora é você: coloque o cinto do Caio.', circ: andNot(1, 0), alvo: e => e.val.l === 0, mao: 'b',
         ok: 'A AND deu 1, a NOT virou para 0: o aviso apagou.' },
       { tipo: 'zoom', camadas: [
-        { titulo: 'AND e NOT viram uma peça só.', cena: 'cintoNand', legenda: 'O N é de NOT: a NAND é a AND com a SAÍDA invertida.' },
+        { titulo: 'AND e NOT viram uma porta só.', cena: 'cintoNand', legenda: 'O N é de NOT: a NAND é a AND com a SAÍDA invertida.' },
       ] },
       ...umaPorVez('and', 'nand', 'as duas chaves', [1, 1]),
       { tipo: 'toque', instr: 'Teste a NAND: faça o aviso acender.', circ: circ('nand', 1, 1, 'Ana', 'Caio', 'aviso'), alvo: e => e.val.l === 1, mao: 'a',
@@ -56,7 +56,7 @@ export const MODULO_NAND = {
         ok: 'Isso! As entradas ficam iguais. Só a SAÍDA é invertida.', erro: 'Olhe a bolinha vermelha: de que lado da porta ela está?' },
       { tipo: 'tabela', porta: 'nor', instr: 'Complete: quando a NOR acende?', dadas: [0], ok: 'Isso! Só a primeira linha acende.', erro: 'Basta UMA entrada em 1 para a NOR apagar.' },
     ] },
-    { nome: 'Varie', micro: 'Monte uma NAND com AND e NOT', ganho: 'Você montou uma NAND com peças antigas', telas: [
+    { nome: 'Varie', micro: 'Monte uma NAND com AND e NOT', ganho: 'Você montou uma NAND com portas conhecidas', telas: [
       { tipo: 'conceito', nome: 'NAND = AND, DEPOIS NOT', frase: 'O NOT fica na <b>saída</b> da AND. Na NAND, a bolinha vermelha faz esse papel.', figura: 'p-nand' },
       { tipo: 'montar', instr: 'Ligue a AND no NOT.', circ: { nos: [A(1), B(1), G('and', 'g', 370, 190), { id: 'n', tipo: 'not', x: 545, y: 190 }, { id: 'l', tipo: 'luz', x: 750, y: 190 }], fios: [['a', 'g', 0], ['b', 'g', 1]] }, alvoFios: [['g', 'n']], mao: true,
         ok: 'Ligado! A resposta da AND entra no NOT.', erro: 'Saia do pino da DIREITA da AND e entre no NOT.' },

@@ -54,7 +54,7 @@ export function novoPensar(circ) {
   });
   const passos = [], frase = (g, s) => (g.qual ? g.qual + s : maiuscula(s));
   for (const g of portas) {
-    if (g.P.inverte) passos.push({ tipo: 'esconde', g, txt: frase(g, g.P.sobra ? `esconda a bolinha. Vai sobrar uma ${g.P.sobra}.` : 'esconda a bolinha. Vai sobrar uma peça que só repete.') });
+    if (g.P.inverte) passos.push({ tipo: 'esconde', g, txt: frase(g, g.P.sobra ? `esconda a bolinha. Vai sobrar uma ${g.P.sobra}.` : 'esconda a bolinha. Vai sobrar uma porta que só repete.') });
     passos.push({ tipo: 'pergunta', g, txt: frase(g, g.P.pergunta), certo: g.sim });
     if (g.P.inverte) passos.push({ tipo: 'inverte', g, txt: `A bolinha volta e INVERTE. O ${g.base} vira...`, certo: g.sai });
   }

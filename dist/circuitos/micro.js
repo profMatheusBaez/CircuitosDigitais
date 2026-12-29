@@ -18,9 +18,9 @@ import { MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA } from './lic
 import { MODULO_FREQ, MODULO_SR, MODULO_ENRST } from './licoes-tempo2.js';
 import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mux.js';
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
-import { livreViva, novaViva, mexerViva, venceuViva, seloViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, cenaDaRegra, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
+import { livreViva, novaViva, mexerViva, venceuViva, seloViva, responderViva, certaViva, colunasViva, instrColuna, PASSOS_CONTAR, tabelaContar, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, cenaDaRegra, soCena, desenhaCena, figConta, barraHtml, barraSvg } from './viva.js';
 import { regraDe, tempoDe, figurinha as adesivo, textoRegra, linhasDaPorta, painelRegra, tituloRegra } from './regra-viva.js';
-import { degrau, degrauNot, descobre, quebraBarra, contaPartes, mesmaIdeia, gradeLinha, viraBolinha } from './ponte-simbolo.js';
+import { comCena, contaParenteses, miniCirc, PASSO_IDEIA, quebraBarra, contaPartes, mesmaIdeia, gradeLinha, viraBolinha } from './ponte-simbolo.js';
 import { CAMADAS_CINTO } from './cena-cinto.js';
 import { cenaCarro, cenaCarroCel, ligarCarro, moldura3D, iconePorta, iconeLuz } from './cena-carro.js';
 import { novoPacote, fechar, contar, passoPronto, avancar, pergunta, proximo, divide, simbolo as simboloHex } from './pacote.js';
@@ -268,10 +268,10 @@ function desenharCirc(original, op = {}) {
       c += `<rect x="${n.x - w / 2}" y="${n.y - h / 2}" width="${w}" height="${h}" rx="18" fill="#263445" stroke="${n.cor || '#52749b'}" stroke-width="4"/><text x="${n.x}" y="${n.y - h / 2 - 10}" text-anchor="middle" class="mrot" style="font-size:17px;fill:${n.cor || '#52749b'}">${n.nome || B.nome}</text>` +
         B.ents.map((r, k) => `<text x="${pn.entras[k][0] + 12}" y="${pn.entras[k][1] + 6}" style="font:800 16px var(--ui);fill:#cfe2f3">${r}</text>`).join('') +
         B.sais.map((r, k) => `<text x="${pn.sais[k][0] - 12}" y="${pn.sais[k][1] + 6}" text-anchor="end" style="font:800 16px var(--ui);fill:${val[n.id + ':' + k] ? '#ffcc13' : '#cfe2f3'}">${r}</text>`).join(''); }
-    else if (n.tipo === 'tri') c += em(n.x, n.y, s, `<rect x="-48" y="-40" width="96" height="80" rx="16" fill="#fff" stroke="${COR.tri}" stroke-width="3"/><g${n.cima ? ' transform="scale(1,-1)"' : ''}>${em(0, -6, 1.45, simbolo('tri', COR.tri))}</g><text y="${n.cima ? 62 : -48}" text-anchor="middle" class="mrot" style="fill:${COR.tri}">${n.semNome ? 'peça' : 'TRI-STATE'}</text>`);
+    else if (n.tipo === 'tri') c += em(n.x, n.y, s, `<rect x="-48" y="-40" width="96" height="80" rx="16" fill="#fff" stroke="${COR.tri}" stroke-width="3"/><g${n.cima ? ' transform="scale(1,-1)"' : ''}>${em(0, -6, 1.45, simbolo('tri', COR.tri))}</g><text y="${n.cima ? 62 : -48}" text-anchor="middle" class="mrot" style="fill:${COR.tri}">${n.semNome ? 'porta' : 'TRI-STATE'}</text>`);
     else if (n.tipo === 'canal') c += esc ? `<path d="M${n.x},${n.y - n.dy} V${n.y + n.dy}" stroke="#9fb0c2" stroke-width="9" stroke-linecap="round"/>` : fioArte(`M${n.x},${n.y - n.dy} V${n.y + n.dy}`, val[n.id], 9);
     else if (n.tipo === 'visor') { const v = val[n.id], cor = v === 'Z' ? '#7b8896' : v === 'X' ? '#e23b3b' : v ? COR.um : COR.zero; c += (esc ? `<circle cx="${n.x}" cy="${n.y}" r="40" fill="#fff" stroke="#9fb6cc" stroke-width="3" stroke-dasharray="7 5"/><text x="${n.x}" y="${n.y + 17}" text-anchor="middle" class="mpergunta" style="font-size:48px">?</text>` : `<rect x="${n.x - 44}" y="${n.y - 44}" width="88" height="88" rx="20" fill="${cor}"/><text x="${n.x}" y="${n.y + 19}" text-anchor="middle" style="font:900 54px var(--ui);fill:#fff">${v === 'X' ? '!' : v}</text>`) + `<text x="${n.x}" y="${n.y + 76}" text-anchor="middle" class="mrot">${esc ? n.rotulo : v === 'Z' ? `${n.rotulo} livre` : v === 'X' ? 'conflito!' : `${n.rotulo} = ${v}`}</text>`; }
-    else if (n.tipo === 'buffer') c += em(n.x, n.y, s, `<rect x="-48" y="-38" width="96" height="76" rx="16" fill="#fff" stroke="${COR.buffer}" stroke-width="3"/>` + em(1, 0, 1.5, simbolo('buffer', COR.buffer)) + `<text y="58" text-anchor="middle" class="mrot" style="fill:${COR.buffer}">${n.semNome ? 'peça' : 'BUFFER'}</text>`);
+    else if (n.tipo === 'buffer') c += em(n.x, n.y, s, `<rect x="-48" y="-38" width="96" height="76" rx="16" fill="#fff" stroke="${COR.buffer}" stroke-width="3"/>` + em(1, 0, 1.5, simbolo('buffer', COR.buffer)) + `<text y="58" text-anchor="middle" class="mrot" style="fill:${COR.buffer}">${n.semNome ? 'porta' : 'BUFFER'}</text>`);
     else if (n.tipo === 'not') c += em(n.x, n.y, s, `<rect x="-48" y="-38" width="96" height="76" rx="16" fill="#fff" stroke="${COR.not}" stroke-width="3"/>` + em(-2, 0, 1.5, simbolo('not', COR.not)) + `<text y="58" text-anchor="middle" class="mrot" style="fill:${COR.not}">NOT</text>`);
     else c += (esc ? `<circle cx="${n.x}" cy="${n.y - 6}" r="${36 * (n.s || 1)}" fill="#fff" stroke="#9fb6cc" stroke-width="3" stroke-dasharray="7 5"/><text x="${n.x}" y="${n.y + 10 * (n.s || 1)}" text-anchor="middle" class="mpergunta" style="font-size:${46 * (n.s || 1)}px">?</text>` : `<g class="${op.chegou === n.id ? 'vchega' : ''}">${em(n.x, n.y - 4, 1.3 * (n.s || 1), ledArte(val[n.id]))}</g>`) + (op.nomeComBit && n.rotulo ? nomeComBit(n, esc ? '?' : val[n.id], op.chegou === n.id) : nomeDaLuz(n, !esc && temSinal(circ, n.id) ? ` = ${val[n.id]}` : '', 900 * zx));
   }
@@ -1339,7 +1339,7 @@ function figura(nome) {
   if (rds) return desenharReg({ n: 4, modo: 'desloca' }, { d: [], q: [...rds[1]].map(Number), ent: 0 });
   const rr = /^r4-([01]{4})$/.exec(nome);
   if (rr) { const b = [...rr[1]].map(Number); return desenharReg({ n: 4, modo: 'paralelo' }, { d: b, q: b, load: 0, ent: 0, bate: true }); }
-  if (/^descobre-/.test(nome)) return descobre(nome.slice(9));
+  if (CONTA_FIG[nome]) return figConta(...CONTA_FIG[nome]);
   if (/^cena-/.test(nome) && CAMADA[nome.slice(5)]) return `<svg viewBox="${emPe() && CAMADA[nome.slice(5)].viva ? '130 6 704 374' : '0 0 900 380'}" class="mcena">${CAMADA[nome.slice(5)]().replace(/<g opacity="0"><set attributeName="opacity" to="1" begin="[\d.]+s" fill="freeze"\/>/g, '<g>')}</svg>`;
   const m = /^p-(and|or|xor|nand|nor|xnor)(?:-(\d)(\d)(q?))?$/.exec(nome);
   const lb = /^b-([01]+)(p?)(s?)$/.exec(nome);
@@ -1491,33 +1491,36 @@ const abre = (nome, cena, ents, sai, op = {}, extra = '', extraCel = '') => {
   CAMADA[nome + 'Cel'] = () => `<clipPath id="abreclip"><rect x="3" y="3" width="454" height="447" rx="21"/></clipPath><g clip-path="url(#abreclip)"><g transform="translate(0,95) scale(.72)">${desenhaCena(cena, ents, sai, { ...op, larga: true })}</g>${extraCel}</g>`;
 };
 const ped = (e, f, nome) => ({ e, f, nome });
-// a frase vira símbolo, um degrau por vez
-for (const [n, nomes, liga, sinal] of [['And', ['ligação', 'som'], 'E', '×'], ['Or', ['controle', 'botão'], 'OU', '+']]) for (const [k, op] of [[1, { meio: liga }], [2, { meio: sinal, novo: true }], [3, n === 'And' ? { meio: '·', novo: true, nota: '2 × 3 = 6   ou   2 · 3 = 6' } : { meio: '+', novo: true, nota: 'só existe 0 ou 1: 1 + 1 = 1' }]]) {
-  CAMADA[`grau${n}${k}`] = () => degrau({ nomes, liga, ...op }); CAMADA[`grau${n}${k}Cel`] = () => degrau({ nomes, liga, ...op }, true);
-}
-for (const [k, op] of [[1, {}], [2, { barra: true, exemplo: 'S = 1 vira 0. S = 0 vira 1.' }]]) { CAMADA[`grauNot${k}`] = () => degrauNot(op); CAMADA[`grauNot${k}Cel`] = () => degrauNot(op, true); }
-for (const [k, op] of [[1, { meio: 'XOR' }], [2, { meio: '⊕', novo: true }]]) { const d = { nomes: ['chave A', 'chave B'], liga: 'OU um OU outro', ...op }; CAMADA[`grauXor${k}`] = () => degrau(d); CAMADA[`grauXor${k}Cel`] = () => degrau(d, true); }
+// a cena com a conta embaixo, parada: figura dos cartões de conceito das expressões
+const CONTA_FIG = {
+  'conta-and': [{ cena: 'celular', n: 2, f: e => e[0] & e[1], ponte: { porta: 'and', nomes: ['ligação', 'som'], letras: true, sinal: '·', falas: ['não toca', 'toca!'] } }, [1, 1]],
+  'conta-or': [{ cena: 'portao', n: 2, f: e => e[0] | e[1], ponte: { porta: 'or', nomes: ['controle', 'botão'], letras: true, sinal: '+', falas: ['fechado', 'abre!'] } }, [0, 1]],
+};
 // desenhos de passagem com versão deitada (PC) e em pé (celular)
 const doisJeitos = (nome, f) => { CAMADA[nome] = () => f(false); CAMADA[nome + 'Cel'] = () => f(true); };
-for (const k of [1, 2, 3]) { doisJeitos(`quebra${k}`, cel => quebraBarra(k, cel)); doisJeitos(`partes${k}`, cel => contaPartes(k, cel)); }
+for (const k of [1, 2, 3]) { 
+  doisJeitos(`quebra${k}`, cel => comCena(desenhaCena('cantina', [0, 0], 1, { saida: 'bia', pedidos: [k === 1 ? ped('~(P + S)', () => 1, 'NÃO (pão OU suco)') : k === 2 ? ped('~P ? ~S', () => 1, 'NÃO pão ? NÃO suco') : ped('~P · ~S', () => 1, 'NÃO pão E NÃO suco')] }), quebraBarra(k, true), 88, 300, cel));
+  if (k < 3) doisJeitos(`parenteses${k}`, cel => comCena(desenhaCena('celular', [0, 0, 1], 0, { terceiro: 'mensagem' }), contaParenteses(k), 72, 370, cel));
+  doisJeitos(`partes${k}`, cel => comCena(desenhaCena('celular', [1, 0, 1], 1, {}), contaPartes(k, true), 72, k > 2 ? 420 : 370, cel));
+}
 for (const k of [1, 2]) doisJeitos(`bolinha${k}`, cel => viraBolinha(k, cel));
 doisJeitos('gradeLinha', gradeLinha);
-for (const [nome, linhas, nota] of [
-  ['ideiaE', [['nas palavras', ['a', 'E', 'b']], ['na expressão', ['a', '·', 'b']], ['no Verilog', ['a', '&amp;', 'b'], 1]], '& também se lê "e"'],
-  ['ideiaOu', [['nas palavras', ['a', 'OU', 'b']], ['na expressão', ['a', '+', 'b']], ['no Verilog', ['a', '|', 'b'], 1]]],
-  ['ideiaNao', [['nas palavras', ['NÃO', 'a']], ['no Verilog', ['~', 'a'], 1]], 'A barra em cima do a vira um ~ na frente dele'],
-  ['ideiaXor', [['nas palavras', ['a', 'diferente de', 'b']], ['na expressão', ['a', '⊕', 'b']], ['no Verilog', ['a', '^', 'b'], 1]]],
-  ['ideiaMemo', [['no jogo', ['boné', 'jogando', 'botão A', 'herói']], ['no circuito', ['dado', 'enable', 'pulso', 'guardado']]], 'REINICIAR vira o reset: ele vem na fase 3'],
-  ['ideiaPP', [['nas palavras', ['pão', 'E', 'pão']], ['na expressão', ['P', '·', 'P']]], 'Lista comprida: P · P. Lista curta: P'],
-  ['ideiaP1', [['nas palavras', ['pão', 'E', 'aberta']], ['na expressão', ['P', '·', '1']]], 'A placa nunca muda: vale sempre 1'],
-  ['ideiaPulso', [['nas palavras', ['sempre', 'que o pulso subir']], ['no Verilog', ['always', '@(posedge clk)'], 1]]],
-  ['ideiaSoma', [['nas palavras', ['cont', 'recebe', 'cont mais 1']], ['no Verilog', ['cont', '&lt;=', 'cont + 1'], 1]]],
-  ['ideiaLda', [['na lista da Bia', ['anote', 'no A', 'o 2']], ['na CPU', ['LD', 'A', '2'], 1]], 'Escreve-se junto: LDA 2'],
-  ['ideiaLdb', [['na lista da Bia', ['anote', 'no B', 'o 3']], ['na CPU', ['LD', 'B', '3'], 1]], 'Escreve-se junto: LDB 3'],
-  ['ideiaAdd', [['na lista da Bia', ['some no A']], ['na CPU', ['ADD'], 1]], 'ADD é somar, em inglês'],
-  ['ideiaOut', [['na lista da Bia', ['mostre o A']], ['na CPU', ['OUT'], 1]], 'OUT é para fora, em inglês'],
-  ['ideiaJmp', [['na lista da Bia', ['volte', 'à linha 0']], ['na CPU', ['JMP', '0'], 1]], 'JMP vem de jump, que é pular em inglês'],
-]) doisJeitos(nome, cel => mesmaIdeia(linhas, nota, cel));
+for (const [nome, linhas, cena] of [
+  ['ideiaE', [['nas palavras', ['a', 'E', 'b']], ['na expressão', ['a', '·', 'b']], ['no Verilog', ['a', '&amp;', 'b'], 1]], () => miniCirc('and', 1, 1, 1)],
+  ['ideiaOu', [['nas palavras', ['a', 'OU', 'b']], ['na expressão', ['a', '+', 'b']], ['no Verilog', ['a', '|', 'b'], 1]], () => miniCirc('or', 0, 1, 1)],
+  ['ideiaNao', [['nas palavras', ['NÃO', 'a']], ['no Verilog', ['~', 'a'], 1]], () => miniCirc('not', 0, 0, 1)],
+  ['ideiaXor', [['nas palavras', ['a', 'diferente de', 'b']], ['na expressão', ['a', '⊕', 'b']], ['no Verilog', ['a', '^', 'b'], 1]], () => miniCirc('xor', 1, 0, 1)],
+  ['ideiaMemo', [['no jogo', ['boné', 'jogando', 'botão A', 'herói']], ['no circuito', ['dado', 'enable', 'pulso', 'guardado']]], () => desenhaCena('heroi', [1, 1], 1, { pode: 1 })],
+  ['ideiaPP', [['nas palavras', ['pão', 'E', 'pão']], ['na expressão', ['P', '·', 'P']]], () => desenhaCena('cantina', [1], 1, { lugar: 'mercado', saida: 'lista', pedidos: [ped('P · P', e => e[0], 'pão E pão')] })],
+  ['ideiaP1', [['nas palavras', ['pão', 'E', 'aberta']], ['na expressão', ['P', '·', '1']]], () => desenhaCena('cantina', [1], 1, { sempre: { v: 1, tipo: 'placa' }, pedidos: [ped('P · 1', e => e[0], 'pão E aberta')] })],
+  ['ideiaPulso', [['nas palavras', ['sempre', 'que o pulso subir']], ['no Verilog', ['always', '@(posedge clk)'], 1]], () => desenhaCena('catraca', [], 1, { q: '0100', bate: true })],
+  ['ideiaSoma', [['nas palavras', ['cont', 'recebe', 'cont mais 1']], ['no Verilog', ['cont', '&lt;=', 'cont + 1'], 1]], () => desenhaCena('catraca', [], 1, { q: '0101', bate: true })],
+  ['ideiaLda', [['na lista da Bia', ['anote', 'no A', 'o 2']], ['na CPU', ['LD', 'A', '2'], 1]], () => desenhaCena('gincana', [], 1, { l: 0, a: 2, foco: ['a'] })],
+  ['ideiaLdb', [['na lista da Bia', ['anote', 'no B', 'o 3']], ['na CPU', ['LD', 'B', '3'], 1]], () => desenhaCena('gincana', [], 1, { l: 1, a: 2, b: 3, foco: ['b'] })],
+  ['ideiaAdd', [['na lista da Bia', ['some no A']], ['na CPU', ['ADD'], 1]], () => desenhaCena('gincana', [], 1, { l: 2, a: 5, b: 3, foco: ['a'] })],
+  ['ideiaOut', [['na lista da Bia', ['mostre o A']], ['na CPU', ['OUT'], 1]], () => desenhaCena('gincana', [], 1, { l: 3, a: 5, b: 3, out: 5, foco: ['out'] })],
+  ['ideiaJmp', [['na lista da Bia', ['volte', 'à linha 0']], ['na CPU', ['JMP', '0'], 1]], () => desenhaCena('gincana', [], 1, { l: 0, a: 5, b: 3, out: 5, foco: ['lista'] })],
+]) doisJeitos(nome, cel => comCena(cena(), mesmaIdeia(linhas), 0, 54 + (linhas.length - 1) * PASSO_IDEIA, cel));
 abre('celToca', 'celular', [1, 1], 1, { selo: 'esq' });
 abre('celMudo', 'celular', [1, 0], 0, { selo: 'esq' });
 abre('listaComprida', 'cantina', [0], 0, { lugar: 'mercado', saida: 'lista', pedidos: [ped('pão E pão', e => e[0], 'lista de compras')] });
