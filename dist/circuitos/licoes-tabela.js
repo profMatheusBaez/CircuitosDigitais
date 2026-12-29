@@ -85,6 +85,9 @@ const caoV = extra => casaV({ saida: 'cao', rot: ['P', 'N', 'cão sai?'], resp: 
 // o OU usa outra cena: o portão da garagem. C = controle pressionado, B = botão da parede pressionado
 const portaoV = extra => ({ tipo: 'viva', cena: 'portao', n: 2, f: e => e[0] | e[1], rot: ['C', 'B', 'portão'], nomes: ['controle', 'botão'], regra: 'C + B', resp: ['Fica fechado', 'Abre'], ondeClicar: 'no controle ou no botão',
   instr: e => `${e[0] && e[1] ? 'O controle e o botão foram pressionados' : e[0] ? 'Só o controle foi pressionado' : e[1] ? 'Só o botão foi pressionado' : 'Ninguém pressionou nada'}. O portão abre?`, ...extra });
+// com 3 entradas, o portão também precisa do motor. M = motor ligado
+const portao3 = extra => portaoV({ n: 3, f: e => (e[0] | e[1]) & e[2], rot: ['C', 'B', 'M', 'portão'], nomes: ['controle', 'botão', 'motor'], regra: '(C + B) · M', conta: e => `(${sn(e[0])} + ${sn(e[1])}) · ${sn(e[2])}`, porque: e => `Primeiro os parênteses, que dão ${sn(e[0] | e[1])}. Depois faça ${sn(e[0] | e[1])} · ${sn(e[2])}.`,
+  instr: e => `O motor está ${e[2] ? 'ligado' : 'desligado'} e ${e[0] && e[1] ? 'o controle e o botão foram pressionados' : e[0] ? 'só o controle foi pressionado' : e[1] ? 'só o botão foi pressionado' : 'ninguém pressionou nada'}. O portão abre?`, ...extra });
 const traduz = (instr, frase, ops, ok, extra = {}) => ({ tipo: 'traduz', instr, frase, ops, ok, ...extra });
 const cen = (p, n, bt, sai, saida) => () => ['casa', [p, n, bt], sai, { saida }];
 // a cena acompanha o circuito: a chave vira a porta, o céu ou o botão, e a luz vira a saída
@@ -159,8 +162,9 @@ export const MODULO_C2E = {
       { tipo: 'simnao', instr: 'Porta fechada e é dia. O cão sai?', circ: nomear(aNotB(0, 0), CAO), esconde: 'l', zona: 'saida', cenario: ligaQ('cao'), certa: false, ok: 'P = 0 zera a AND.', erro: 'A AND precisa das duas. E o P?' },
     ] },
     { nome: 'Desafio', micro: 'Circuito, expressão e tabela', ganho: 'Medalha da leitura', telas: [
-      lerCirc(nomear(ouE(1, 0, 1), PN), [['', '(P + N)', 'P e N entram em qual peça?'], ['', '·', 'A última peça é uma AND.'], ['', 'B', 'O B vai direto para a última peça.']], ['+', '(P · N)', 'B', '·', '(P + N)'], 'Parênteses: a OR vem primeiro.'),
-      casa3({ modo: 'linha', dadas: [0, 1, 2], f: e => (e[0] | e[1]) & e[2], regra: '(P + N) · B', conta: e => `(${sn(e[0])} + ${sn(e[1])}) · ${sn(e[2])}`, porque: e => `Primeiro os parênteses, que dão ${sn(e[0] | e[1])}. Depois faça ${sn(e[0] | e[1])} · ${sn(e[2])}.`, ok: 'Expressão virou tabela. Você domina as duas!' }),
+      portao3({ modo: 'mexer', regraTxt: ['O controle OU o botão,', 'E o motor ligado'], conta: null, instr: 'Agora o portão tem um motor. Abra o portão!', ondeClicar: 'no controle, no botão e no motor', alvo: (e, s) => s === 1, mao: true, ok: 'Abriu! Motor ligado E um dos dois pressionado.' }),
+      lerCirc(nomear(ouE(1, 0, 1), { a: 'C', b: 'B', c: 'M', l: 'portão' }), [['', '(C + B)', 'C e B entram em qual peça?'], ['', '·', 'A última peça é uma AND.'], ['', 'M', 'O M vai direto para a última peça.']], ['+', '(C · B)', 'M', '·', '(C + B)'], 'Parênteses: a OR vem primeiro.'),
+      portao3({ modo: 'linha', dadas: [0, 1, 2], ok: 'Expressão virou tabela. Você domina as duas!' }),
     ] },
   ],
 };
