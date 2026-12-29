@@ -22,7 +22,9 @@ npm test               # testes do motor, das fases e das 40 lições
 
 ## Publicação
 
-O workflow `.github/workflows/pages.yml` roda os testes e publica `dist/` no GitHub Pages a cada push na `main`. Em **Settings → Pages**, escolha **Source: GitHub Actions**.
+O repositório é privado e o site fica no Vercel, que publica `dist/` (veja `vercel.json`) a cada push na `main`. O acesso é fechado em **Settings → Deployment Protection → Vercel Authentication → All Deployments**: só entra quem tem acesso ao projeto no Vercel. Não troque para "Standard Protection", porque ela deixa o endereço principal aberto.
+
+O workflow `.github/workflows/testes.yml` roda os testes a cada push na `main` e em cada pull request.
 
 ## Criar uma fase nova da Oficina
 

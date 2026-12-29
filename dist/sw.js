@@ -1,5 +1,5 @@
 // Service worker mínimo: deixa instalar o site como app e garante a versão nova.
-// O GitHub Pages manda o navegador guardar cada arquivo por 10 minutos, então logo depois de publicar
+// A hospedagem pode mandar o navegador guardar cada arquivo por um tempo, então logo depois de publicar
 // a tela podia misturar arquivos velhos e novos. Aqui cada arquivo é conferido com o servidor antes de
 // ser usado ('no-cache': se não mudou, a cópia guardada serve e quase nada é baixado).
 self.addEventListener('install', () => self.skipWaiting());
